@@ -636,6 +636,7 @@ export const deliveryService = {
         if (input.driverId) await resolveActiveDriverForBranch(await getCurrentBranchId(), input.driverId);
         payload.driver_id = input.driverId || null;
       }
+      if (input.recordedDriverId !== undefined) payload.recorded_driver_id = input.recordedDriverId;
       if (input.blockNumber !== undefined) payload.block_number = input.blockNumber?.trim() || null;
       if (input.notes !== undefined) payload.notes = input.notes?.trim() || null;
       if (input.paymentCollectionStatus !== undefined) {

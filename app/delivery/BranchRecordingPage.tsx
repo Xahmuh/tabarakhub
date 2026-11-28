@@ -1370,7 +1370,13 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
     setIsSubmitting(true);
     try {
       if (editingOrder) {
-        const updated = await deliveryService.orders.update(editingOrder.id, input);
+        const { recordedDriverId, ...editedFields } = input;
+        const changedRecordedDriver = editingOrder.dispatchMode === 'log_only' &&
+          recordedDriverId !== (editingOrder.recordedDriverId ?? null);
+        const updated = await deliveryService.orders.update(editingOrder.id, {
+          ...editedFields,
+          ...(changedRecordedDriver ? { recordedDriverId } : {})
+        });
         setHistoryOrders(prev => {
           const withoutCurrent = prev.filter(order => order.id !== updated.id);
           return isOrderInsideHistoryRange(updated)
