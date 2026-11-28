@@ -519,7 +519,19 @@ export const deliveryService = {
           p_payload: payload, p_request_key: input.idempotencyKey,
         });
         if (error) throw error;
-        return toOrder((data as any).order);
+        const savedOrder = (data as any).order;
+        // The recording RPC returns the stored row without its related driver names.
+        try {
+          const { data: hydratedOrder } = await supabaseClient
+            .from('delivery_orders')
+            .select(ORDER_SELECT)
+            .eq('id', savedOrder.id)
+            .maybeSingle();
+          if (hydratedOrder) return toOrder(hydratedOrder);
+        } catch {
+          // The order is already committed. A failed read must not trigger a retry of the save.
+        }
+        return toOrder(savedOrder);
       }
       if (input.dispatchMode === 'log_only') throw new Error('Log Only requires the approved recording upgrade.');
       const normalized = await normalizeOrderInput(input);
