@@ -151,12 +151,11 @@ const deliveryBlockAreaLabel = (order: DeliveryOrder, paymentTypes?: DeliveryPay
 const talabatChannelLabel = 'by Talabat';
 const talabatChannelBadgeClass = 'inline-flex min-h-[22px] items-center justify-center whitespace-nowrap rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[10px] font-black uppercase leading-4 text-orange-700';
 
-const firstDriverName = (name?: string | null) => name?.trim().split(/\s+/)[0] || '-';
-
-const driverDisplayName = (order: DeliveryOrder, paymentTypes?: DeliveryPaymentTypeConfig[]) =>
-  isDeliveryPaymentBlockExempt(order.paymentType, paymentTypes)
-    ? '-'
-    : firstDriverName(order.dispatchMode === 'log_only' ? order.recordedDriverName || order.driverName : order.driverName);
+const driverDisplayName = (order: DeliveryOrder, paymentTypes?: DeliveryPaymentTypeConfig[]) => {
+  if (isDeliveryPaymentBlockExempt(order.paymentType, paymentTypes)) return '-';
+  const name = order.dispatchMode === 'log_only' ? order.recordedDriverName || order.driverName : order.driverName;
+  return name?.trim() || '-';
+};
 
 const TalabatChannelBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span className={`${talabatChannelBadgeClass} ${className}`.trim()} title={talabatChannelLabel}>
