@@ -109,6 +109,9 @@ const DEFAULT_FLEET_VEHICLES = [
 ];
 
 
+import { PharmacistContractPicker } from './workforce-directory/PharmacistContractPicker';
+import { contractSalaryEditEnabled, isContractSalaryEmployeeId } from './workforce-directory/contractSalaryService';
+import type { Template } from './workforce-directory/contractSalaryDraft';
 import { EmployeeEditModal } from './workforce-directory/EmployeeEditModal';
 import {
   getCategoryMeta,
@@ -122,6 +125,14 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const [canReadSalary, setCanReadSalary] = useState(false);
   const [canEditSalary, setCanEditSalary] = useState(false);
   const [profileEditing, setProfileEditing] = useState(false);
+  const [selectedContract, setSelectedContract] = useState<{ employeeId: string; template: Template }>();
+  const endProfileEdit = () => {
+    setSelectedContract(undefined);
+    setProfileEditing(false);
+  };
+  useEffect(() => {
+    setSelectedContract(undefined);
+  }, [profilePathSegment]);
   useEffect(() => {
     let active = true;
     let revision = 0;
@@ -721,7 +732,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
 
   // EXPORT AS EXCEL / CSV
   const handleExportExcel = () => {
-    exportWorkforceToCsv(employees, isRtl, showToast);
+    exportWorkforceToCsv(employees, isRtl, showToast, canReadSalary);
   };
 
   const handleDownloadTemplate = async () => {
@@ -733,7 +744,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     if (!file) return;
     await importWorkforceFromExcel(file, isRtl, branches, grid20Branches, showToast, async () => {
       await loadData();
-    });
+    }, contractSalaryEditEnabled && canEditSalary);
     if (e.target) {
       e.target.value = '';
     }
@@ -944,6 +955,9 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const profileEmployee = profilePathSegment
     ? employees.find(employee => encodeURIComponent(employee.id) === profilePathSegment)
     : undefined;
+  const canChooseContract = Boolean(contractSalaryEditEnabled && canReadSalary && canEditSalary &&
+    profileEmployee?.category === 'Pharmacist' && isContractSalaryEmployeeId(profileEmployee.id));
+  const selectedProfileContract = selectedContract?.employeeId === profileEmployee?.id ? selectedContract?.template : undefined;
 
   return (
     <div className={`space-y-3 sm:space-y-6 ${profilePathSegment ? '' : 'page-enter'} ${isRtl ? 'dir-rtl' : ''}`}>
@@ -971,13 +985,18 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               <h2 className="text-xl font-semibold text-slate-900">{profileEmployee.full_name} · {profileEmployee.code}</h2>
               <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} canReadSalary={canReadSalary} editingEmp={profileEmployee} isRtl={isRtl}
                 existingEmployees={employees} branches={branches} grid20Branches={grid20Branches}
-                availableFleetList={availableFleetList} onClose={() => setProfileEditing(false)}
+                availableFleetList={availableFleetList} contractTemplate={selectedProfileContract} onClose={endProfileEdit}
                 onSaved={loadData} showToast={showToast} />
             </>
           ) : loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
             <EmployeeRecord key={profileEmployee.id} employee={profileEmployee}
               pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
-              canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
+              canReadSalary={canReadSalary}
+              contractPicker={canChooseContract ? <PharmacistContractPicker isRtl={isRtl} onSelect={template => {
+                setSelectedContract({ employeeId: profileEmployee.id, template });
+                setProfileEditing(true);
+              }} /> : null}
+              onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
               onEdit={() => setProfileEditing(true)} onHrLetter={() => openHrLetterModal(profileEmployee)}
               onDelete={() => handleDelete(profileEmployee)} copied={copiedCprId === profileEmployee.id}
               onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />

@@ -1,5 +1,9 @@
 import { EmployeeContractRecord } from './EmployeeContractRecord';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from './employeeMatrixPatch';
+import { deductionForBasicEdit, fillEditableDraft, salaryDraftFromMatrix, type SalaryDraft, type Template } from './contractSalaryDraft';
+import { persistContractSalary, readContractSalarySnapshot } from './contractSalaryService';
+import { normalizeAssignment } from '../../project-settings/sharedContractTemplates';
+import { salaryTotals } from '../../../services/employeeSalaryTotals';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
@@ -53,6 +57,7 @@ export interface EmployeeEditFormProps {
   inline?: boolean;
   canEditSalary: boolean;
   canReadSalary?: boolean;
+  contractTemplate?: Template;
   editingEmp: Partial<Employee> | null;
   isRtl: boolean;
   existingEmployees: Employee[];
@@ -83,6 +88,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
   inline = false,
   canEditSalary,
   canReadSalary = false,
+  contractTemplate,
   editingEmp,
   isRtl,
   existingEmployees,
@@ -182,52 +188,81 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
   const [formTransportation, setFormTransportation] = useState<string>('0');
   const [formJobResponsibilityBonus, setFormJobResponsibilityBonus] = useState<string>('0');
   const [formLongShiftIncentive, setFormLongShiftIncentive] = useState<string>('0');
+  const [formRetentionBonus, setFormRetentionBonus] = useState('');
+  const [formBonus, setFormBonus] = useState('');
   const [formGosi1Pct, setFormGosi1Pct] = useState<string>('0');
   const [formEwaFees, setFormEwaFees] = useState<string>('0');
   const [formOthersDeduction, setFormOthersDeduction] = useState<string>('0');
   const [formPayrollDedLoan, setFormPayrollDedLoan] = useState<string>('0');
 
-  // Automatic 1% GOSI calculation from basic salary
-  const updateBasicSalary = (val: string) => {
-    setFormBasicSalary(val);
-    const basicNum = parseFloat(val) || 0;
-    const autoGosi = (basicNum * 0.01).toFixed(3);
-    setFormGosi1Pct(autoGosi);
-  };
-
-  // Computed Salary Matrix Totals
-  const computedTotalFixed = useMemo(() => {
-    const b = parseFloat(formBasicSalary) || 0;
-    const h = parseFloat(formHousing) || 0;
-    const t = parseFloat(formTransportation) || 0;
-    return b + h + t;
-  }, [formBasicSalary, formHousing, formTransportation]);
-
-  const computedTotalVariable = useMemo(() => {
-    const resp = parseFloat(formJobResponsibilityBonus) || 0;
-    const shift = parseFloat(formLongShiftIncentive) || 0;
-    return resp + shift;
-  }, [formJobResponsibilityBonus, formLongShiftIncentive]);
-
-  const computedTotalDeductions = useMemo(() => {
-    const gosi = parseFloat(formGosi1Pct) || 0;
-    const ewa = parseFloat(formEwaFees) || 0;
-    const oth = parseFloat(formOthersDeduction) || 0;
-    const loan = parseFloat(formPayrollDedLoan) || 0;
-    return gosi + ewa + oth + loan;
-  }, [formGosi1Pct, formEwaFees, formOthersDeduction, formPayrollDedLoan]);
-
-  const computedTotalSalary = useMemo(() => {
-    return computedTotalFixed + computedTotalVariable;
-  }, [computedTotalFixed, computedTotalVariable]);
-
-  const computedNetSalary = useMemo(() => {
-    return computedTotalSalary - computedTotalDeductions;
-  }, [computedTotalSalary, computedTotalDeductions]);
-
+  const [contractSnapshot, setContractSnapshot] = useState<Awaited<ReturnType<typeof readContractSalarySnapshot>>>();
+  const [contractError, setContractError] = useState('');
+  const [contractConflict, setContractConflict] = useState(false);
+  const [contractShiftHours, setContractShiftHours] = useState('');
+  const [savingContract, setSavingContract] = useState(false);
+  const contractSaveInFlight = React.useRef(false);
+  const contractSaveCommitted = React.useRef(false);
+  const contractDeductionOverridden = React.useRef(false);
+  const contractEmployeeId = editingEmp?.id;
+  const text = (en: string, ar: string) => isRtl ? ar : en;
 
   useEffect(() => {
+    if (!contractTemplate || !contractEmployeeId || !canReadSalary || !canEditSalary) return;
+    let active = true;
+    void readContractSalarySnapshot(contractEmployeeId).then(snapshot => {
+      if (!active) return;
+      const draft = fillEditableDraft(salaryDraftFromMatrix(snapshot.employee.salary_matrix),
+        snapshot.employee.category, contractTemplate);
+      setFormBasicSalary(draft.basicSalary);
+      setFormHousing(draft.housing);
+      setFormTransportation(draft.transportation);
+      setFormJobResponsibilityBonus(draft.jobResponsibilityBonus);
+      setFormLongShiftIncentive(draft.longShiftIncentive);
+      setFormRetentionBonus(draft.retentionBonus);
+      setFormBonus(draft.bonus);
+      setFormGosi1Pct(draft.gosi1Pct);
+      setFormEwaFees(draft.ewaFees);
+      setFormOthersDeduction(draft.othersDeduction);
+      setFormPayrollDedLoan(draft.payrollDedLoan);
+      setContractShiftHours(snapshot.assignment?.shift_hours == null ? '' : String(snapshot.assignment.shift_hours));
+      setContractSnapshot(snapshot);
+    }).catch(() => {
+      if (active) setContractError(isRtl ? 'تعذّر تحميل سجل الموظف للحفظ.' : 'Could not load the employee record for editing.');
+    });
+    return () => { active = false; };
+  }, [contractTemplate, contractEmployeeId, canReadSalary, canEditSalary]);
 
+  const updateBasicSalary = (value: string) => {
+    setFormBasicSalary(value);
+    if (contractTemplate) {
+      if (!contractDeductionOverridden.current) {
+        try { setFormGosi1Pct(deductionForBasicEdit(value, contractTemplate)); }
+        catch { /* Incomplete input is validated when the form is submitted. */ }
+      }
+      return;
+    }
+    setFormGosi1Pct(((parseFloat(value) || 0) * 0.01).toFixed(3));
+  };
+  const salaryDraft: SalaryDraft = {
+    basicSalary: formBasicSalary,
+    housing: formHousing,
+    transportation: formTransportation,
+    jobResponsibilityBonus: formJobResponsibilityBonus,
+    longShiftIncentive: formLongShiftIncentive,
+    retentionBonus: formRetentionBonus,
+    bonus: formBonus,
+    gosi1Pct: formGosi1Pct,
+    ewaFees: formEwaFees,
+    othersDeduction: formOthersDeduction,
+    payrollDedLoan: formPayrollDedLoan,
+  };
+  const {
+    totalFixed: computedTotalFixed, totalVariable: computedTotalVariable,
+    totalDeductions: computedTotalDeductions, netSalary: computedNetSalary,
+  } = salaryTotals(salaryDraft);
+
+  useEffect(() => {
+    if (contractTemplate) return;
     if (editingEmp) {
       const emp = editingEmp;
       const cat = emp.category || 'Driver';
@@ -263,6 +298,8 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
       setFormTransportation(input.transportation);
       setFormJobResponsibilityBonus(input.jobResponsibilityBonus);
       setFormLongShiftIncentive(input.longShiftIncentive);
+      setFormRetentionBonus(String(emp.salary_matrix?.retentionBonus ?? ''));
+      setFormBonus(String(emp.salary_matrix?.bonus ?? ''));
       setFormGosi1Pct(input.gosi1Pct);
       setFormEwaFees(input.ewaFees);
       setFormOthersDeduction(input.othersDeduction);
@@ -302,12 +339,14 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
       setFormTransportation('');
       setFormJobResponsibilityBonus('');
       setFormLongShiftIncentive('');
+      setFormRetentionBonus('');
+      setFormBonus('');
       setFormGosi1Pct('');
       setFormEwaFees('');
       setFormOthersDeduction('');
       setFormPayrollDedLoan('');
     }
-  }, [editingEmp, existingEmployees]);
+  }, [contractTemplate, editingEmp, existingEmployees]);
 
 
   // Filtered fleet vehicles for multi-select search dropdown
@@ -352,6 +391,48 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
     });
   };
 
+
+  const handleContractSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!canReadSalary || !canEditSalary || !contractTemplate || !contractSnapshot || contractConflict ||
+      contractSnapshot.employee.id !== contractEmployeeId || contractSaveInFlight.current || contractSaveCommitted.current) return;
+    contractSaveInFlight.current = true;
+    setSavingContract(true);
+    setContractError('');
+    try {
+      await persistContractSalary({
+        employeeId: contractSnapshot.employee.id,
+        employeeCategory: contractSnapshot.employee.category,
+        template: contractTemplate,
+        assignment: contractSnapshot.assignment,
+        desiredShiftHours: normalizeAssignment(contractTemplate.id, contractShiftHours).shift_hours,
+        baseline: contractSnapshot.employee.salary_matrix,
+        draft: salaryDraft,
+      });
+      contractSaveCommitted.current = true;
+    } catch (error: any) {
+      const stale = error?.code === '40001';
+      setContractConflict(stale);
+      setContractError(stale
+        ? text('The employee, assignment or template changed. Return to the profile and select the template again.',
+          'تغير سجل الموظف أو الربط أو القالب. ارجع إلى الملف واختر القالب مرة أخرى.')
+        : error?.message || text('Contract and salary save failed.', 'تعذّر حفظ العقد والراتب.'));
+      return;
+    } finally {
+      contractSaveInFlight.current = false;
+      if (!contractSaveCommitted.current) setSavingContract(false);
+    }
+
+    showToast(text('Contract and salary saved.', 'تم حفظ العقد والراتب.'), 'success');
+    try {
+      await onSaved();
+    } catch {
+      showToast(text('The save succeeded. Refresh the profile to see the new values.',
+        'تم الحفظ. حدّث الملف لعرض القيم الجديدة.'), 'info');
+    } finally {
+      onClose();
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -501,11 +582,11 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
   }, [inline, editingEmp]);
 
   const cancel = () => {
-    if (inline && entryControls.current !== null && entryControls.current !== snapshot()) setConfirmDiscard(true);
+    if (contractTemplate || (inline && entryControls.current !== null && entryControls.current !== snapshot())) setConfirmDiscard(true);
     else onClose();
   };
 
-  const renderActions = (inlineHost: boolean) => (
+  const renderActions = (inlineHost: boolean, saveDisabled = false) => (
     <div className={inlineHost ? "fixed inset-x-0 bottom-0 z-30 space-y-2 border-t border-slate-200 bg-white p-3 sm:sticky sm:inset-x-auto sm:top-[72px] sm:bottom-auto" : "flex items-center justify-end gap-2 pt-3 border-t border-slate-100"}>
       {confirmDiscard && (
         <div role="alert" className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900">
@@ -522,26 +603,62 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
         <button
           type="button"
           onClick={cancel}
+          disabled={savingContract}
           className="min-h-11 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           {isRtl ? 'إلغاء' : 'Cancel'}
         </button>
         <button
           type="submit"
-          className="min-h-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          disabled={saveDisabled}
+          className="min-h-11 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
         >
-          {isRtl ? 'حفظ الموظف' : 'Save Employee'}
+          {contractTemplate
+            ? (savingContract ? text('Saving…', 'جارٍ الحفظ…') : text('Save Contract & Salary', 'حفظ العقد والراتب'))
+            : text('Save Employee', 'حفظ الموظف')}
         </button>
       </div>
     </div>
   );
 
+  const contractReady = canReadSalary && canEditSalary && Boolean(contractSnapshot);
+  const contractCanSave = contractReady && !contractConflict && !savingContract;
+
   return (
     <form ref={formRef} onInvalid={event => {
       const control = event.target;
       if (control instanceof HTMLInputElement && (control.name === 'name' || control.name === 'code')) setInvalidField(control.name);
-    }} onSubmit={handleSave} className={inline ? "workforce-inline-form relative space-y-5 rounded-lg border border-slate-200 bg-white p-4 pb-24 sm:p-5" : "mt-3 space-y-4"}>
-      {inline && renderActions(true)}
+    }} onSubmit={contractTemplate ? handleContractSave : handleSave} className={inline ? "workforce-inline-form relative space-y-5 rounded-lg border border-slate-200 bg-white p-4 pb-24 sm:p-5" : "mt-3 space-y-4"}>
+      {inline && renderActions(true, Boolean(contractTemplate && !contractCanSave))}
+      {contractTemplate && (
+        <section className="space-y-3">
+          <h3 className="text-lg font-semibold text-slate-900">{contractTemplate.contract_title}</h3>
+          <p className="text-sm text-slate-700">
+            {text('Review or change the filled salary amounts before saving.', 'راجع مبالغ الراتب المعبأة أو عدّلها قبل الحفظ.')}
+          </p>
+          {!canReadSalary || !canEditSalary
+            ? <p role="alert">{text('Contract salary access is unavailable.', 'صلاحية تعديل راتب العقد غير متاحة.')}</p>
+            : !contractSnapshot && !contractError
+              ? <p role="status">{text('Loading employee salary…', 'جارٍ تحميل راتب الموظف…')}</p>
+              : null}
+          {contractError && <p role="alert" className="text-sm text-red-700">{contractError}</p>}
+          {canReadSalary && canEditSalary && contractSnapshot && (
+            <fieldset disabled={savingContract} className="space-y-3">
+              <label className="block text-sm font-medium">
+                {text('Agreed shift hours', 'ساعات الوردية المتفق عليها')}
+                <input type="number" min="0.01" max="999.99" step="0.01" value={contractShiftHours}
+                  onChange={event => setContractShiftHours(event.target.value)}
+                  className="ms-2 min-h-11 max-w-full rounded-lg border border-slate-200 px-2" />
+              </label>
+              <button type="button" className="min-h-11 text-sm font-medium text-indigo-700"
+                onClick={() => setContractShiftHours(String(contractTemplate.shift_hours))}>
+                {text('Use template shift hours', 'استخدم ساعات الوردية من القالب')}
+              </button>
+            </fieldset>
+          )}
+        </section>
+      )}
+      {!contractTemplate && <>
       {inline && <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">{isRtl ? 'الهوية' : 'Identity'}</h3>}
       {/* Category Selector Buttons */}
       {!inline && <div>
@@ -966,8 +1083,12 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
         </div>
       </div>
 
+      </>}
+
       {/* SALARY MATRIX PANEL */}
-      {canEditSalary && <div className="border-t border-slate-100 pt-3 space-y-3">
+      {canEditSalary && (!contractTemplate || contractReady) && (
+        <fieldset disabled={Boolean(contractTemplate && savingContract)} className="min-w-0 border-0 p-0">
+<div className="border-t border-slate-100 pt-3 space-y-3">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
             <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
@@ -993,7 +1114,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
               <input
                 type="number"
                 step="0.001"
-                value={formBasicSalary}
+                id="employee-salary-basic" value={formBasicSalary}
                 onChange={e => updateBasicSalary(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
@@ -1004,7 +1125,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
               <input
                 type="number"
                 step="0.001"
-                value={formHousing}
+                id="employee-salary-housing" value={formHousing}
                 onChange={e => setFormHousing(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
@@ -1015,7 +1136,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
               <input
                 type="number"
                 step="0.001"
-                value={formTransportation}
+                id="employee-salary-transport" value={formTransportation}
                 onChange={e => setFormTransportation(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
@@ -1035,27 +1156,43 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
             </div>
 
             <div>
-              <label className="block text-[9px] font-bold text-slate-500 uppercase">RETENTION / RESPONSIBILITY BONUS</label>
+              <label className="block text-[9px] font-bold text-slate-500 uppercase" htmlFor="employee-salary-responsibility">JOB RESPONSIBILITY BONUS</label>
               <input
                 type="number"
                 step="0.001"
-                value={formJobResponsibilityBonus}
+                id="employee-salary-responsibility" value={formJobResponsibilityBonus}
                 onChange={e => setFormJobResponsibilityBonus(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
             </div>
 
             <div>
-              <label className="block text-[9px] font-bold text-slate-500 uppercase">LONG SHIFT INCENTIVE</label>
+              <label className="block text-[9px] font-bold text-slate-500 uppercase" htmlFor="employee-salary-long-shift">LONG SHIFT INCENTIVE</label>
               <input
                 type="number"
                 step="0.001"
-                value={formLongShiftIncentive}
+                id="employee-salary-long-shift" value={formLongShiftIncentive}
                 onChange={e => setFormLongShiftIncentive(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
             </div>
 
+            {(contractTemplate || formRetentionBonus || formBonus) && (
+              <>
+                <label className="block text-[9px] font-bold uppercase text-slate-500">
+                  {text('Retention bonus', 'مكافأة الاحتفاظ')}
+                  <input type="number" min="0" step="0.001" value={formRetentionBonus}
+                    readOnly={!contractTemplate} onChange={event => setFormRetentionBonus(event.target.value)}
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-mono focus:border-indigo-400" />
+                </label>
+                <label className="block text-[9px] font-bold uppercase text-slate-500">
+                  {text('Bonus', 'المكافأة')}
+                  <input type="number" min="0" step="0.001" value={formBonus}
+                    readOnly={!contractTemplate} onChange={event => setFormBonus(event.target.value)}
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-mono focus:border-indigo-400" />
+                </label>
+              </>
+            )}
             <div className="pt-8 border-t border-slate-200 flex justify-between text-xs font-black text-blue-900">
               <span>TOTAL VARIABLE:</span>
               <span className="font-mono">{computedTotalVariable.toFixed(3)}</span>
@@ -1072,24 +1209,30 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
             <div className="grid grid-cols-2 gap-1.5">
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="block text-[9px] font-bold text-slate-500 uppercase">1% GOSI</label>
-                  <span className="text-[8px] font-black text-indigo-700 uppercase">AUTO 1%</span>
+                  <label htmlFor="employee-gosi" className="block text-[9px] font-bold text-slate-500 uppercase">
+                    {contractTemplate ? text('SIO deduction', 'استقطاع التأمين الاجتماعي') : '1% GOSI'}
+                  </label>
+                  <span className="text-[8px] font-black text-indigo-700 uppercase">{contractTemplate ? `${contractTemplate.basic_deduction_percent}%` : 'AUTO 1%'}</span>
                 </div>
                 <input
                   type="number"
                   step="0.001"
+                  id="employee-gosi"
                   value={formGosi1Pct}
-                  onChange={e => setFormGosi1Pct(e.target.value)}
+                  onChange={e => {
+                    if (contractTemplate) contractDeductionOverridden.current = true;
+                    setFormGosi1Pct(e.target.value);
+                  }}
                   className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                 />
               </div>
 
               <div>
-                <label className="block text-[9px] font-bold text-slate-500 uppercase">EWA FEES</label>
+                <label className="block text-[9px] font-bold text-slate-500 uppercase" htmlFor="employee-salary-ewa">EWA FEES</label>
                 <input
                   type="number"
                   step="0.001"
-                  value={formEwaFees}
+                  id="employee-salary-ewa" value={formEwaFees}
                   onChange={e => setFormEwaFees(e.target.value)}
                   className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                 />
@@ -1097,22 +1240,22 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
             </div>
 
             <div>
-              <label className="block text-[9px] font-bold text-slate-500 uppercase">PAYROLL DED (LOAN)</label>
+              <label className="block text-[9px] font-bold text-slate-500 uppercase" htmlFor="employee-salary-loan">PAYROLL DED (LOAN)</label>
               <input
                 type="number"
                 step="0.001"
-                value={formPayrollDedLoan}
+                id="employee-salary-loan" value={formPayrollDedLoan}
                 onChange={e => setFormPayrollDedLoan(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
             </div>
 
             <div>
-              <label className="block text-[9px] font-bold text-slate-500 uppercase">OTHERS DEDUCTION</label>
+              <label className="block text-[9px] font-bold text-slate-500 uppercase" htmlFor="employee-salary-other-deduction">OTHERS DEDUCTION</label>
               <input
                 type="number"
                 step="0.001"
-                value={formOthersDeduction}
+                id="employee-salary-other-deduction" value={formOthersDeduction}
                 onChange={e => setFormOthersDeduction(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
               />
@@ -1124,7 +1267,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
             </div>
           </div>
         </div>
-          <div className="sm:col-span-2">
+          {!contractTemplate && <div className="sm:col-span-2">
             <label className="block text-xs font-medium text-slate-700 mb-1">
               {isRtl ? 'رقم الحساب البنكي (IBAN)' : 'Financial Data: IBAN'}
             </label>
@@ -1135,8 +1278,12 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
               placeholder="BH29 NBB0 0000 0000 1234 56"
               className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold tracking-wider outline-none focus:border-indigo-200/50 focus:bg-white"
             />
-          </div>
-      </div>}
+          </div>}
+      </div>
+        </fieldset>
+      )}
+
+      {!contractTemplate && <>
 
       {inline && (
         <section className="space-y-2 border-t border-slate-200 pt-3">
@@ -1451,6 +1598,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
       </div>
 
       {!inline && renderActions(false)}
+      </>}
     </form>
   );
 };

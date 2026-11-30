@@ -16,6 +16,7 @@ interface Props {
   branches: Partial<Branch>[];
   isRtl: boolean;
   canReadSalary: boolean;
+  contractPicker?: React.ReactNode;
   onQuickEdit: () => void;
   onEdit: () => void;
   onHrLetter: () => void;
@@ -24,7 +25,7 @@ interface Props {
   copied: boolean;
 }
 
-export const EmployeeRecord: React.FC<Props> = ({ employee, pharmacistDocuments, branches, isRtl, canReadSalary, onQuickEdit, onEdit, onHrLetter, onDelete, onCopyCpr, copied }) => {
+export const EmployeeRecord: React.FC<Props> = ({ employee, pharmacistDocuments, branches, isRtl, canReadSalary, contractPicker, onQuickEdit, onEdit, onHrLetter, onDelete, onCopyCpr, copied }) => {
   const m = employee.salary_matrix ?? {};
   const [fleet, setFleet] = useState<DeliveryDriver | null>();
   const [loadingFleet, setLoadingFleet] = useState(false);
@@ -71,6 +72,10 @@ export const EmployeeRecord: React.FC<Props> = ({ employee, pharmacistDocuments,
     ['Variable', 'المتغير', [
       ['Responsibility allowance', 'بدل المسؤولية', salary(m.jobResponsibilityBonus)],
       ['Long-shift incentive', 'حافز الوردية الطويلة', salary(m.longShiftIncentive)],
+      ...(employee.category === 'Pharmacist' && (m.retentionBonus !== undefined || m.bonus !== undefined) ? [
+        ['Retention bonus', 'مكافأة الاحتفاظ', salary(m.retentionBonus)],
+        ['Bonus', 'المكافأة', salary(m.bonus)],
+      ] as Field[] : []),
       ['Total variable', 'إجمالي المتغير', salary(m.totalVariable)]
     ]],
     ['Deductions', 'الاستقطاعات', [
@@ -172,7 +177,10 @@ export const EmployeeRecord: React.FC<Props> = ({ employee, pharmacistDocuments,
               {fields([['NHRA license', 'ترخيص NHRA', m.nhraLicenseNo], ['NHRA expiry', 'انتهاء ترخيص NHRA', m.nhraExpiryDate]])}
             </>}
           </>)}
-          {section('contract', <EmployeeContractRecord employeeId={employee.id} canReadContract={canReadSalary} isRtl={isRtl} />)}
+          {section('contract', <>
+            <EmployeeContractRecord employeeId={employee.id} canReadContract={canReadSalary} isRtl={isRtl} />
+            {contractPicker}
+          </>)}
           {section('branches', <>
             {employee.assignments?.length ? (
               <ul className="divide-y divide-slate-100 rounded border border-slate-200">
