@@ -965,7 +965,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
               {isRtl ? 'دليل الموظفين والفروع' : 'Workforce directory'}
             </h2>
-            <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+            <p className="mt-1 hidden max-w-2xl text-sm text-slate-500 sm:block">
               {isRtl
                 ? 'ابحث عن الموظفين، راجع فروعهم، وعدّل بياناتهم من مكان واحد.'
                 : 'Find staff, review their branches, and manage their records in one place.'}
@@ -974,22 +974,23 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
 
           <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
             {/* Back Button */}
-            {onBack && <BackToModulesButton onClick={onBack} />}
+            {onBack && <div className="hidden sm:block"><BackToModulesButton onClick={onBack} /></div>}
 
             {/* Add Employee Button (Hero Action) */}
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-2.5 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 cursor-pointer"
             >
               <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
               <span>{isRtl ? 'إضافة موظف جديد' : 'Add New Employee'}</span>
             </button>
 
             <details className="relative">
-              <summary className="list-none cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <summary className="list-none cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 {isRtl ? 'خيارات أخرى' : 'More actions'}
               </summary>
               <div className={`absolute z-30 mt-2 flex min-w-48 flex-col gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ${isRtl ? 'left-0' : 'right-0'}`}>
+                {onBack && <button className="rounded px-3 py-2 text-start text-xs font-semibold sm:hidden" type="button" onClick={onBack}>{isRtl ? 'العودة إلى الوحدات' : 'Back to modules'}</button>}
             {/* Download Template Button */}
             <button
               onClick={handleDownloadTemplate}
