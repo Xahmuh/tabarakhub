@@ -450,12 +450,12 @@ export const INITIAL_21_CRS: RegisteredCr[] = [
   }
 ];
 
-const parseRowToCr = (row: any): RegisteredCr => {
+export const parseRowToCr = (row: any): RegisteredCr => {
   let enName = row.cr_name || '';
   let arName = '';
   let branchName = '';
-  let phone = '+973 33866650';
-  let email = 'tabarakph.info@gmail.com';
+  let phone = row.phone || '';
+  let email = row.email || '';
   let addressEn = 'Kingdom of Bahrain';
   let addressAr = 'مملكة البحرين';
   let nhraLicNo = row.nhra_license_no || '';
@@ -470,8 +470,8 @@ const parseRowToCr = (row: any): RegisteredCr => {
       enName = parsed.en || parsed.name || enName;
       arName = parsed.ar || parsed.name_ar || '';
       branchName = parsed.branch_name || '';
-      if (parsed.phone) phone = parsed.phone;
-      if (parsed.email) email = parsed.email;
+      if (!phone && parsed.phone) phone = parsed.phone;
+      if (!email && parsed.email) email = parsed.email;
       if (parsed.address_en) addressEn = parsed.address_en;
       if (parsed.address_ar) addressAr = parsed.address_ar;
       if (parsed.nhra_license_no) nhraLicNo = parsed.nhra_license_no;
@@ -492,8 +492,6 @@ const parseRowToCr = (row: any): RegisteredCr => {
     if (!expiryDate) expiryDate = match.expiry_date || undefined;
     if (!nhraLicNo) nhraLicNo = match.nhra_license_no || '';
     if (!nhraExpDate) nhraExpDate = match.nhra_expiry_date || '';
-    if (match.phone && phone === '+973 33866650') phone = match.phone;
-    if (match.email && email === 'tabarakph.info@gmail.com') email = match.email;
     if (match.address_en && addressEn === 'Kingdom of Bahrain') addressEn = match.address_en;
     if (match.address_ar && addressAr === 'مملكة البحرين') addressAr = match.address_ar;
   }
@@ -507,7 +505,7 @@ const parseRowToCr = (row: any): RegisteredCr => {
     parent_cr_number: row.parent_cr_number || undefined,
     linked_branch_id: row.linked_branch_id || undefined,
     linked_branch_name: branchName || undefined,
-    tax_number: row.tax_number || '3000987654321',
+    tax_number: row.tax_number || undefined,
     expiry_date: expiryDate,
     nhra_license_no: nhraLicNo || undefined,
     nhra_expiry_date: nhraExpDate || undefined,

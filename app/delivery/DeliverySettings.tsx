@@ -860,9 +860,9 @@ export const DeliverySettings: React.FC = () => {
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total drivers</p>
               <p className="mt-1 text-2xl font-black text-slate-900 tabular-nums">{drivers.length}</p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700/70">Active</p>
-              <p className="mt-1 text-2xl font-black text-emerald-800 tabular-nums">{activeDriverCount}</p>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Active</p>
+              <p className="mt-1 text-2xl font-black text-slate-900 tabular-nums">{activeDriverCount}</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Inactive</p>
@@ -1475,7 +1475,7 @@ const DataQualityPanel: React.FC<{
   const Tile: React.FC<{ label: string; items: DeliveryOrder[]; tone: 'amber' | 'red' | 'slate' }> = ({ label, items, tone }) => (
     <div className={`rounded-lg border p-4 ${
       items.length === 0
-        ? 'border-emerald-100 bg-emerald-50/50'
+        ? 'border-slate-200 bg-white'
         : tone === 'red' ? 'border-red-100 bg-red-50/60' : tone === 'amber' ? 'border-amber-100 bg-amber-50/60' : 'border-slate-200 bg-white'
     }`}>
       <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{label}</p>

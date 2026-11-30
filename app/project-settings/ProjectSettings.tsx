@@ -1265,14 +1265,13 @@ export const ProjectSettings: React.FC<{
                                     ) : (
                                         <div className="space-y-4">
                                             {filteredBranches.map(branch => {
-                                                const classification = branchClassificationMap.get(branch.id);
                                                 const deliveryProfile = deliveryProfileByBranchId.get(branch.id);
-                                                const assignedAreaId = branchAreaMap[branch.id] || operationalAreas[0]?.id;
+                                                const assignedAreaId = branchAreaMap[branch.id];
                                                 const assignedArea = operationalAreas.find(a => a.id === assignedAreaId);
                                                 const assignedSupervisor = areaSupervisors.find(s => s.id === assignedArea?.supervisor_id);
 
-                                                const effectiveAreaName = assignedArea?.name_en || classification?.area || 'Area 1 (Capital & Northern)';
-                                                const effectiveSupervisorName = assignedSupervisor?.name || classification?.supervisorName || 'Dr. Abdelrahman Ahmed';
+                                                const effectiveAreaName = assignedArea?.name_en || 'Not recorded';
+                                                const effectiveSupervisorName = assignedSupervisor?.name || 'Not recorded';
 
                                                 const autoAssignedCr = getAutoAssignedCrForBranch(branch.id, branch.name, branch.code);
                                                 const displayCrVal = autoAssignedCr
@@ -1285,12 +1284,12 @@ export const ProjectSettings: React.FC<{
                                                 return (
                                                     <article
                                                         key={branch.id}
-                                                        className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:border-red-300 hover:shadow-md"
+                                                        className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:border-slate-200 hover:shadow-md"
                                                     >
                                                         {/* Card Top Header */}
                                                         <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/40">
                                                             <div className="flex items-start gap-3.5 min-w-0">
-                                                                <div className="w-12 h-12 rounded-xl bg-red-50 text-red-700 border border-red-200/80 flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
+                                                                <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-700 border border-slate-200/80 flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
                                                                     {branch.code}
                                                                 </div>
                                                                 <div className="min-w-0">
@@ -1301,18 +1300,18 @@ export const ProjectSettings: React.FC<{
                                                                         <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase">
                                                                             {branch.code}
                                                                         </span>
-                                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200/60">
+                                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-50 text-slate-700 border border-slate-200/60">
                                                                             Operational Branch
                                                                         </span>
                                                                     </div>
                                                                     <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-slate-500 font-medium">
                                                                         <span className="flex items-center gap-1.5 font-bold text-slate-700">
-                                                                            <Layers className="w-3.5 h-3.5 text-red-700" />
+                                                                            <Layers className="w-3.5 h-3.5 text-slate-700" />
                                                                             <span>{effectiveAreaName}</span>
                                                                         </span>
                                                                         <span>·</span>
                                                                         <span className="flex items-center gap-1.5">
-                                                                            <UserCheck className="w-3.5 h-3.5 text-red-700" />
+                                                                            <UserCheck className="w-3.5 h-3.5 text-slate-700" />
                                                                             <span>Supervisor: <strong className="text-slate-800 font-bold">{effectiveSupervisorName}</strong></span>
                                                                         </span>
                                                                         {isDeliveryActive ? (
