@@ -45,7 +45,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
 
   // Branch Area Dynamic Mapping State
   const [branchAreaMap, setBranchAreaMap] = useState<Record<string, string>>(() =>
-    controlCenterService.getBranchAreaMapping(branches)
+    controlCenterService.getBranchAreaMapping()
   );
   const [showManageBranchesModal, setShowManageBranchesModal] = useState(false);
   const [selectedAreaForBranches, setSelectedAreaForBranches] = useState<OperationalArea | null>(null);
@@ -55,7 +55,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
   // Load live registered supervisors and branch classifications from system database
   useEffect(() => {
     controlCenterService.fetchLiveSupervisors().then(setSupervisors).catch(console.error);
-    controlCenterService.fetchLiveBranchAreaMapping(branches).then(setBranchAreaMap).catch(console.error);
+    controlCenterService.fetchLiveBranchAreaMapping().then(setBranchAreaMap).catch(console.error);
   }, [branches]);
 
   // Modal States

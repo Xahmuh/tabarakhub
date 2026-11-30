@@ -511,7 +511,7 @@ export const ProjectSettings: React.FC<{
             setBranchClassifications(c);
             setBranchRoleDefaults(branchDefaults);
             setDeliveryProfiles(dProfiles);
-            controlCenterService.fetchLiveBranchAreaMapping(b).then(setBranchAreaMap).catch(() => {});
+            controlCenterService.fetchLiveBranchAreaMapping().then(setBranchAreaMap).catch(() => {});
             const assignmentMap = (assignmentResult || []).reduce<Record<string, string[]>>((map, assignment) => {
                 if (!assignment.branch_id || !assignment.pharmacist_id) return map;
                 map[assignment.branch_id] = [...(map[assignment.branch_id] || []), assignment.pharmacist_id];
@@ -1265,13 +1265,14 @@ export const ProjectSettings: React.FC<{
                                     ) : (
                                         <div className="space-y-4">
                                             {filteredBranches.map(branch => {
+                                                const classification = branchClassificationMap.get(branch.id);
                                                 const deliveryProfile = deliveryProfileByBranchId.get(branch.id);
                                                 const assignedAreaId = branchAreaMap[branch.id];
                                                 const assignedArea = operationalAreas.find(a => a.id === assignedAreaId);
                                                 const assignedSupervisor = areaSupervisors.find(s => s.id === assignedArea?.supervisor_id);
 
-                                                const effectiveAreaName = assignedArea?.name_en || 'Not recorded';
-                                                const effectiveSupervisorName = assignedSupervisor?.name || 'Not recorded';
+                                                const effectiveAreaName = classification?.area || assignedArea?.name_en || 'Not recorded';
+                                                const effectiveSupervisorName = classification?.supervisorName || assignedSupervisor?.name || 'Not recorded';
 
                                                 const autoAssignedCr = getAutoAssignedCrForBranch(branch.id, branch.name, branch.code);
                                                 const displayCrVal = autoAssignedCr
