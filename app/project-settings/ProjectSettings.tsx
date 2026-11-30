@@ -1147,9 +1147,9 @@ export const ProjectSettings: React.FC<{
                                                 placeholder={activeTab === 'pharmacists' ? 'Search name or code...' : 'Search records...'}
                                                 value={searchTerm}
                                                 onChange={e => setSearchTerm(e.target.value)}
-                                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-10 text-sm outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                                                className="h-10 w-full rounded-lg border border-slate-300 bg-white px-10 text-sm placeholder:text-slate-600 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
                                             />
-                                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-white px-2 py-1 text-[9px] font-black uppercase tracking-widest text-slate-400 shadow-sm">
+                                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-white px-2 py-1 text-[10px] font-semibold tabular-nums text-slate-600">
                                                 {visibleRecordCount}
                                             </span>
                                         </div>

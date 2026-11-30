@@ -1257,8 +1257,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             {/* Matching Counter Badge */}
             <div className="shrink-0 px-1 py-1 tabular-nums text-xs font-medium text-slate-700">
               <span>{filteredEmployees.length}</span>
-              <span className="text-slate-500 font-normal mx-1">/</span>
-              <span className="text-slate-300 font-bold">{employees.length}</span>
+              <span className="text-slate-600 font-normal mx-1">/</span>
+              <span className="text-slate-600 font-normal">{employees.length}</span>
             </div>
 
             {/* Refresh Button */}
