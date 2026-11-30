@@ -10,6 +10,8 @@ export const DEFAULT_MODULE_DISPLAY_ITEMS: ModuleDisplayItemSetting[] = [
   { key: 'dashboard-admin', order: 30, badge: 'Analytics', badgeStyle: 'hidden' },
   { key: 'hr-manager', order: 40, badge: 'Admin', badgeStyle: 'hidden' },
   { key: 'hr-directory', order: 45, badge: 'Directory', badgeStyle: 'red' },
+  { key: 'hr-letter', order: 46, badge: 'Corporate Letters', badgeStyle: 'red' },
+  { key: 'letterhead-footer', order: 47, badge: '', badgeStyle: 'hidden' },
   { key: 'driver-payroll', order: 48, badge: 'Payroll', badgeStyle: 'red' },
   { key: 'dashboard-branch', order: 50, badge: 'Analytics', badgeStyle: 'hidden' },
   { key: 'workforce', order: 60, badge: 'Planning', badgeStyle: 'hidden' },
@@ -41,6 +43,8 @@ export const MODULE_DISPLAY_LABELS: Record<string, string> = {
   'dashboard-admin': 'Performance Dashboard - Admin/Warehouse',
   'hr-manager': 'HR Requests Admin',
   'hr-directory': 'HR Workforce Directory',
+  'hr-letter': 'Official HR Letter Generator',
+  'letterhead-footer': 'Letterhead & Footer Generator',
   'driver-payroll': 'Driver Payroll & Incentives',
   'dashboard-branch': 'Performance Dashboard - Branch',
   workforce: 'Workforce Analytics',
@@ -91,6 +95,14 @@ export const normalizeModuleDisplaySettings = (value: unknown): ModuleDisplaySet
       badgeStyle: normalizeBadgeStyle(input?.badgeStyle ?? defaultItem.badgeStyle)
     };
   }).sort((a, b) => a.order - b.order || a.key.localeCompare(b.key));
+
+  const placeUnsavedItemAfter = (key: string, anchor: string) => {
+    if (Number.isFinite(Number(inputByKey.get(key)?.order))) return;
+    const [item] = items.splice(items.findIndex(item => item.key === key), 1);
+    items.splice(items.findIndex(item => item.key === anchor) + 1, 0, item);
+  };
+  placeUnsavedItemAfter('hr-letter', 'hr-directory');
+  placeUnsavedItemAfter('letterhead-footer', 'hr-letter');
 
   return {
     gridColumns,

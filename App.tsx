@@ -59,6 +59,7 @@ const APP_TABS: AppTab[] = [
   'hr-manager',
   'hr-directory',
   'hr-letter',
+  'letterhead-footer',
   'workforce',
   'cash-flow',
   'cash-tracker',
@@ -266,6 +267,7 @@ const App: React.FC = () => {
         return isModuleEnabled('hr') && canUseFeature('hr_requests', 'read', role, permissionState);
       case 'hr-directory':
       case 'hr-letter':
+      case 'letterhead-footer':
         return isModuleEnabled('hr') && (isManagerRole(role) || canUseFeature('hr_requests', 'read', role, permissionState));
       case 'workforce':
         return isModuleEnabled('hr') && isModuleEnabled('workforce') && canUseFeature('workforce', 'read', role, permissionState);
