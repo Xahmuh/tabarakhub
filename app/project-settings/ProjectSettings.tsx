@@ -1185,8 +1185,8 @@ export const ProjectSettings: React.FC<{
                             )}
 
                             {activeTab === 'contract-types' && (
-                                import.meta.env.VITE_SHARED_CONTRACT_TEMPLATES === 'true'
-                                    ? <SharedContractTemplates canWrite={currentRole === 'owner' || currentRole === 'admin'} />
+                                currentRole === 'owner' || currentRole === 'admin'
+                                    ? <SharedContractTemplates canWrite />
                                     : <ContractTypesSection />
                             )}
 

@@ -3,13 +3,14 @@ import {
   findContractEmployee, listSharedContractTemplates, normalizeAssignment,
   readContractAssignment, saveContractAssignment, type SharedContractTemplate,
 } from './sharedContractTemplates';
+import { ContractTypesSection } from './ContractTypesSection';
 
 const message = (error: unknown) =>
   typeof error === 'object' && error && 'message' in error && typeof error.message === 'string'
     ? error.message : 'The shared contract request failed.';
 
 export function SharedContractTemplates({ canWrite }: { canWrite: boolean }) {
-  const [templates, setTemplates] = useState<SharedContractTemplate[] | null>(null);
+  const [templates, setTemplates] = useState<SharedContractTemplate[] | null | undefined>(undefined);
   const [catalogError, setCatalogError] = useState('');
   const [code, setCode] = useState('');
   const [employee, setEmployee] = useState<Awaited<ReturnType<typeof findContractEmployee>>>(null);
@@ -74,6 +75,8 @@ export function SharedContractTemplates({ canWrite }: { canWrite: boolean }) {
     }
   }
 
+  if (templates === null) return <ContractTypesSection />;
+
   return (
     <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
       <h2 className="font-semibold text-slate-900">Shared contract templates</h2>
@@ -98,38 +101,40 @@ export function SharedContractTemplates({ canWrite }: { canWrite: boolean }) {
           </table>
           {templates.length === 0 && <p className="p-2 text-sm text-slate-600">No shared templates found.</p>}
         </div>}
-      <h3 className="font-semibold">Employee contract assignment</h3>
-      <form onSubmit={lookup} className="flex flex-wrap items-end gap-3">
-        <label className="block text-sm">Employee code
-          <input required value={code} onChange={event => {
-            setCode(event.target.value);
-            setEmployee(null);
-            setStatus('');
-            setError('');
-          }} disabled={busy} className="block rounded border border-slate-300 p-2" />
-        </label>
-        <button type="submit" disabled={busy} className="rounded border border-slate-300 px-3 py-2">Find employee</button>
-      </form>
-      {employee && (
-        <form onSubmit={save} className="flex flex-wrap items-end gap-3 border-t border-slate-200 pt-3">
-          <p className="w-full text-sm font-medium">{employee.full_name} · {employee.code}</p>
-          <label className="text-sm">Contract template
-            <select value={templateId} onChange={event => setTemplateId(event.target.value)}
-              disabled={busy || !canWrite || !templates} className="block max-w-full rounded border border-slate-300 p-2">
-              <option value="">Not assigned</option>
-              {!templates?.some(template => template.id === templateId) && templateId &&
-                <option value={templateId}>Existing assignment (template unavailable)</option>}
-              {templates?.filter(template => template.category === employee.category || template.id === templateId)
-                .map(template => <option key={template.id} value={template.id}>{template.contract_title}</option>)}
-            </select>
+      {templates !== undefined && <>
+        <h3 className="font-semibold">Employee contract assignment</h3>
+        <form onSubmit={lookup} className="flex flex-wrap items-end gap-3">
+          <label className="block text-sm">Employee code
+            <input required value={code} onChange={event => {
+              setCode(event.target.value);
+              setEmployee(null);
+              setStatus('');
+              setError('');
+            }} disabled={busy} className="block rounded border border-slate-300 p-2" />
           </label>
-          <label className="text-sm">Agreed shift hours
-            <input type="number" min="0.01" max="999.99" step="0.01" value={hours} onChange={event => setHours(event.target.value)}
-              disabled={busy || !canWrite || !templates} className="block rounded border border-slate-300 p-2" />
-          </label>
-          {canWrite && <button type="submit" disabled={busy || !templates} className="btn-primary">Save assignment</button>}
+          <button type="submit" disabled={busy} className="rounded border border-slate-300 px-3 py-2">Find employee</button>
         </form>
-      )}
+        {employee && (
+          <form onSubmit={save} className="flex flex-wrap items-end gap-3 border-t border-slate-200 pt-3">
+            <p className="w-full text-sm font-medium">{employee.full_name} · {employee.code}</p>
+            <label className="text-sm">Contract template
+              <select value={templateId} onChange={event => setTemplateId(event.target.value)}
+                disabled={busy || !canWrite || !templates} className="block max-w-full rounded border border-slate-300 p-2">
+                <option value="">Not assigned</option>
+                {!templates?.some(template => template.id === templateId) && templateId &&
+                  <option value={templateId}>Existing assignment (template unavailable)</option>}
+                {templates?.filter(template => template.category === employee.category || template.id === templateId)
+                  .map(template => <option key={template.id} value={template.id}>{template.contract_title}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Agreed shift hours
+              <input type="number" min="0.01" max="999.99" step="0.01" value={hours} onChange={event => setHours(event.target.value)}
+                disabled={busy || !canWrite || !templates} className="block rounded border border-slate-300 p-2" />
+            </label>
+            {canWrite && <button type="submit" disabled={busy || !templates} className="btn-primary">Save assignment</button>}
+          </form>
+        )}
+      </>}
       {status && <p role="status" className="text-sm">{status}</p>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </section>

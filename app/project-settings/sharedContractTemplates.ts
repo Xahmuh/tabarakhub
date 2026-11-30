@@ -1,3 +1,4 @@
+import { isMissingContractTable } from '../../lib/sharedContractStorage';
 import { supabaseClient } from '../../lib/supabaseClient';
 
 export type SharedContractTemplate = {
@@ -13,10 +14,11 @@ export type SharedContractTemplate = {
 
 type Assignment = { contract_template_id: string | null; shift_hours: number | null };
 
-export async function listSharedContractTemplates(): Promise<SharedContractTemplate[]> {
+export async function listSharedContractTemplates(): Promise<SharedContractTemplate[] | null> {
   const { data, error } = await supabaseClient.from('hr_contract_templates')
     .select('id,contract_title,category,shift_hours,total_salary_bhd,basic_deduction_percent,basic_deduction_bhd,net_salary_bhd')
     .order('category').order('shift_hours').order('template_number');
+  if (error && isMissingContractTable(error)) return null;
   if (error) throw error;
   return data ?? [];
 }
