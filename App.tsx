@@ -852,6 +852,8 @@ const App: React.FC = () => {
     );
   }
 
+  const isAdminControl = activeTab === 'settings' || activeTab === 'system-settings' || activeTab === 'access-control';
+
   return (
     <div className="min-h-screen bg-[#fafafa] flex flex-col selection:bg-brand/10">
       <SystemSettingsWarning message={maintenanceSettingsError} showDetails={isManager} />
@@ -870,7 +872,7 @@ const App: React.FC = () => {
         settings={maintenanceSettings}
       />
 
-      <main className={`relative flex-1 w-full max-w-[1400px] mx-auto px-5 md:px-8 ${activeTab === 'hr-directory' ? 'py-2 sm:py-6' : 'py-6'}`}>
+      <main className={`relative flex-1 w-full mx-auto ${isAdminControl ? 'min-w-0 px-0' : 'max-w-[1400px] px-5 md:px-8'} ${activeTab === 'hr-directory' ? 'py-2 sm:py-6' : 'py-6'}`}>
         <div className={`mb-4 flex justify-end print:hidden ${activeTab === 'hr-directory' ? 'max-sm:absolute max-sm:end-7 max-sm:top-3 max-sm:z-20' : ''}`}>
           <ModuleHelpButton moduleKey={activeTab === 'selector' ? null : activeTab} />
         </div>
