@@ -1,3 +1,4 @@
+import { SettingsStatusDot } from '../project-settings/SettingsStatusDot';
 import React, { useEffect, useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
 import { AlertTriangle, Bike, Building2, CheckSquare, CreditCard, Download, ImageIcon, Map, MapPin, Plus, Save, Search, Smartphone, Trash2, Trophy, UploadCloud } from 'lucide-react';
@@ -817,7 +818,7 @@ export const DeliverySettings: React.FC = () => {
 
       {isLoading ? (
         <div className="flex h-40 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-100 border-t-brand"></div>
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-100 border-t-indigo-600"></div>
         </div>
       ) : tab === 'drivers' ? (
         <section className="operational-panel p-4 md:p-5">
@@ -831,21 +832,21 @@ export const DeliverySettings: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={toggleSelectAllDrivers}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-brand/30 hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-indigo-200/30 hover:text-indigo-700"
                 disabled={drivers.length === 0}
               >
                 <CheckSquare className="h-3.5 w-3.5" /> {allDriversSelected ? 'Clear all' : 'Select all'}
               </button>
               <button
                 onClick={exportDriversExcel}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-brand/30 hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-indigo-200/30 hover:text-indigo-700"
                 disabled={drivers.length === 0}
               >
                 <Download className="h-3.5 w-3.5" /> Download Excel
               </button>
               <button
                 onClick={() => deleteDrivers(selectedDrivers)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={selectedDrivers.length === 0}
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete selected
@@ -868,39 +869,39 @@ export const DeliverySettings: React.FC = () => {
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Inactive</p>
               <p className="mt-1 text-2xl font-black text-slate-700 tabular-nums">{inactiveDriverCount}</p>
             </div>
-            <div className="rounded-xl border border-brand/20 bg-brand/5 p-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-brand/70">Selected</p>
-              <p className="mt-1 text-2xl font-black text-brand tabular-nums">{selectedDriverIds.size}</p>
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-700/70">Selected</p>
+              <p className="mt-1 text-2xl font-black text-indigo-700 tabular-nums">{selectedDriverIds.size}</p>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
             {drivers.map(driver => (
-              <div key={driver.id} className={`rounded-lg border p-3 ${selectedDriverIds.has(driver.id) ? 'border-brand/40 bg-brand/5' : driver.isActive ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50 opacity-70'}`}>
+              <div key={driver.id} className={`rounded-lg border p-3 ${selectedDriverIds.has(driver.id) ? 'border-indigo-200/40 bg-indigo-600/5' : driver.isActive ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50 opacity-70'}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <input
                       type="checkbox"
                       checked={selectedDriverIds.has(driver.id)}
                       onChange={() => toggleDriverSelection(driver.id)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-brand focus:ring-brand"
+                      className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500"
                       aria-label={`Select ${driver.name}`}
                     />
                     <div className="min-w-0">
                     <p className="text-sm font-black text-slate-800">{driver.name}</p>
-                    <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-brand">
+                    <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">
                       {driver.driverCode || 'Pending Driver ID'}
                     </p>
                       {driver.authUserId && <p className="mt-1 text-[10px] font-bold text-slate-400">Linked login account</p>}
                     </div>
                   </div>
-                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase ${driver.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-400'}`}>
-                    {driver.isActive ? 'Active' : 'Inactive'}
+                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase inline-flex items-center gap-1.5 border-slate-200 bg-white text-slate-700`}>
+                    <SettingsStatusDot tone={driver.isActive ? 'emerald' : 'slate'} /> {driver.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
                 {driver.phone && <p className="mt-1 text-[11px] font-bold text-slate-400">{driver.phone}</p>}
                 <div className="mt-2 flex flex-wrap gap-3 text-[11px] font-bold">
-                  <button onClick={() => editDriver(driver)} className="text-slate-500 hover:text-brand">Edit</button>
-                  <button onClick={() => toggleDriver(driver)} className="text-slate-400 hover:text-brand">
+                  <button onClick={() => editDriver(driver)} className="text-slate-500 hover:text-indigo-700">Edit</button>
+                  <button onClick={() => toggleDriver(driver)} className="text-slate-400 hover:text-indigo-700">
                     {driver.isActive ? 'Deactivate' : 'Reactivate'}
                   </button>
                   <button onClick={() => deleteDrivers([driver])} className="text-red-500 hover:text-red-700">Delete</button>
@@ -928,7 +929,7 @@ export const DeliverySettings: React.FC = () => {
                   const year = targetMonth.split('-')[0] || String(new Date().getFullYear());
                   setTargetMonth(`${year}-${e.target.value}`);
                 }}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-700 outline-none focus:border-brand/40"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-700 outline-none focus:border-indigo-200/40"
               >
                 {Array.from({ length: 12 }, (_, i) => {
                   const m = String(i + 1).padStart(2, '0');
@@ -944,7 +945,7 @@ export const DeliverySettings: React.FC = () => {
                   const month = targetMonth.split('-')[1] || '01';
                   setTargetMonth(`${e.target.value}-${month}`);
                 }}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-700 outline-none focus:border-brand/40"
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-700 outline-none focus:border-indigo-200/40"
               >
                 {Array.from({ length: 5 }, (_, i) => {
                   const y = String(new Date().getFullYear() - 2 + i);
@@ -990,12 +991,10 @@ export const DeliverySettings: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-black text-slate-900">{driver.name}</p>
-                      <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-brand">{driver.driverCode || 'Pending Driver ID'}</p>
+                      <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">{driver.driverCode || 'Pending Driver ID'}</p>
                     </div>
-                    <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase ${
-                      target?.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'
-                    }`}>
-                      {target?.isActive ? 'Configured' : 'No target'}
+                    <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase inline-flex items-center gap-1.5 border-slate-200 bg-white text-slate-700`}>
+                      <SettingsStatusDot tone={target?.isActive ? 'emerald' : 'amber'} /> {target?.isActive ? 'Configured' : 'No target'}
                     </span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -1013,7 +1012,7 @@ export const DeliverySettings: React.FC = () => {
                     </div>
                   </div>
                   <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${progress}%` }} />
+                    <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${progress}%` }} />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
                     <span>{progress}% achieved</span>
@@ -1024,7 +1023,7 @@ export const DeliverySettings: React.FC = () => {
                       Target bonus {formatBhd(target.targetIncentiveBhd)} | over-target {formatBhd(target.overTargetIncentivePerOrderBhd)} / extra delivery
                     </p>
                   )}
-                  <button onClick={() => editDriverTarget(driver, target)} className="mt-4 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-brand/30 hover:text-brand">
+                  <button onClick={() => editDriverTarget(driver, target)} className="mt-4 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-indigo-200/30 hover:text-indigo-700">
                     Configure target
                   </button>
                 </div>
@@ -1052,18 +1051,18 @@ export const DeliverySettings: React.FC = () => {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-black text-slate-800">{paymentType.label}</p>
-                    <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-brand">{paymentType.code}</p>
+                    <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">{paymentType.code}</p>
                   </div>
-                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase ${paymentType.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-400'}`}>
-                    {paymentType.isActive ? 'Active' : 'Inactive'}
+                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase inline-flex items-center gap-1.5 border-slate-200 bg-white text-slate-700`}>
+                    <SettingsStatusDot tone={paymentType.isActive ? 'emerald' : 'slate'} /> {paymentType.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
                 <p className="mt-2 text-[11px] font-bold text-slate-500">
                   {paymentType.requiresBlock ? 'Requires block / area mapping' : 'No block required'}
                 </p>
                 <div className="mt-2 flex gap-3 text-[11px] font-bold">
-                  <button onClick={() => editPaymentType(paymentType)} className="text-slate-500 hover:text-brand">Edit</button>
-                  <button onClick={() => togglePaymentType(paymentType)} className="text-slate-400 hover:text-brand">
+                  <button onClick={() => editPaymentType(paymentType)} className="text-slate-500 hover:text-indigo-700">Edit</button>
+                  <button onClick={() => togglePaymentType(paymentType)} className="text-slate-400 hover:text-indigo-700">
                     {paymentType.isActive ? 'Deactivate' : 'Reactivate'}
                   </button>
                 </div>
@@ -1082,7 +1081,7 @@ export const DeliverySettings: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={exportAreasAndBlocksExcel}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-brand/30 hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-indigo-200/30 hover:text-indigo-700"
                 disabled={areas.length === 0 && blocks.length === 0}
               >
                 <Download className="h-3.5 w-3.5" /> Download Excel
@@ -1100,14 +1099,14 @@ export const DeliverySettings: React.FC = () => {
                     <p className="text-sm font-black text-slate-800">{area.name}</p>
                     <p className="mt-1 text-[11px] font-bold text-slate-400">{area.governorate}</p>
                   </div>
-                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase ${area.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-400'}`}>
-                    {area.isActive ? 'Active' : 'Inactive'}
+                  <span className={`rounded-md border px-2 py-0.5 text-[9px] font-black uppercase inline-flex items-center gap-1.5 border-slate-200 bg-white text-slate-700`}>
+                    <SettingsStatusDot tone={area.isActive ? 'emerald' : 'slate'} /> {area.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
                 {area.notes && <p className="mt-2 text-[11px] font-bold text-slate-400">{area.notes}</p>}
                 <div className="mt-2 flex gap-3 text-[11px] font-bold">
-                  <button onClick={() => editArea(area)} className="text-slate-500 hover:text-brand">Edit</button>
-                  <button onClick={() => toggleArea(area)} className="text-slate-400 hover:text-brand">
+                  <button onClick={() => editArea(area)} className="text-slate-500 hover:text-indigo-700">Edit</button>
+                  <button onClick={() => toggleArea(area)} className="text-slate-400 hover:text-indigo-700">
                     {area.isActive ? 'Deactivate' : 'Reactivate'}
                   </button>
                 </div>
@@ -1127,12 +1126,12 @@ export const DeliverySettings: React.FC = () => {
                   value={blockSearch}
                   onChange={e => setBlockSearch(e.target.value)}
                   placeholder="Search block / area…"
-                  className="rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs font-bold outline-none focus:border-brand/40"
+                  className="rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs font-bold outline-none focus:border-indigo-200/40"
                 />
               </div>
               <button
                 onClick={exportAreasAndBlocksExcel}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-brand/30 hover:text-brand"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 transition hover:border-indigo-200/30 hover:text-indigo-700"
                 disabled={blocks.length === 0 && areas.length === 0}
               >
                 <Download className="h-3.5 w-3.5" /> Download Excel
@@ -1159,7 +1158,7 @@ export const DeliverySettings: React.FC = () => {
                     <td className="px-3 py-2 font-bold text-slate-600">{block.areaName}</td>
                     <td className="px-3 py-2 text-xs font-bold text-slate-500">{block.governorate}</td>
                     <td className="px-3 py-2 text-right">
-                      <button onClick={() => editBlock(block)} className="text-[11px] font-bold text-slate-400 hover:text-brand">Edit</button>
+                      <button onClick={() => editBlock(block)} className="text-[11px] font-bold text-slate-400 hover:text-indigo-700">Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -1186,13 +1185,13 @@ export const DeliverySettings: React.FC = () => {
                 <button
                   key={branch.id}
                   onClick={() => editClassification(branch)}
-                  className="rounded-lg border border-slate-200 bg-white p-3 text-left transition-colors hover:border-brand/40"
+                  className="rounded-lg border border-slate-200 bg-white p-3 text-left transition-colors hover:border-indigo-200/40"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-black text-slate-800">{branch.name}</p>
                     {governorate
-                      ? <span className="rounded-md border border-brand/10 bg-brand/5 px-2 py-0.5 text-[9px] font-black text-brand">{governorate}</span>
-                      : <span className="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-black text-amber-700">UNCLASSIFIED</span>}
+                      ? <span className="rounded-md border border-indigo-200/10 bg-indigo-600/5 px-2 py-0.5 text-[9px] font-black text-indigo-700">{governorate}</span>
+                      : <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[9px] font-black text-slate-700"><SettingsStatusDot tone="amber" /> UNCLASSIFIED</span>}
                   </div>
                   <p className="hidden">
                     {c?.area ? `${c.area}` : 'No area'}
@@ -1246,7 +1245,7 @@ export const DeliverySettings: React.FC = () => {
                     <p className="text-xs font-black uppercase tracking-widest text-slate-700">{item.title}</p>
                     <p className="mt-1 text-[11px] font-bold leading-5 text-slate-400">{item.helper}</p>
                   </div>
-                  <ImageIcon className="h-4 w-4 shrink-0 text-brand" />
+                  <ImageIcon className="h-4 w-4 shrink-0 text-indigo-700" />
                 </div>
                 <div className="mb-3 flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
                   {item.value ? (
@@ -1258,7 +1257,7 @@ export const DeliverySettings: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <label className="mb-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand/15 bg-brand/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-brand transition hover:bg-brand/10">
+                <label className="mb-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-indigo-200/15 bg-indigo-600/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-indigo-700 transition hover:bg-indigo-600/10">
                   <UploadCloud className="h-3.5 w-3.5" />
                   {uploadingLogo === item.slot ? 'Uploading...' : 'Upload image'}
                   <input
@@ -1278,11 +1277,11 @@ export const DeliverySettings: React.FC = () => {
                   value={item.value}
                   onChange={event => setMobileSettings(previous => ({ ...previous, [item.keyName]: event.target.value }))}
                   placeholder="https://..."
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                 />
                 <button
                   onClick={() => setMobileSettings(previous => ({ ...previous, [item.keyName]: '' }))}
-                  className="mt-2 text-[11px] font-bold text-slate-400 hover:text-brand"
+                  className="mt-2 text-[11px] font-bold text-slate-400 hover:text-indigo-700"
                 >
                   Use app fallback logo
                 </button>
@@ -1300,7 +1299,7 @@ export const DeliverySettings: React.FC = () => {
               <input
                 value={mobileSettings.footerCredit}
                 onChange={event => setMobileSettings(previous => ({ ...previous, footerCredit: event.target.value }))}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
               />
               <div className="mt-4 rounded-xl bg-slate-950 p-4 text-center">
                 <p className="text-[10px] font-black uppercase tracking-widest text-white/40">Login footer preview</p>
@@ -1321,7 +1320,7 @@ export const DeliverySettings: React.FC = () => {
             <div className="rounded-xl border border-slate-200 bg-white p-4 xl:col-span-3">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${mobileSettings.targetCardEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-400'}`}>
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700`}>
                     <Trophy className="h-5 w-5" />
                   </div>
                   <div className="min-w-0">
@@ -1331,22 +1330,23 @@ export const DeliverySettings: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <label className={`inline-flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-widest transition ${mobileSettings.targetCardEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
+                <label className={`inline-flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-[10px] font-black uppercase tracking-widest transition border-slate-200 bg-white text-slate-700`}>
                   <input
                     type="checkbox"
                     checked={mobileSettings.targetCardEnabled}
                     onChange={event => setMobileSettings(previous => ({ ...previous, targetCardEnabled: event.target.checked }))}
                   />
+                  <SettingsStatusDot tone={mobileSettings.targetCardEnabled ? 'emerald' : 'slate'} />
                   {mobileSettings.targetCardEnabled ? 'Target visible' : 'Target hidden'}
                 </label>
               </div>
             </div>
 
-            <div className="rounded-xl border border-red-100 bg-red-50/50 p-4 xl:col-span-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 xl:col-span-3">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-black uppercase tracking-widest text-red-800">APK force update</p>
-                  <p className="mt-1 max-w-2xl text-[11px] font-bold leading-5 text-red-700/70">
+                  <p className="mt-1 max-w-2xl text-[11px] font-bold leading-5 text-slate-700">
                     For side-loaded APKs, drivers must install the latest APK manually. The app blocks login when the installed Android build is below the minimum build.
                   </p>
                 </div>
@@ -1370,7 +1370,7 @@ export const DeliverySettings: React.FC = () => {
                       ...previous,
                       androidMinimumBuild: Math.max(1, Math.floor(Number(event.target.value || 1)))
                     }))}
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                   />
                 </div>
                 <div>
@@ -1383,7 +1383,7 @@ export const DeliverySettings: React.FC = () => {
                       ...previous,
                       androidLatestBuild: Math.max(1, Math.floor(Number(event.target.value || 1)))
                     }))}
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                   />
                 </div>
                 <div>
@@ -1392,7 +1392,7 @@ export const DeliverySettings: React.FC = () => {
                     value={mobileSettings.androidLatestVersion}
                     onChange={event => setMobileSettings(previous => ({ ...previous, androidLatestVersion: event.target.value }))}
                     placeholder="0.1.1"
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                   />
                 </div>
               </div>
@@ -1402,7 +1402,7 @@ export const DeliverySettings: React.FC = () => {
                   value={mobileSettings.androidApkUrl}
                   onChange={event => setMobileSettings(previous => ({ ...previous, androidApkUrl: event.target.value }))}
                   placeholder="https://.../tabarak-driver-v2.apk"
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                 />
               </div>
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -1411,7 +1411,7 @@ export const DeliverySettings: React.FC = () => {
                   <input
                     value={mobileSettings.forceUpdateTitle}
                     onChange={event => setMobileSettings(previous => ({ ...previous, forceUpdateTitle: event.target.value }))}
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                   />
                 </div>
                 <div>
@@ -1419,7 +1419,7 @@ export const DeliverySettings: React.FC = () => {
                   <input
                     value={mobileSettings.forceUpdateMessage}
                     onChange={event => setMobileSettings(previous => ({ ...previous, forceUpdateMessage: event.target.value }))}
-                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200/40"
                   />
                 </div>
               </div>
@@ -1467,18 +1467,16 @@ const DataQualityPanel: React.FC<{
   if (isLoading) {
     return (
       <div className="flex h-40 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-100 border-t-brand"></div>
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-100 border-t-indigo-600"></div>
       </div>
     );
   }
 
   const Tile: React.FC<{ label: string; items: DeliveryOrder[]; tone: 'amber' | 'red' | 'slate' }> = ({ label, items, tone }) => (
-    <div className={`rounded-lg border p-4 ${
-      items.length === 0
-        ? 'border-slate-200 bg-white'
-        : tone === 'red' ? 'border-red-100 bg-red-50/60' : tone === 'amber' ? 'border-amber-100 bg-amber-50/60' : 'border-slate-200 bg-white'
-    }`}>
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{label}</p>
+    <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-600">
+        <SettingsStatusDot tone={items.length > 0 ? tone : 'slate'} /> {label}
+      </p>
       <p className="mt-1 text-2xl font-black text-slate-900 tabular-nums">{items.length}</p>
       <p className="text-[11px] font-bold text-slate-400">{formatBhd(items.reduce((a, o) => a + o.valueBhd, 0))} this month</p>
     </div>
@@ -1496,8 +1494,9 @@ const DataQualityPanel: React.FC<{
         <Tile label="Outside governorate" items={issues.outside} tone="slate" />
       </div>
       {issues.unclassifiedBranches.length > 0 && (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">
-          <AlertTriangle className="mr-1.5 inline h-3.5 w-3.5" />
+        <div className="mt-4 rounded-lg border border-slate-200 bg-white p-3 text-xs font-bold text-slate-700">
+          <AlertTriangle aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 text-amber-700" />
+          <span className="sr-only">Warning: </span>
           {issues.unclassifiedBranches.length} branch(es) have no governorate classification:
           {' '}{issues.unclassifiedBranches.map(b => b.name).join(', ')} — their orders are excluded from the outside-governorate analysis.
         </div>

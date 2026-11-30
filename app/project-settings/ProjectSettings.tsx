@@ -1,3 +1,4 @@
+import { SettingsStatusDot } from './SettingsStatusDot';
 import './adminSettings.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -1141,7 +1142,7 @@ export const ProjectSettings: React.FC<{
                                                 placeholder={activeTab === 'pharmacists' ? 'Search name or code...' : 'Search records...'}
                                                 value={searchTerm}
                                                 onChange={e => setSearchTerm(e.target.value)}
-                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pl-10 text-sm font-bold outline-none transition-all focus:border-brand/40 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pl-10 text-sm font-bold outline-none transition-all focus:border-indigo-200/40 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                                             />
                                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-white px-2 py-1 text-[9px] font-black uppercase tracking-widest text-slate-400 shadow-sm">
                                                 {visibleRecordCount}
@@ -1173,7 +1174,7 @@ export const ProjectSettings: React.FC<{
                         <div className="admin-settings-panel min-w-0 rounded-lg border border-slate-200 bg-white">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center h-[560px] space-y-4">
-                            <div className="w-12 h-12 border-4 border-slate-100 border-t-brand rounded-full animate-spin"></div>
+                            <div className="w-12 h-12 border-4 border-slate-100 border-t-indigo-600 rounded-full animate-spin"></div>
                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Loading settings...</span>
                         </div>
                     ) : (
@@ -1229,8 +1230,8 @@ export const ProjectSettings: React.FC<{
                                                 onClick={() => setBranchFilterMode('delivery-active')}
                                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                                     branchFilterMode === 'delivery-active'
-                                                        ? 'bg-emerald-700 text-white shadow-xs'
-                                                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60 hover:bg-emerald-100'
+                                                        ? 'bg-indigo-600 text-white shadow-xs'
+                                                        : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
                                                 }`}
                                             >
                                                 <CheckCircle2 size={13} />
@@ -1241,8 +1242,8 @@ export const ProjectSettings: React.FC<{
                                                 onClick={() => setBranchFilterMode('missing-origin')}
                                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                                     branchFilterMode === 'missing-origin'
-                                                        ? 'bg-amber-700 text-white shadow-xs'
-                                                        : 'bg-amber-50 text-amber-700 border border-amber-200/60 hover:bg-amber-100'
+                                                        ? 'bg-indigo-600 text-white shadow-xs'
+                                                        : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
                                                 }`}
                                             >
                                                 <AlertTriangle size={13} />
@@ -1341,7 +1342,7 @@ export const ProjectSettings: React.FC<{
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleOpenDeliveryModal(branch)}
-                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200/80 text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 text-xs font-bold transition-all cursor-pointer shadow-2xs"
                                                                     title="Configure Delivery Zone origin block, service radii, and dispatch SLAs"
                                                                 >
                                                                     <MapPinned className="w-3.5 h-3.5 text-red-700" />
@@ -1367,7 +1368,7 @@ export const ProjectSettings: React.FC<{
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleDeleteBranch(branch.id)}
-                                                                    className="p-2 rounded-xl bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 transition-colors cursor-pointer"
+                                                                    className="p-2 rounded-xl text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                                                                     title="Delete Branch"
                                                                 >
                                                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1405,17 +1406,14 @@ export const ProjectSettings: React.FC<{
                                                             </div>
 
                                                             {/* Column 2: MERGED DELIVERY ZONE */}
-                                                            <div className="space-y-3 pt-3 md:pt-0 md:pl-5 bg-red-50/20 rounded-xl p-3">
+                                                            <div className="space-y-3 pt-3 md:pt-0 md:pl-5 bg-slate-50 rounded-xl p-3">
                                                                 <div className="flex items-center justify-between">
-                                                                    <p className="text-[10px] font-black uppercase tracking-wider text-red-900 flex items-center gap-1.5">
-                                                                        <MapPinned className="w-3 h-3 text-red-700" />
+                                                                    <p className="text-[10px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                                                        <MapPinned className="w-3 h-3 text-slate-600" />
                                                                         <span>Integrated Delivery Zone</span>
                                                                     </p>
-                                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                                                                        deliveryProfile?.isDeliveryEnabled
-                                                                            ? 'bg-emerald-100 text-emerald-800'
-                                                                            : 'bg-slate-200 text-slate-600'
-                                                                    }`}>
+                                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded inline-flex items-center gap-1.5 border border-slate-200 bg-white text-slate-700`}>
+                                                                        <SettingsStatusDot tone={deliveryProfile?.isDeliveryEnabled ? 'emerald' : 'slate'} />
                                                                         {deliveryProfile?.isDeliveryEnabled ? 'Active' : 'Paused'}
                                                                     </span>
                                                                 </div>
@@ -1460,20 +1458,17 @@ export const ProjectSettings: React.FC<{
                                                                         </span>
                                                                     </div>
                                                                     <div className="flex items-center gap-1.5 pt-1">
-                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                                                            branch.isItemsEntryEnabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400 border border-slate-200'
-                                                                        }`}>
-                                                                            POS Items
+                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 text-slate-700`}>
+                                                                            <SettingsStatusDot tone={branch.isItemsEntryEnabled ? 'emerald' : 'slate'} />
+                                                                            POS Items · {branch.isItemsEntryEnabled ? 'Enabled' : 'Disabled'}
                                                                         </span>
-                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                                                            branch.isKPIDashboardEnabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400 border border-slate-200'
-                                                                        }`}>
-                                                                            KPI Dashboard
+                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 text-slate-700`}>
+                                                                            <SettingsStatusDot tone={branch.isKPIDashboardEnabled ? 'emerald' : 'slate'} />
+                                                                            KPI Dashboard · {branch.isKPIDashboardEnabled ? 'Enabled' : 'Disabled'}
                                                                         </span>
-                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                                                            branch.isSpinEnabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400 border border-slate-200'
-                                                                        }`}>
-                                                                            Spin & Win
+                                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1.5 border border-slate-200 bg-slate-100 text-slate-700`}>
+                                                                            <SettingsStatusDot tone={branch.isSpinEnabled ? 'emerald' : 'slate'} />
+                                                                            Spin & Win · {branch.isSpinEnabled ? 'Enabled' : 'Disabled'}
                                                                         </span>
                                                                     </div>
                                                                 </div>
@@ -1552,7 +1547,7 @@ export const ProjectSettings: React.FC<{
                                                                     setIsPharModalOpen(true);
                                                                 }} className="rounded px-2 py-1 text-indigo-700 hover:bg-indigo-50">Edit</button>
                                                                 <button type="button" onClick={() => handleDeletePharmacist(phar)}
-                                                                    className="rounded px-2 py-1 text-red-700 hover:bg-red-50">Delete</button>
+                                                                    className="rounded px-2 py-1 text-slate-600 hover:text-red-700 hover:bg-red-50">Delete</button>
                                                             </td>
                                                         </tr>
                                                     );
@@ -1631,7 +1626,7 @@ export const ProjectSettings: React.FC<{
                                     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_0.9fr]">
                                         <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                                             <div className="mb-5 flex items-center gap-3">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand/10 bg-brand/5 text-brand shadow-sm">
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-200/10 bg-indigo-600/5 text-indigo-700 shadow-sm">
                                                     <AlertTriangle size={18} />
                                                 </div>
                                                 <div>
@@ -1646,7 +1641,7 @@ export const ProjectSettings: React.FC<{
                                                         type="text"
                                                         value={maintenanceSettings.maintenanceTitle}
                                                         onChange={e => setMaintenanceSettings({ ...maintenanceSettings, maintenanceTitle: e.target.value })}
-                                                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
@@ -1655,7 +1650,7 @@ export const ProjectSettings: React.FC<{
                                                         value={maintenanceSettings.maintenanceMessage}
                                                         onChange={e => setMaintenanceSettings({ ...maintenanceSettings, maintenanceMessage: e.target.value })}
                                                         rows={5}
-                                                        className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-6 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-6 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                     />
                                                 </div>
                                                 <button
@@ -1676,13 +1671,13 @@ export const ProjectSettings: React.FC<{
                                             </div>
                                             <div className="p-5">
                                                 <div className="rounded-lg border border-white/10 bg-white/[0.03] p-5">
-                                                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-white">
+                                                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-indigo-600 text-white">
                                                         <Wrench size={24} />
                                                     </div>
                                                     <h3 className="text-2xl font-black tracking-tight">{maintenanceSettings.maintenanceTitle || 'Maintenance title'}</h3>
                                                     <p className="mt-3 text-sm font-medium leading-7 text-white/60">{maintenanceSettings.maintenanceMessage || 'Maintenance message'}</p>
                                                     <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/10">
-                                                        <div className="h-full w-2/3 rounded-full bg-brand"></div>
+                                                        <div className="h-full w-2/3 rounded-full bg-indigo-600"></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1691,7 +1686,7 @@ export const ProjectSettings: React.FC<{
 
                                     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                                         <div className="mb-5 flex items-start gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand/10 bg-brand/5 text-brand shadow-sm">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-200/10 bg-indigo-600/5 text-indigo-700 shadow-sm">
                                                 <FileText size={18} />
                                             </div>
                                             <div>
@@ -1702,8 +1697,8 @@ export const ProjectSettings: React.FC<{
 
                                         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_0.9fr]">
                                             <div className="space-y-4">
-                                                <div className="rounded-lg border border-brand/10 bg-brand/5 p-4">
-                                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand">Recommended upload format</p>
+                                                <div className="rounded-lg border border-indigo-200/10 bg-indigo-600/5 p-4">
+                                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-700">Recommended upload format</p>
                                                     <p className="mt-1 text-xs font-semibold leading-5 text-slate-600">
                                                         Use SVG when available. For raster files, use PNG/WebP with transparent background. Maximum file size is 5MB.
                                                     </p>
@@ -1716,7 +1711,7 @@ export const ProjectSettings: React.FC<{
                                                                     <p className="text-xs font-black uppercase tracking-widest text-slate-700">{item.title}</p>
                                                                     <p className="mt-1 text-[11px] font-bold leading-5 text-slate-400">{item.helper}</p>
                                                                 </div>
-                                                                <ImageIcon className="h-4 w-4 shrink-0 text-brand" />
+                                                                <ImageIcon className="h-4 w-4 shrink-0 text-indigo-700" />
                                                             </div>
                                                             <div className="mb-3 flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
                                                                 {item.value?.trim() ? (
@@ -1731,7 +1726,7 @@ export const ProjectSettings: React.FC<{
                                                             <p className="mb-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] font-bold leading-5 text-slate-500">
                                                                 {item.recommended}
                                                             </p>
-                                                            <label className="mb-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-brand/15 bg-brand/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-brand transition hover:bg-brand/10">
+                                                            <label className="mb-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-indigo-200/15 bg-indigo-600/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-indigo-700 transition hover:bg-indigo-600/10">
                                                                 <UploadCloud className="h-3.5 w-3.5" />
                                                                 {uploadingBrandingSlot === item.slot ? 'Uploading...' : item.placeholder}
                                                                 <input
@@ -1753,7 +1748,7 @@ export const ProjectSettings: React.FC<{
                                                                 onChange={event => setMaintenanceSettings({ ...maintenanceSettings, [item.keyName]: event.target.value })}
                                                                 maxLength={500}
                                                                 placeholder="Upload an image or paste a public image URL"
-                                                                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                             />
                                                         </div>
                                                     ))}
@@ -1766,7 +1761,7 @@ export const ProjectSettings: React.FC<{
                                                         onChange={e => setMaintenanceSettings({ ...maintenanceSettings, footerText: e.target.value })}
                                                         maxLength={120}
                                                         placeholder="HUB"
-                                                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-black outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-black outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                     />
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
@@ -1861,7 +1856,7 @@ export const ProjectSettings: React.FC<{
 
                                     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                                         <div className="mb-5 flex items-start gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand/10 bg-brand/5 text-brand shadow-sm">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-200/10 bg-indigo-600/5 text-indigo-700 shadow-sm">
                                                 <Lock size={18} />
                                             </div>
                                             <div>
@@ -1886,7 +1881,7 @@ export const ProjectSettings: React.FC<{
                                                         maxLength={480}
                                                         rows={5}
                                                         placeholder="Example: Manager Approved Access"
-                                                        className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                        className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                     />
                                                     <p className="text-xs font-semibold text-slate-400">Maximum 6 badges. Blank lines are ignored.</p>
                                                 </div>
@@ -1931,7 +1926,7 @@ export const ProjectSettings: React.FC<{
                                     <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
                                         <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                                             <div className="flex items-start gap-3">
-                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-brand/10 bg-brand/5 text-brand shadow-sm">
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-200/10 bg-indigo-600/5 text-indigo-700 shadow-sm">
                                                     <ShoppingCart size={18} />
                                                 </div>
                                                 <div>
@@ -1951,7 +1946,7 @@ export const ProjectSettings: React.FC<{
                                                     onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineEnabled: e.target.checked })}
                                                     className="sr-only peer"
                                                 />
-                                                <span className="relative h-6 w-11 rounded-full bg-slate-200 transition-colors peer-checked:bg-brand after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white" />
+                                                <span className="relative h-6 w-11 rounded-full bg-slate-200 transition-colors peer-checked:bg-indigo-600 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white" />
                                             </label>
                                         </div>
 
@@ -1965,7 +1960,7 @@ export const ProjectSettings: React.FC<{
                                                             value={maintenanceSettings.posGuidelineTitle}
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineTitle: e.target.value })}
                                                             maxLength={60}
-                                                            className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
@@ -1975,7 +1970,7 @@ export const ProjectSettings: React.FC<{
                                                             value={maintenanceSettings.posGuidelineIntro}
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineIntro: e.target.value })}
                                                             maxLength={110}
-                                                            className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-bold outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                 </div>
@@ -1988,7 +1983,7 @@ export const ProjectSettings: React.FC<{
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineLostSalesEn: e.target.value })}
                                                             maxLength={120}
                                                             rows={2}
-                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-5 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-5 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
@@ -1998,7 +1993,7 @@ export const ProjectSettings: React.FC<{
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineShortageEn: e.target.value })}
                                                             maxLength={120}
                                                             rows={2}
-                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-5 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-5 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
@@ -2009,7 +2004,7 @@ export const ProjectSettings: React.FC<{
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineLostSalesAr: e.target.value })}
                                                             maxLength={120}
                                                             rows={2}
-                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-right text-sm font-bold leading-5 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-right text-sm font-bold leading-5 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
@@ -2020,7 +2015,7 @@ export const ProjectSettings: React.FC<{
                                                             onChange={e => setMaintenanceSettings({ ...maintenanceSettings, posGuidelineShortageAr: e.target.value })}
                                                             maxLength={120}
                                                             rows={2}
-                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-right text-sm font-bold leading-5 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10"
+                                                            className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-right text-sm font-bold leading-5 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10"
                                                         />
                                                     </div>
                                                 </div>
@@ -2037,29 +2032,29 @@ export const ProjectSettings: React.FC<{
 
                                             <aside className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                                                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Preview</p>
-                                                <div className="mt-3 overflow-hidden rounded-lg border border-brand/10 bg-white shadow-sm">
-                                                    <div className="border-b border-brand/10 bg-brand/5 px-4 py-3">
-                                                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-brand">Before logging records</p>
+                                                <div className="mt-3 overflow-hidden rounded-lg border border-indigo-200/10 bg-white shadow-sm">
+                                                    <div className="border-b border-indigo-200/10 bg-indigo-600/5 px-4 py-3">
+                                                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-700">Before logging records</p>
                                                         <h4 className="mt-1 text-xl font-black text-slate-950">{maintenanceSettings.posGuidelineTitle}</h4>
                                                         <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">{maintenanceSettings.posGuidelineIntro}</p>
                                                     </div>
                                                     <div className="p-4">
                                                         <div className="mb-3 flex justify-center">
-                                                            <div className="flex items-center rounded-full border border-brand/10 bg-slate-50 p-1">
-                                                                <span className="rounded-full bg-brand px-4 py-1.5 text-[10px] font-black uppercase tracking-widest text-white">Lost Sales</span>
+                                                            <div className="flex items-center rounded-full border border-indigo-200/10 bg-slate-50 p-1">
+                                                                <span className="rounded-full bg-indigo-600 px-4 py-1.5 text-[10px] font-black uppercase tracking-widest text-white">Lost Sales</span>
                                                                 <span className="px-4 py-1.5 text-[10px] font-black uppercase tracking-widest text-slate-500">Shortage</span>
                                                             </div>
                                                         </div>
                                                         <div className="grid gap-3 md:grid-cols-2">
                                                             <div className="rounded-lg border border-slate-200 p-3">
                                                                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">English</p>
-                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-brand">Lost Sales:</span> {maintenanceSettings.posGuidelineLostSalesEn}</p>
-                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-brand">Shortage:</span> {maintenanceSettings.posGuidelineShortageEn}</p>
+                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-indigo-700">Lost Sales:</span> {maintenanceSettings.posGuidelineLostSalesEn}</p>
+                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-indigo-700">Shortage:</span> {maintenanceSettings.posGuidelineShortageEn}</p>
                                                             </div>
                                                             <div className="rounded-lg border border-slate-200 p-3 text-right" dir="rtl">
                                                                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">عربي</p>
-                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-brand">Lost Sales:</span> {maintenanceSettings.posGuidelineLostSalesAr}</p>
-                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-brand">Shortage:</span> {maintenanceSettings.posGuidelineShortageAr}</p>
+                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-indigo-700">Lost Sales:</span> {maintenanceSettings.posGuidelineLostSalesAr}</p>
+                                                                <p className="mt-2 text-xs font-bold text-slate-700"><span className="text-indigo-700">Shortage:</span> {maintenanceSettings.posGuidelineShortageAr}</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -2178,7 +2173,7 @@ export const ProjectSettings: React.FC<{
                                                     onChange={e => setDeliveryDraft({ ...deliveryDraft, isDeliveryEnabled: e.target.checked })}
                                                     className="sr-only peer"
                                                 />
-                                                <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-red-700 peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                                                <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-indigo-600 peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
                                             </label>
                                         </div>
                                     </div>
@@ -2337,7 +2332,7 @@ export const ProjectSettings: React.FC<{
                                 type="button"
                                 disabled={isSavingDeliveryProfile}
                                 onClick={handleSaveDeliveryProfile}
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-700 text-white font-black text-xs uppercase tracking-wider hover:bg-red-800 transition-all shadow-md shadow-red-700/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 text-white font-black text-xs uppercase tracking-wider hover:bg-indigo-700 transition-all shadow-md shadow-indigo-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <Save size={16} />
                                 <span>{isSavingDeliveryProfile ? 'Saving Profile...' : 'Save Delivery Profile'}</span>
@@ -2362,9 +2357,9 @@ export const ProjectSettings: React.FC<{
                             <div className="flex items-start justify-between gap-4">
                             <div className="min-w-0">
                                 <h3 id="branch-modal-title" className="text-2xl font-black text-slate-950 uppercase tracking-tight">Branch Configuration</h3>
-                                <p className="text-[11px] font-black text-brand uppercase tracking-[0.2em] mt-1">Operational Pharmacy Details</p>
+                                <p className="text-[11px] font-black text-indigo-700 uppercase tracking-[0.2em] mt-1">Operational Pharmacy Details</p>
                             </div>
-                            <button onClick={() => setIsBranchModalOpen(false)} className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-brand/40 hover:bg-brand/5 active:scale-95"><X size={20} className="text-slate-500 group-hover:text-brand" /></button>
+                            <button onClick={() => setIsBranchModalOpen(false)} className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-indigo-200/40 hover:bg-indigo-600/5 active:scale-95"><X size={20} className="text-slate-500 group-hover:text-indigo-700" /></button>
                             </div>
                         </div>
                         <div className="custom-scrollbar flex-1 overflow-y-auto p-5 sm:p-6">
@@ -2383,7 +2378,7 @@ export const ProjectSettings: React.FC<{
                                                 type="text"
                                                 value={branchForm.code}
                                                 onChange={e => setBranchForm({ ...branchForm, code: e.target.value.toUpperCase(), role: 'branch' })}
-                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all"
+                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                 placeholder="e.g. T001"
                                             />
                                         </div>
@@ -2393,7 +2388,7 @@ export const ProjectSettings: React.FC<{
                                                 type="text"
                                                 value={branchForm.name}
                                                 onChange={e => setBranchForm({ ...branchForm, name: e.target.value })}
-                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all"
+                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                 placeholder="e.g. Tabarak Jerdab Branch"
                                             />
                                         </div>
@@ -2406,7 +2401,7 @@ export const ProjectSettings: React.FC<{
                                                     setBranchForm({ ...branchForm, branchManagerName: selectedPharmacist?.name || '' });
                                                 }}
                                                 disabled={branchManagerOptions.length === 0}
-                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 <option value="">{branchManagerOptions.length === 0 ? 'Register active pharmacists first' : 'Select registered pharmacist'}</option>
                                                 {currentBranchManagerName && !selectedBranchManagerOption && (
@@ -2435,7 +2430,7 @@ export const ProjectSettings: React.FC<{
                                                 type="text"
                                                 value={branchForm.whatsappNumber}
                                                 onChange={e => setBranchForm({ ...branchForm, whatsappNumber: e.target.value })}
-                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all"
+                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                 placeholder="+973 1234 5678"
                                             />
                                         </div>
@@ -2445,7 +2440,7 @@ export const ProjectSettings: React.FC<{
                                                 type="text"
                                                 value={branchForm.nhraLicenseNo || ''}
                                                 onChange={e => setBranchForm({ ...branchForm, nhraLicenseNo: e.target.value })}
-                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all"
+                                                className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                 placeholder="Branch NHRA license"
                                             />
                                         </div>
@@ -2485,20 +2480,20 @@ export const ProjectSettings: React.FC<{
                                                             type="text"
                                                             value={effectiveCrNumber}
                                                             onChange={e => setBranchForm({ ...branchForm, crNumber: e.target.value })}
-                                                            className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10 transition-all"
+                                                            className="w-full bg-slate-50/80 border-2 border-slate-200 p-3.5 rounded-xl outline-none text-sm font-bold focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                             placeholder="Branch commercial registration (or link from Registered CRs)"
                                                         />
                                                     )}
                                                 </div>
                                             );
                                         })()}
-                                        <div className="space-y-4 rounded-2xl border-2 border-brand/15 bg-brand/[0.02] p-5 md:col-span-2 mt-2">
+                                        <div className="space-y-4 rounded-2xl border-2 border-indigo-200/15 bg-indigo-600/[0.02] p-5 md:col-span-2 mt-2">
                                             <div className="flex items-start gap-4">
-                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand shadow-sm">
+                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-700 shadow-sm">
                                                     <MapPinned size={20} />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <p className="text-[11px] font-black uppercase tracking-[0.15em] text-brand">Branch GPS & Shift Radius</p>
+                                                    <p className="text-[11px] font-black uppercase tracking-[0.15em] text-indigo-700">Branch GPS & Shift Radius</p>
                                                     <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
                                                         Linked directly to the branch database record. Driver Mobile uses this radius to enable Start Shift near the selected branch.
                                                     </p>
@@ -2506,7 +2501,7 @@ export const ProjectSettings: React.FC<{
                                             </div>
                                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-brand/70 uppercase tracking-widest">Latitude</label>
+                                                    <label className="text-[10px] font-black text-indigo-700/70 uppercase tracking-widest">Latitude</label>
                                                     <input
                                                         type="number"
                                                         step="0.0000001"
@@ -2514,12 +2509,12 @@ export const ProjectSettings: React.FC<{
                                                         max="90"
                                                         value={branchForm.lat ?? ''}
                                                         onChange={e => setBranchForm({ ...branchForm, lat: parseOptionalCoordinate(e.target.value) })}
-                                                        className="w-full bg-white border-2 border-brand/20 p-3 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-brand/50 focus:ring-4 focus:ring-brand/10 transition-all"
+                                                        className="w-full bg-white border-2 border-indigo-200/20 p-3 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-indigo-200/50 focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                         placeholder="26.2112862"
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-brand/70 uppercase tracking-widest">Longitude</label>
+                                                    <label className="text-[10px] font-black text-indigo-700/70 uppercase tracking-widest">Longitude</label>
                                                     <input
                                                         type="number"
                                                         step="0.0000001"
@@ -2527,12 +2522,12 @@ export const ProjectSettings: React.FC<{
                                                         max="180"
                                                         value={branchForm.lng ?? ''}
                                                         onChange={e => setBranchForm({ ...branchForm, lng: parseOptionalCoordinate(e.target.value) })}
-                                                        className="w-full bg-white border-2 border-brand/20 p-3 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-brand/50 focus:ring-4 focus:ring-brand/10 transition-all"
+                                                        className="w-full bg-white border-2 border-indigo-200/20 p-3 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-indigo-200/50 focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                         placeholder="50.5775068"
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-brand/70 uppercase tracking-widest">Start Shift Radius</label>
+                                                    <label className="text-[10px] font-black text-indigo-700/70 uppercase tracking-widest">Start Shift Radius</label>
                                                     <div className="relative">
                                                         <input
                                                             type="number"
@@ -2541,14 +2536,14 @@ export const ProjectSettings: React.FC<{
                                                             max="1000"
                                                             value={branchForm.dutyRadiusM ?? ''}
                                                             onChange={e => setBranchForm({ ...branchForm, dutyRadiusM: parseOptionalRadius(e.target.value) })}
-                                                            className="w-full bg-white border-2 border-brand/20 p-3 pr-12 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-brand/50 focus:ring-4 focus:ring-brand/10 transition-all"
+                                                            className="w-full bg-white border-2 border-indigo-200/20 p-3 pr-12 rounded-xl outline-none text-sm font-bold tabular-nums focus:border-indigo-200/50 focus:ring-4 focus:ring-indigo-500/10 transition-all"
                                                             placeholder="50"
                                                         />
-                                                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-widest text-brand/50">m</span>
+                                                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase tracking-widest text-indigo-700/50">m</span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p className="rounded-xl border border-brand/10 bg-white/50 px-4 py-2.5 text-[11px] font-bold leading-5 text-slate-500">
+                                            <p className="rounded-xl border border-indigo-200/10 bg-white/50 px-4 py-2.5 text-[11px] font-bold leading-5 text-slate-500">
                                                 Leave Latitude and Longitude empty only if this branch should not be used for GPS-based features. Radius accepts 10–1000 meters.
                                             </p>
                                         </div>
@@ -2574,7 +2569,7 @@ export const ProjectSettings: React.FC<{
                                                 </div>
                                                 <label className="relative inline-flex cursor-pointer items-center shrink-0">
                                                     <input type="checkbox" checked={branchForm.isSpinEnabled} onChange={e => setBranchForm({ ...branchForm, isSpinEnabled: e.target.checked })} className="sr-only peer" />
-                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-brand peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-indigo-600 peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
                                                 </label>
                                             </div>
                                         </div>
@@ -2592,7 +2587,7 @@ export const ProjectSettings: React.FC<{
                                                 </div>
                                                 <label className="relative inline-flex cursor-pointer items-center shrink-0">
                                                     <input type="checkbox" checked={branchForm.isItemsEntryEnabled} onChange={e => setBranchForm({ ...branchForm, isItemsEntryEnabled: e.target.checked })} className="sr-only peer" />
-                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-brand peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-indigo-600 peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
                                                 </label>
                                             </div>
                                         </div>
@@ -2610,7 +2605,7 @@ export const ProjectSettings: React.FC<{
                                                 </div>
                                                 <label className="relative inline-flex cursor-pointer items-center shrink-0">
                                                     <input type="checkbox" checked={branchForm.isKPIDashboardEnabled} onChange={e => setBranchForm({ ...branchForm, isKPIDashboardEnabled: e.target.checked })} className="sr-only peer" />
-                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-brand peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                                                    <div className="h-7 w-12 rounded-full bg-slate-200 peer peer-checked:bg-indigo-600 peer-focus:outline-none after:absolute after:left-[2px] after:top-[2px] after:h-6 after:w-6 after:rounded-full after:border after:border-slate-300 after:bg-white after:transition-all after:content-[''] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
                                                 </label>
                                             </div>
                                         </div>
@@ -2619,7 +2614,7 @@ export const ProjectSettings: React.FC<{
                             </div>
                         </div>
                         <div className="shrink-0 border-t border-slate-200/50 bg-slate-50/80 p-5 sm:p-6 flex gap-4">
-                            <button onClick={handleSaveBranch} className="btn-primary flex-1 py-4 text-xs font-black uppercase tracking-[0.2em] shadow-lg shadow-brand/30"><Save size={20} className="mr-2" /> Save Branch Configuration</button>
+                            <button onClick={handleSaveBranch} className="btn-primary flex-1 py-4 text-xs font-black uppercase tracking-[0.2em] shadow-lg shadow-indigo-500/30"><Save size={20} className="mr-2" /> Save Branch Configuration</button>
                         </div>
                     </div>
                 </div>
@@ -2638,7 +2633,7 @@ export const ProjectSettings: React.FC<{
                         <span id="pharmacist-modal-description" className="sr-only">Form to manage personnel profiles and specialist credentials.</span>
                         <div className="p-6 border-b border-slate-200/70 flex items-center justify-between bg-slate-50/70 shrink-0">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
+                                <div className="w-10 h-10 rounded-xl bg-indigo-600/10 text-indigo-700 flex items-center justify-center">
                                     <UserCheck size={20} />
                                 </div>
                                 <div>
@@ -2653,14 +2648,14 @@ export const ProjectSettings: React.FC<{
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Pharmacist Code</label>
                                     <div className="relative">
-                                        <Hash className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
+                                        <Hash className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-700" />
                                         <input
                                             type="text"
                                             maxLength={32}
                                             value={pharForm.code}
                                             onChange={e => setPharForm({ ...pharForm, code: e.target.value.trim().toUpperCase() })}
                                             placeholder="P001"
-                                            className="w-full bg-slate-50 border border-slate-200 p-3 pl-10 rounded-xl outline-none text-sm focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all font-black uppercase"
+                                            className="w-full bg-slate-50 border border-slate-200 p-3 pl-10 rounded-xl outline-none text-sm focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10 transition-all font-black uppercase"
                                         />
                                     </div>
                                 </div>
@@ -2671,7 +2666,7 @@ export const ProjectSettings: React.FC<{
                                         value={pharForm.name}
                                         onChange={e => setPharForm({ ...pharForm, name: e.target.value })}
                                         placeholder="e.g. Dr. Ahmed Elkholy"
-                                        className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl outline-none text-sm focus:border-brand/40 focus:ring-2 focus:ring-brand/10 transition-all font-black uppercase"
+                                        className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl outline-none text-sm focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10 transition-all font-black uppercase"
                                     />
                                 </div>
                             </div>
@@ -2723,7 +2718,7 @@ export const ProjectSettings: React.FC<{
                                     type="checkbox"
                                     checked={pharForm.isActive}
                                     onChange={e => setPharForm({ ...pharForm, isActive: e.target.checked })}
-                                    className="w-5 h-5 accent-brand rounded cursor-pointer"
+                                    className="w-5 h-5 accent-indigo-600 rounded cursor-pointer"
                                 />
                             </div>
                         </div>

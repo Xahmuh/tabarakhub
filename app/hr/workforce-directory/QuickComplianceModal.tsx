@@ -141,7 +141,7 @@ export const QuickComplianceModal: React.FC<QuickComplianceModalProps> = ({
               value={quickPassport}
               onChange={e => setQuickPassport(e.target.value)}
               placeholder={isRtl ? 'أدخل رقم الجواز...' : 'e.g. A12345678'}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-indigo-200 focus:ring-2 focus:ring-indigo-500/10 transition-all"
             />
           </div>
 
@@ -168,7 +168,7 @@ export const QuickComplianceModal: React.FC<QuickComplianceModalProps> = ({
                 setQuickPpExpiry(e.target.value);
                 setSelectedPpPresetMonths(null);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-indigo-200 focus:ring-2 focus:ring-indigo-500/10 transition-all cursor-pointer"
             />
 
             {/* Previous vs New Comparison Pill */}
@@ -269,7 +269,7 @@ export const QuickComplianceModal: React.FC<QuickComplianceModalProps> = ({
                 setQuickWpExpiry(e.target.value);
                 setSelectedWpPresetMonths(null);
               }}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all cursor-pointer"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono font-bold text-slate-800 outline-none focus:border-indigo-200 focus:ring-2 focus:ring-indigo-500/10 transition-all cursor-pointer"
             />
 
             {/* Previous vs New Comparison Pill */}

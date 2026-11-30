@@ -216,7 +216,7 @@ export const BulkDeleteModal: React.FC<BulkDeleteModalProps> = ({
                 key={e.id}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-800 shadow-2xs"
               >
-                <span className="font-mono text-brand font-black">{e.code}</span>
+                <span className="font-mono text-indigo-700 font-black">{e.code}</span>
                 <span className="text-slate-600 truncate max-w-[120px]">{e.full_name}</span>
               </span>
             ))}
@@ -283,7 +283,7 @@ export const BulkDeleteModal: React.FC<BulkDeleteModalProps> = ({
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between shrink-0">
           <div className="text-[11px] text-slate-500 font-medium">
             {bulkDeleteLoading && (
-              <span className="inline-flex items-center gap-1.5 text-brand font-bold">
+              <span className="inline-flex items-center gap-1.5 text-indigo-700 font-bold">
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>{isRtl ? 'جاري تنفيذ العملية...' : 'Processing bulk action...'}</span>
               </span>

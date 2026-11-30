@@ -692,7 +692,7 @@ export const ContractTypesSection: React.FC = () => {
               <CheckCircle2 size={12} /> Active Templates
             </span>
           </div>
-          <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-bold">
+          <div className="w-12 h-12 rounded-xl bg-indigo-600/10 text-indigo-700 flex items-center justify-center font-bold">
             <Clock size={22} />
           </div>
         </div>
@@ -748,7 +748,7 @@ export const ContractTypesSection: React.FC = () => {
                 onClick={() => setCategoryFilter(cat)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all ${
                   categoryFilter === cat
-                    ? 'bg-brand text-white shadow-sm'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -785,7 +785,7 @@ export const ContractTypesSection: React.FC = () => {
               placeholder="Search contract title or notes..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full sm:w-56 pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand/40 focus:bg-white"
+              className="w-full sm:w-56 pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200/40 focus:bg-white"
             />
           </div>
 
@@ -814,7 +814,7 @@ export const ContractTypesSection: React.FC = () => {
             <button
               onClick={() => setViewMode('grid')}
               className={`p-2 rounded-lg transition-all ${
-                viewMode === 'grid' ? 'bg-white text-brand shadow-sm font-bold' : 'text-slate-400 hover:text-slate-600'
+                viewMode === 'grid' ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-600'
               }`}
               title="Grid View"
             >
@@ -823,7 +823,7 @@ export const ContractTypesSection: React.FC = () => {
             <button
               onClick={() => setViewMode('table')}
               className={`p-2 rounded-lg transition-all ${
-                viewMode === 'table' ? 'bg-white text-brand shadow-sm font-bold' : 'text-slate-400 hover:text-slate-600'
+                viewMode === 'table' ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-slate-400 hover:text-slate-600'
               }`}
               title="Table View"
             >
@@ -833,7 +833,7 @@ export const ContractTypesSection: React.FC = () => {
 
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 px-4 py-2 bg-brand text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-brand-dark transition-all shadow-md shadow-brand/20 shrink-0"
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-500/20 shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Contract Type</span>
@@ -1209,7 +1209,7 @@ export const ContractTypesSection: React.FC = () => {
                 return (
                   <tr key={cnt.id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="py-3 px-4 font-mono font-black">
-                      <span className="px-2.5 py-1 rounded-lg bg-brand/10 text-brand text-xs font-black">
+                      <span className="px-2.5 py-1 rounded-lg bg-indigo-600/10 text-indigo-700 text-xs font-black">
                         {cnt.shift_hours} Hours
                       </span>
                     </td>
@@ -1263,7 +1263,7 @@ export const ContractTypesSection: React.FC = () => {
           <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600/10 text-indigo-700 flex items-center justify-center font-bold">
                   <Clock size={20} />
                 </div>
                 <div>
@@ -1352,7 +1352,7 @@ export const ContractTypesSection: React.FC = () => {
                   value={contractTitle}
                   onChange={e => setContractTitle(e.target.value)}
                   placeholder="e.g. 10 Hrs Pharmacist Contract - Experienced"
-                  className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand focus:bg-white transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 focus:bg-white transition-all"
                 />
               </div>
 
@@ -1364,7 +1364,7 @@ export const ContractTypesSection: React.FC = () => {
                   <select
                     value={shiftHours}
                     onChange={e => setShiftHours(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand focus:bg-white"
+                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 focus:bg-white"
                   >
                     <option value={8}>8 Hours Shift</option>
                     <option value={10}>10 Hours Shift</option>
@@ -1380,7 +1380,7 @@ export const ContractTypesSection: React.FC = () => {
                   <select
                     value={category}
                     onChange={e => setCategory(e.target.value as any)}
-                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand focus:bg-white"
+                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 focus:bg-white"
                   >
                     <option value="Pharmacist">Pharmacist (صيدلي)</option>
                     <option value="Driver">Driver (سائق توصيل)</option>
@@ -1397,7 +1397,7 @@ export const ContractTypesSection: React.FC = () => {
                   <select
                     value={seniorityLevel}
                     onChange={e => setSeniorityLevel(e.target.value as any)}
-                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand focus:bg-white"
+                    className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 focus:bg-white"
                   >
                     <option value="Junior">Junior (مبتدئ)</option>
                     <option value="Experienced">Experienced (خبرة)</option>
@@ -1483,7 +1483,7 @@ export const ContractTypesSection: React.FC = () => {
                       required
                       value={graceMinutes}
                       onChange={e => setGraceMinutes(Number(e.target.value))}
-                      className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand focus:bg-white"
+                      className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-200 focus:bg-white"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">min</span>
                   </div>
@@ -1500,7 +1500,7 @@ export const ContractTypesSection: React.FC = () => {
                       required
                       value={overtimeMultiplier}
                       onChange={e => setOvertimeMultiplier(Number(e.target.value))}
-                      className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand focus:bg-white"
+                      className="w-full px-3 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-200 focus:bg-white"
                     />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">x</span>
                   </div>
@@ -1516,7 +1516,7 @@ export const ContractTypesSection: React.FC = () => {
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   placeholder="Operational details and shift notes..."
-                  className="w-full px-4 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-brand focus:bg-white transition-all"
+                  className="w-full px-4 py-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-indigo-200 focus:bg-white transition-all"
                 />
               </div>
 
@@ -1530,7 +1530,7 @@ export const ContractTypesSection: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-brand text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-brand-dark transition-all shadow-md shadow-brand/20"
+                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-indigo-700 transition-all shadow-md shadow-indigo-500/20"
                 >
                   Save Contract Template
                 </button>

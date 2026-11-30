@@ -185,7 +185,7 @@ export const DeliveryZonesSection: React.FC<DeliveryZonesSectionProps> = ({ bran
   if (isLoading) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-brand" />
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-700" />
         <p className="text-xs font-black uppercase tracking-widest text-slate-400">Loading delivery zones</p>
       </div>
     );
@@ -217,7 +217,7 @@ export const DeliveryZonesSection: React.FC<DeliveryZonesSectionProps> = ({ bran
             value={query}
             onChange={event => setQuery(event.target.value)}
             placeholder="Search branch or origin block"
-            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 pl-10 text-sm font-bold outline-none focus:border-brand/40"
+            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 pl-10 text-sm font-bold outline-none focus:border-indigo-200/40"
           />
         </div>
         <p className="text-xs font-bold text-slate-500">
@@ -272,7 +272,7 @@ export const DeliveryZonesSection: React.FC<DeliveryZonesSectionProps> = ({ bran
                   onChange={event => updateDraft(branch, { notes: event.target.value })}
                   rows={2}
                   placeholder="Operational notes"
-                  className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs font-bold outline-none focus:border-brand/40 disabled:cursor-not-allowed disabled:text-slate-400"
+                  className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs font-bold outline-none focus:border-indigo-200/40 disabled:cursor-not-allowed disabled:text-slate-400"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -330,7 +330,7 @@ const Field: React.FC<{ label: string; value: string; disabled: boolean; onChang
       value={value}
       disabled={disabled}
       onChange={event => onChange(event.target.value)}
-      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold outline-none focus:border-brand/40 disabled:cursor-not-allowed disabled:text-slate-400"
+      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold outline-none focus:border-indigo-200/40 disabled:cursor-not-allowed disabled:text-slate-400"
     />
   </label>
 );
@@ -345,7 +345,7 @@ const NumberField: React.FC<{ label: string; value: number; disabled: boolean; o
       value={value}
       disabled={disabled}
       onChange={event => onChange(Number(event.target.value))}
-      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold outline-none focus:border-brand/40 disabled:cursor-not-allowed disabled:text-slate-400"
+      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold outline-none focus:border-indigo-200/40 disabled:cursor-not-allowed disabled:text-slate-400"
     />
   </label>
 );

@@ -66,7 +66,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
   if (loading) {
     return (
       <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
-        <RefreshCw className="h-6 w-6 text-brand animate-spin mx-auto mb-2" />
+        <RefreshCw className="h-6 w-6 text-indigo-700 animate-spin mx-auto mb-2" />
         <p className="text-xs font-bold text-slate-600">Loading renewal settings...</p>
       </div>
     );
@@ -77,7 +77,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-            <Bell className="h-5 w-5 text-brand" />
+            <Bell className="h-5 w-5 text-indigo-700" />
             Operational Alerts & Renewals Configuration
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -88,7 +88,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-black transition-all shadow-sm disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-600-hover text-white rounded-xl text-xs font-black transition-all shadow-sm disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
@@ -98,7 +98,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
       {/* 1. Dynamic Alert Thresholds */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-          <Clock className="h-4 w-4 text-brand" />
+          <Clock className="h-4 w-4 text-indigo-700" />
           Alert Severity Thresholds (Days to Expiry)
         </h4>
         <p className="text-xs text-slate-500">
@@ -178,7 +178,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
       {/* 2. Active Renewal Categories */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-          <Settings2 className="h-4 w-4 text-brand" />
+          <Settings2 className="h-4 w-4 text-indigo-700" />
           Active Renewal Categories
         </h4>
         <p className="text-xs text-slate-500">
@@ -221,7 +221,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
       {/* 3. Reminder Intervals */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-          <Bell className="h-4 w-4 text-brand" />
+          <Bell className="h-4 w-4 text-indigo-700" />
           Scheduled Reminder Intervals
         </h4>
         <p className="text-xs text-slate-500">
@@ -238,7 +238,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
                 onClick={() => handleToggleInterval(days)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${
                   isSelected
-                    ? 'bg-brand text-white border-brand shadow-xs'
+                    ? 'bg-indigo-600 text-white border-indigo-200 shadow-xs'
                     : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                 }`}
               >
@@ -252,7 +252,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
       {/* 4. Default Responsible Person */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-          <UserCheck className="h-4 w-4 text-brand" />
+          <UserCheck className="h-4 w-4 text-indigo-700" />
           Default Assigned Owner
         </h4>
         <p className="text-xs text-slate-500">
@@ -265,7 +265,7 @@ export const OperationalRenewalsSettingsSection: React.FC = () => {
             value={settings.defaultResponsibleUserName || ''}
             onChange={e => setSettings(prev => ({ ...prev, defaultResponsibleUserName: e.target.value }))}
             placeholder="e.g. Operations Manager or HR Department"
-            className="w-full text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+            className="w-full text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl p-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
       </div>

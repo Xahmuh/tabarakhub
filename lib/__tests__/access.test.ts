@@ -28,7 +28,7 @@ console.log('Access boundary tests passed.');
 
 assert.equal(resolveAccessLevel('payroll:salary', 'admin', [], []), 'read');
 assert.equal(resolveAccessLevel('payroll:salary', 'owner', [], []), 'edit');
-assert.equal(resolveAccessLevel('payroll:salary_edit', 'admin', [], []), 'none');
+assert.equal(resolveAccessLevel('payroll:salary_edit', 'admin', [], []), 'edit');
 for (const role of ['manager', 'accounts', 'supervisor', 'branch', 'warehouse', 'driver', 'worker', 'employee'] as const) {
   assert.equal(resolveAccessLevel('payroll:salary', role, [], []), 'none');
 }

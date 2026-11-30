@@ -54,14 +54,14 @@ export const resolveAccessLevel = (
   overrides: FeaturePermission[] | undefined,
   roleDefaults: RolePermission[] | undefined
 ): AccessLevel => {
-  // Payroll is limited to the two company pay-run approvers. Salary edits are
-  // reserved for the owner; the driver view remains self-only in its module.
+  // Owner and Admin have salary-edit access. Pay-run approval and driver
+  // self-service use separate permissions.
   if (feature === 'payroll:salary') {
     if (role === 'admin') return 'read';
     return role === 'owner' ? 'edit' : 'none';
   }
   if (feature === 'payroll:salary_edit') {
-    return role === 'owner' ? 'edit' : 'none';
+    return role === 'owner' || role === 'admin' ? 'edit' : 'none';
   }
   if (feature === 'payroll' || feature.startsWith('payroll:')) {
     return role === 'owner' || role === 'accounts' ? 'edit' : 'none';

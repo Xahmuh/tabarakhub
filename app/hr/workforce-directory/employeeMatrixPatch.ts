@@ -36,11 +36,12 @@ export function employeeMatrixInput(employee?: Employee | null): MatrixInput {
   };
 }
 
-export function buildEmployeeMatrixPatch(before: MatrixInput, after: MatrixInput): EmployeeSalaryMatrix {
+export function buildEmployeeMatrixPatch(before: MatrixInput, after: MatrixInput, canEditSalary = true): EmployeeSalaryMatrix {
   const patch: EmployeeSalaryMatrix = {};
   const textFields = ['company', 'cr', 'expatCpr', 'expatPp', 'expatPpExpiryDate', 'wpExpiryDate',
     'nationality', 'iban', 'nhraLicenseNo', 'nhraExpiryDate'] as const;
   for (const key of textFields) {
+    if (key === 'iban' && !canEditSalary) continue;
     if (before[key].trim() !== after[key].trim()) patch[key] = after[key].trim();
   }
   if ('expatPpExpiryDate' in patch) patch.ppExpiryDate = patch.expatPpExpiryDate;
@@ -50,6 +51,8 @@ export function buildEmployeeMatrixPatch(before: MatrixInput, after: MatrixInput
   if (JSON.stringify(before.assigned_vehicles) !== JSON.stringify(after.assigned_vehicles)) {
     patch.assigned_vehicles = after.assigned_vehicles;
   }
+  if (!canEditSalary) return patch;
+
   const readNumber = (value: string) => {
     const parsed = Number.parseFloat(value);
     return Number.isFinite(parsed) ? parsed : undefined;
