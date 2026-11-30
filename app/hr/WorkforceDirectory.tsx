@@ -135,9 +135,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             session.user?.role, session.permissions, session.rolePermissions
           );
           setCanReadSalary(can('payroll:salary', 'read'));
-          // Keep Admin editing unavailable until the database salary guard has parity.
-          setCanEditSalary(can('payroll:salary_edit', 'edit') &&
-            (session.user?.role === 'owner' || import.meta.env.VITE_WORKFORCE_ADMIN_SALARY_PARITY === 'true'));
+          setCanEditSalary(can('payroll:salary_edit', 'edit'));
         }
       }).catch(() => {
         // Auth lookup failures leave the salary display hidden.
