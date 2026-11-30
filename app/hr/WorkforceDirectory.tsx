@@ -1,5 +1,5 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from './workforce-directory/employeeMatrixPatch';
-import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Users,
@@ -61,7 +61,6 @@ import {
   VectorDriver,
   VectorMotorcycle,
   VectorDeliveryVan,
-  VectorAllStaff,
   VectorWorker,
   VectorManagement,
   VectorMale,
@@ -126,6 +125,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const [selectedVisaType, setSelectedVisaType] = useState<'ALL' | 'Internal' | 'Flexi'>('ALL');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(25);
+  const moreRows = useRef<HTMLDivElement>(null);
   const [expandedEmployeeIds, setExpandedEmployeeIds] = useState<string[]>([]);
   const [deletingEmpTarget, setDeletingEmpTarget] = useState<Employee | null>(null);
 
@@ -784,6 +785,21 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   }, [employees]);
 
   // Bulk Selection Derived State & Handlers
+  useEffect(() => {
+    setVisibleCount(25);
+  }, [searchTerm, selectedCategory, selectedStatus, selectedGender, selectedVisaType]);
+
+  useEffect(() => {
+    if (!moreRows.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setVisibleCount(count => Math.min(count + 25, filteredEmployees.length));
+      }
+    }, { rootMargin: '160px' });
+    observer.observe(moreRows.current);
+    return () => observer.disconnect();
+  }, [loading, filteredEmployees.length, visibleCount]);
+
   const selectedEmps = useMemo(() => {
     const idSet = new Set(selectedEmpIds);
     return employees.filter(e => idSet.has(e.id));
@@ -905,7 +921,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             {/* Add Employee Button (Hero Action) */}
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 cursor-pointer"
             >
               <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
               <span>{isRtl ? 'إضافة موظف جديد' : 'Add New Employee'}</span>
@@ -956,27 +972,12 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
         </div>
       </div>
 
-      {/* Compact overview: category counts live in the tabs below. */}
-      <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:max-w-xl">
-        <div className="border-e border-slate-100 px-2">
-          <p className="text-[11px] font-semibold text-slate-500">{isRtl ? 'إجمالي الموظفين' : 'Total staff'}</p>
-          <p className="text-xl font-black tabular-nums text-slate-900">{stats.all.total}</p>
-        </div>
-        <div className="border-e border-slate-100 px-2">
-          <p className="text-[11px] font-semibold text-slate-500">{isRtl ? 'نشط' : 'Active'}</p>
-          <p className="text-xl font-black tabular-nums text-emerald-700">{stats.all.active}</p>
-        </div>
-        <div className="px-2">
-          <p className="text-[11px] font-semibold text-slate-500">{isRtl ? 'غير نشط' : 'Inactive'}</p>
-          <p className="text-xl font-black tabular-nums text-slate-600">{stats.all.inactive}</p>
-        </div>
-      </div>
       {/* Premium Search & Multi-Filter Control Console */}
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
         {/* Row 1: Search Input & Primary Category Filter Tabs */}
         <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5">
           {/* Main Search Box with Flat Vector Badge */}
-          <div className="relative flex-1 min-w-[280px]">
+          <div className="relative flex-1 min-w-0">
             <div className="relative flex items-center">
               <input
                 type="text"
@@ -997,38 +998,31 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                     ✕
                   </button>
                 )}
-                <span className="hidden sm:inline-block px-2 py-1 rounded-lg bg-slate-200/60 text-[10px] font-black text-slate-500 uppercase tracking-widest border border-slate-300/40">
-                  FIND
-                </span>
               </div>
             </div>
           </div>
 
           {/* Primary Category Segmented Control (Flat 2D Vector Badges) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/80 self-start xl:self-auto w-full xl:w-auto">
+          <div className="flex items-center gap-1 overflow-x-auto self-start xl:self-auto w-full xl:w-auto">
             {[
-              { id: 'ALL', labelAr: 'الكل', labelEn: 'All', badge: 'ALL', badgeBg: 'bg-slate-800 text-white', vector: VectorAllStaff, count: stats.all.total },
-              { id: 'Pharmacist', labelAr: 'صيدلي', labelEn: 'Pharmacist', badge: 'E', badgeBg: 'bg-blue-600 text-white', vector: VectorPharmacist, count: stats.pharmacists.total },
-              { id: 'Driver', labelAr: 'سائق', labelEn: 'Driver', badge: 'D', badgeBg: 'bg-emerald-600 text-white', vector: VectorDriver, count: stats.drivers.total },
-              { id: 'Worker', labelAr: 'عامل', labelEn: 'Worker', badge: 'W', badgeBg: 'bg-amber-600 text-white', vector: VectorWorker, count: stats.workers.total },
-              { id: 'Management', labelAr: 'إدارة', labelEn: 'Management', badge: 'M', badgeBg: 'bg-purple-600 text-white', vector: VectorManagement, count: stats.management.total }
+              { id: 'ALL', labelAr: 'الكل', labelEn: 'All', count: stats.all.total },
+              { id: 'Pharmacist', labelAr: 'صيدلي', labelEn: 'Pharmacist', count: stats.pharmacists.total },
+              { id: 'Driver', labelAr: 'سائق', labelEn: 'Driver', count: stats.drivers.total },
+              { id: 'Worker', labelAr: 'عامل', labelEn: 'Worker', count: stats.workers.total },
+              { id: 'Management', labelAr: 'إدارة', labelEn: 'Management', count: stats.management.total }
             ].map(tab => {
-              const VectorComp = tab.vector;
               const isSelected = selectedCategory === tab.id;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                  aria-pressed={isSelected}
+                  className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                     isSelected
-                      ? 'bg-white text-slate-900 shadow-sm border border-slate-200/90 ring-1 ring-slate-900/5 scale-[1.02]'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                      ? 'border-indigo-600 text-indigo-700'
+                      : 'border-transparent text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider ${tab.badgeBg} shadow-2xs`}>
-                    <VectorComp className="w-3.5 h-3.5 text-white shrink-0" />
-                    <span>{tab.badge}</span>
-                  </span>
                   <span>{isRtl ? tab.labelAr : tab.labelEn}</span>
                   <span className="text-[10px] tabular-nums text-slate-500">{tab.count}</span>
                 </button>
@@ -1279,134 +1273,67 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredEmployees.map(emp => {
-            const catMeta = getCategoryMeta(emp.category);
-            const CatIcon = catMeta.icon;
-            const isSelected = selectedEmpIds.includes(emp.id);
-            const primaryAssignment = emp.assignments?.find(assignment => assignment.is_primary) || emp.assignments?.[0];
-            const primaryBranch = branches.find(branch => branch.id === primaryAssignment?.branch_id);
-
-            return (
-              <div
-                key={emp.id}
-                className={`group relative bg-white rounded-2xl border p-4 transition-all duration-200 flex flex-col justify-between ${
-                  isSelected
-                    ? 'border-brand ring-2 ring-brand/30 bg-brand/[0.015] shadow-md'
-                    : 'border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-lg'
-                }`}
-              >
-                {/* Selection Checkbox */}
-                {selectionMode && <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleSelectEmp(emp.id);
-                  }}
-                  className={`absolute top-3.5 ${isRtl ? 'left-3.5' : 'right-3.5'} z-10 w-6 h-6 rounded-lg border flex items-center justify-center transition-all cursor-pointer select-none ${
-                    isSelected
-                      ? 'bg-brand border-brand text-white shadow-xs scale-105'
-                      : 'bg-white/95 border-slate-300 hover:border-brand/60 text-transparent opacity-60 group-hover:opacity-100 hover:scale-105'
-                  }`}
-                  title={isSelected ? (isRtl ? 'إلغاء التحديد' : 'Deselect') : (isRtl ? 'تحديد الموظف' : 'Select Employee')}
-                  aria-label={isSelected ? 'Deselect employee' : 'Select employee'}
-                >
-                  <Check className={`w-3.5 h-3.5 stroke-[3] transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}`} />
-                </button>}
-
-                <div>
-                  {/* Top Bar: Employee Avatar + Category + Live Status Pulse + Name */}
-                  <div className={`flex items-start gap-3 mb-3.5 ${selectionMode ? (isRtl ? 'pl-7' : 'pr-7') : ''}`}>
-                    {/* Employee Avatar Box: logo.jpg for Pharmacist, Worker, Management; red VectorDriver helmet for Driver */}
-                    <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-2xs overflow-hidden ${
-                      emp.category === 'Driver'
-                        ? 'bg-red-500/10 border-red-300/80 text-red-600 ring-2 ring-red-500/10'
-                        : 'bg-white border-slate-200 shadow-xs ring-1 ring-slate-900/5'
-                    }`}>
-                      {emp.category === 'Driver' ? (
-                        <VectorDriver className="w-7 h-7 text-red-600" />
-                      ) : (
-                        <img
-                          src="/logo.jpg"
-                          alt={emp.category}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1.5 mb-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-black ${catMeta.badgeColor}`}>
-                            {emp.code}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${catMeta.color}`}>
-                            {isRtl ? catMeta.labelAr : catMeta.labelEn}
-                          </span>
-                        </div>
-
-                        {/* Live Status Pulse Badge (Flat 2D Vector & SVG) */}
-                        <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black border ${
-                          emp.status === 'Active'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : emp.status === 'OnLeave'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-slate-50 text-slate-500 border-slate-200'
-                        }`}>
-                          {emp.status === 'Active' ? (
-                            <span className="relative flex h-1.5 w-1.5 shrink-0">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                            </span>
-                          ) : (
-                            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                              emp.status === 'OnLeave' ? 'bg-amber-500' : 'bg-slate-400'
-                            }`}></span>
-                          )}
-                          <span>
-                            {emp.status === 'Active'
-                              ? (isRtl ? 'نشط' : 'Active')
-                              : emp.status === 'OnLeave'
-                              ? (isRtl ? 'في إجازة' : 'On Leave')
-                              : (isRtl ? 'غير نشط' : 'Inactive')}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Employee Name */}
-                      <h3 className="text-sm font-black text-slate-900 group-hover:text-brand transition-colors truncate">
-                        {emp.full_name}
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                      {primaryAssignment?.branch_name ||
-                        primaryBranch?.name ||
-                        primaryBranch?.code ||
-                        primaryAssignment?.branch_id ||
-                        (isRtl ? 'لم يحدد فرع' : 'No branch assigned')}
-                    </span>
-                    <span className="text-slate-300">·</span>
-                    <span>{emp.assignments?.length || 0} {isRtl ? 'فروع' : 'branches'}</span>
-                  </div>
-
-                  <div className="border-t border-slate-100 pt-2">
-                    <button
-                      type="button"
-                      aria-expanded={expandedEmployeeIds.includes(emp.id)}
-                      onClick={() => setExpandedEmployeeIds(ids =>
-                        ids.includes(emp.id) ? ids.filter(id => id !== emp.id) : [...ids, emp.id]
-                      )}
-                      className="rounded-lg px-2 py-1.5 text-xs font-bold text-brand hover:bg-brand/5 focus-visible:outline-2 focus-visible:outline-brand"
-                    >
-                      {expandedEmployeeIds.includes(emp.id)
-                        ? (isRtl ? 'إخفاء التفاصيل' : 'Hide details')
-                        : (isRtl ? 'عرض بيانات الموظف والفروع' : 'View profile and branches')}
-                    </button>
-                    {expandedEmployeeIds.includes(emp.id) && <div className="mt-3 space-y-3">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-start text-sm">
+              <caption className="sr-only">{isRtl ? 'دليل الموظفين' : 'Workforce employees'}</caption>
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr>
+                  {selectionMode && <th scope="col" className="w-10 px-3"><span className="sr-only">{isRtl ? 'تحديد' : 'Select'}</span></th>}
+                  {(isRtl ? ['الكود', 'الاسم', 'الدور', 'الفروع', 'الحالة', 'الإجراءات'] :
+                    ['Code', 'Name', 'Role', 'Branches', 'Status', 'Actions']).map(label => (
+                    <th key={label} scope="col" className="px-4 py-3 text-start text-xs font-semibold">{label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredEmployees.slice(0, visibleCount).map(emp => {
+                  const meta = getCategoryMeta(emp.category);
+                  const isSelected = selectedEmpIds.includes(emp.id);
+                  const expanded = expandedEmployeeIds.includes(emp.id);
+                  const assignments = emp.assignments ?? [];
+                  const primary = assignments.find(assignment => assignment.is_primary) ?? assignments[0];
+                  const primaryBranch = branches.find(branch => branch.id === primary?.branch_id);
+                  const branchName = primary?.branch_name || primaryBranch?.name || primaryBranch?.code || primary?.branch_id;
+                  const status = emp.status === 'Active' ? (isRtl ? 'نشط' : 'Active')
+                    : emp.status === 'OnLeave' ? (isRtl ? 'في إجازة' : 'On leave') : (isRtl ? 'غير نشط' : 'Inactive');
+                  const dot = emp.status === 'Active' ? 'bg-emerald-600' : emp.status === 'OnLeave' ? 'bg-amber-500' : 'bg-slate-400';
+                  const actionClass = 'rounded px-1.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600';
+                  return (
+                    <React.Fragment key={emp.id}>
+                      <tr className={isSelected ? 'bg-indigo-50/60' : 'hover:bg-slate-50'}>
+                        {selectionMode && (
+                          <td className="px-3 py-3">
+                            <input type="checkbox" checked={isSelected} onChange={() => toggleSelectEmp(emp.id)}
+                              aria-label={isRtl ? `تحديد ${emp.full_name}` : `Select ${emp.full_name}`}
+                              className="size-4 accent-indigo-600" />
+                          </td>
+                        )}
+                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
+                        <th scope="row" className="px-4 py-3 text-start font-semibold text-slate-900">{emp.full_name}</th>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {branchName ?? '—'}
+                          {assignments.length > 1 && <span className="ms-1 text-xs text-slate-500">+{assignments.length - 1}</span>}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                          <span className={`me-2 inline-block size-1.5 rounded-full ${dot}`} aria-hidden="true" />{status}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2">
+                          <div className="flex items-center gap-0.5">
+                            <button type="button" className={actionClass} aria-expanded={expanded} onClick={() =>
+                              setExpandedEmployeeIds(ids => expanded ? ids.filter(id => id !== emp.id) : [...ids, emp.id])
+                            }>{isRtl ? 'الملف' : 'Profile'}</button>
+                            <button type="button" className={actionClass} onClick={() => openHrLetterModal(emp)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
+                            <button type="button" className={actionClass} onClick={() => openEditModal(emp)}>{isRtl ? 'تعديل' : 'Edit'}</button>
+                            <button type="button" className={actionClass} onClick={() => handleDelete(emp)}>{isRtl ? 'حذف' : 'Delete'}</button>
+                          </div>
+                        </td>
+                      </tr>
+                      {expanded && (
+                        <tr>
+                          <td colSpan={selectionMode ? 7 : 6} className="bg-slate-50 px-4 py-4">
+                            <section aria-label={isRtl ? 'الملف الوظيفي' : 'Employee profile'} className="max-w-4xl space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                   {/* Contact & Quick Connect Card (CPR Copy + Phone + WhatsApp) */}
                   <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-xs text-slate-600">
                     {emp.cpr_number && (
@@ -1421,7 +1348,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
                           >
                             {copiedCprId === emp.id ? (
-                              <Check className="w-3 h-3 text-emerald-600" />
+                              <Check className="w-3 h-3 text-slate-600" />
                             ) : (
                               <Copy className="w-3 h-3" />
                             )}
@@ -1447,7 +1374,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             href={`https://wa.me/${emp.phone.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors"
+                            className="p-1 rounded bg-slate-50 hover:bg-slate-50 text-slate-600 border border-slate-600 transition-colors"
                             title="WhatsApp"
                           >
                             <MessageCircle className="w-3 h-3" />
@@ -1457,8 +1384,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                     )}
 
                     {emp.category === 'Driver' && (
-                      <div className="flex items-center gap-1.5 text-emerald-700 text-[11px] font-bold pt-1 border-t border-slate-200/50">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-slate-600 text-[11px] font-bold pt-1 border-t border-slate-200/50">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                         <span>{isRtl ? 'مربوط بنظام التوصيل والسائقين' : 'Linked with Delivery System'}</span>
                       </div>
                     )}
@@ -1482,7 +1409,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         <Globe2 className="w-3 h-3 text-slate-400 shrink-0" />
                         <span>{isRtl ? 'الجنسية:' : 'Nationality:'}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50/80 text-blue-800 font-bold border border-blue-200/80 shadow-2xs">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 font-bold border border-slate-600 shadow-2xs">
                         {emp.nationality || emp.salary_matrix?.nationality || (isRtl ? 'غير محدد' : 'Not Specified')}
                       </span>
                     </div>
@@ -1493,29 +1420,29 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 shadow-2xs">
                           {emp.salary_matrix?.gender === 'Female' || emp.gender === 'Female' ? (
                             <>
-                              <VectorFemale className="w-3 h-3 text-pink-600 shrink-0" />
+                              <VectorFemale className="w-3 h-3 text-slate-600 shrink-0" />
                               <span>{isRtl ? 'أنثى' : 'Female'}</span>
                             </>
                           ) : (
                             <>
-                              <VectorMale className="w-3 h-3 text-blue-600 shrink-0" />
+                              <VectorMale className="w-3 h-3 text-slate-600 shrink-0" />
                               <span>{isRtl ? 'ذكر' : 'Male'}</span>
                             </>
                           )}
                         </span>
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-black border shadow-2xs ${
                           emp.salary_matrix?.visaType === 'Flexi' || emp.visa_type === 'Flexi'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            ? 'bg-slate-50 text-slate-600 border-slate-600'
+                            : 'bg-slate-50 text-slate-600 border-slate-600'
                         }`}>
                           {emp.salary_matrix?.visaType === 'Flexi' || emp.visa_type === 'Flexi' ? (
                             <>
-                              <VectorVisaFlexi className="w-3 h-3 text-amber-600 shrink-0" />
+                              <VectorVisaFlexi className="w-3 h-3 text-slate-600 shrink-0" />
                               <span>Flexi</span>
                             </>
                           ) : (
                             <>
-                              <VectorVisaInternal className="w-3 h-3 text-emerald-600 shrink-0" />
+                              <VectorVisaInternal className="w-3 h-3 text-slate-600 shrink-0" />
                               <span>Internal</span>
                             </>
                           )}
@@ -1536,7 +1463,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             e.stopPropagation();
                             openQuickComplianceModal(emp);
                           }}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/60 transition-all cursor-pointer shadow-2xs"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black text-indigo-600 hover:text-indigo-800 bg-slate-50 hover:bg-slate-50 border border-indigo-200/60 transition-all cursor-pointer shadow-2xs"
                           title={isRtl ? 'تعديل تواريخ الجواز والإقامة وترخيص NHRA مباشرة' : 'Quick edit passport, visa, and NHRA expiry dates'}
                         >
                           <Edit className="w-2.5 h-2.5" />
@@ -1554,7 +1481,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                 e.stopPropagation();
                                 openQuickComplianceModal(emp);
                               }}
-                              className="p-2 rounded-xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/90 hover:border-indigo-400/80 hover:bg-indigo-50/20 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
+                              className="p-2 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-indigo-400/80 hover:bg-slate-50 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
                               title={isRtl ? 'انقر لتعديل بيانات الجواز' : 'Click to edit passport info'}
                             >
                               <div className="flex items-center justify-between">
@@ -1572,7 +1499,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                     {ppNo}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/90 font-black text-[8.5px]">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
                                     <span>⚠️</span>
                                     <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
                                   </span>
@@ -1593,7 +1520,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                 openQuickComplianceModal(emp);
                               }}
                               className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group ${
-                                st ? st.cardBg : 'bg-gradient-to-b from-slate-50 to-slate-100/70 border-slate-200/90 hover:border-indigo-400'
+                                st ? st.cardBg : 'bg-slate-50 border-slate-200/90 hover:border-indigo-400'
                               }`}
                               title={isRtl ? 'انقر لتعديل تاريخ انتهاء الجواز' : 'Click to edit PP expiry'}
                             >
@@ -1607,7 +1534,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                     {st.indicator}
                                   </span>
                                 ) : (
-                                  <span className="text-[8px] text-amber-500 shrink-0">⚠️</span>
+                                  <span className="text-[8px] text-slate-600 shrink-0">⚠️</span>
                                 )}
                               </div>
                               <div className="mt-1">
@@ -1623,7 +1550,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                     )}
                                   </div>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/90 font-black text-[8.5px]">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
                                     <span>⚠️</span>
                                     <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
                                   </span>
@@ -1644,7 +1571,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                 openQuickComplianceModal(emp);
                               }}
                               className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group ${
-                                st ? st.cardBg : 'bg-gradient-to-b from-slate-50 to-slate-100/70 border-slate-200/90 hover:border-indigo-400'
+                                st ? st.cardBg : 'bg-slate-50 border-slate-200/90 hover:border-indigo-400'
                               }`}
                               title={isRtl ? 'انقر لتعديل تاريخ انتهاء الإقامة' : 'Click to edit WP expiry'}
                             >
@@ -1658,7 +1585,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                     {st.indicator}
                                   </span>
                                 ) : (
-                                  <span className="text-[8px] text-amber-500 shrink-0">⚠️</span>
+                                  <span className="text-[8px] text-slate-600 shrink-0">⚠️</span>
                                 )}
                               </div>
                               <div className="mt-1">
@@ -1674,7 +1601,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                     )}
                                   </div>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/90 font-black text-[8.5px]">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
                                     <span>⚠️</span>
                                     <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
                                   </span>
@@ -1695,12 +1622,12 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                 e.stopPropagation();
                                 openQuickComplianceModal(emp);
                               }}
-                              className="p-2 rounded-xl bg-gradient-to-b from-purple-50/90 to-indigo-50/60 border border-purple-200/90 hover:border-purple-400 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
+                              className="p-2 rounded-xl bg-slate-50 border border-slate-600 hover:border-slate-600 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
                               title={isRtl ? 'انقر لتعديل ترخيص وتاريخ انتهاء NHRA' : 'Click to edit NHRA license & expiry'}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-[8.5px] font-black text-purple-800 uppercase tracking-wider truncate flex items-center gap-1">
-                                  <Award className="w-3 h-3 text-purple-600 shrink-0" />
+                                <span className="text-[8.5px] font-black text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
+                                  <Award className="w-3 h-3 text-slate-600 shrink-0" />
                                   <span>{isRtl ? 'ترخيص NHRA' : 'NHRA'}</span>
                                 </span>
                                 {st && (
@@ -1710,11 +1637,11 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                                 )}
                               </div>
                               <div className="mt-1 space-y-0.5">
-                                <span className="font-mono font-black text-purple-950 text-[11px] block truncate" title={nhraLicense}>
+                                <span className="font-mono font-black text-slate-600 text-[11px] block truncate" title={nhraLicense}>
                                   {nhraLicense || (isRtl ? "غير مسجل" : "Not recorded")}
                                 </span>
                                 <div className="flex items-center justify-between gap-1 flex-wrap">
-                                  <span className="font-mono font-bold text-purple-900 text-[9.5px] block truncate">{nhraExp || (isRtl ? "غير مسجل" : "Not recorded")}</span>
+                                  <span className="font-mono font-bold text-slate-600 text-[9.5px] block truncate">{nhraExp || (isRtl ? "غير مسجل" : "Not recorded")}</span>
                                   {st && (
                                     <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[7.5px] font-black border leading-tight ${st.color}`}>
                                       {isRtl ? st.badgeTextAr : st.badgeText}
@@ -1735,7 +1662,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                   {(emp.category === 'Driver' || emp.category === 'Worker') && (
                     <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5 text-slate-600 font-bold shrink-0">
-                        <VectorDriver className="w-4 h-4 text-red-600 shrink-0" />
+                        <VectorDriver className="w-4 h-4 text-slate-600 shrink-0" />
                         <span className="text-[10px] uppercase font-black tracking-wider text-slate-500">
                           {isRtl ? 'مركبات الأسطول (Fleet Vehicles):' : 'Fleet Vehicles:'}
                         </span>
@@ -1770,7 +1697,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                         <span>{isRtl ? 'الفروع المسندة والنطاق الجغرافي (Grid 5x4):' : 'Assigned Branches & Geofence (Grid 5x4):'}</span>
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-600 font-mono flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-slate-600 font-mono flex items-center gap-1">
                         <Navigation className="w-2.5 h-2.5 shrink-0" />
                         <span>{emp.assignments?.length || 0} / 20 {isRtl ? 'فرع' : 'Branches'}</span>
                       </span>
@@ -1800,8 +1727,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             className={`flex flex-col items-center justify-center p-1 rounded-md text-center transition-all select-none min-h-[30px] ${
                               isAssigned
                                 ? isPrimary
-                                  ? 'bg-gradient-to-b from-blue-600 to-indigo-700 text-white font-black border border-blue-800 shadow-xs ring-1 ring-blue-400/40'
-                                  : 'bg-emerald-600 text-white font-black border border-emerald-700 shadow-xs'
+                                  ? 'bg-slate-100 text-slate-700 font-black border border-slate-600 shadow-xs ring-1 ring-slate-600'
+                                  : 'bg-slate-100 text-slate-700 font-black border border-slate-600 shadow-xs'
                                 : 'bg-white text-slate-400 border border-slate-200/50 opacity-50 hover:opacity-100'
                             }`}
                           >
@@ -1811,9 +1738,9 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             <span className="flex items-center justify-center mt-0.5 leading-none">
                               {isAssigned ? (
                                 isPrimary ? (
-                                  <Star className="w-2.5 h-2.5 fill-current text-amber-300 shrink-0" />
+                                  <Star className="w-2.5 h-2.5 fill-current text-slate-600 shrink-0" />
                                 ) : (
-                                  <Check className="w-2.5 h-2.5 stroke-[3] text-white shrink-0" />
+                                  <Check className="w-2.5 h-2.5 stroke-[3] text-slate-600 shrink-0" />
                                 )
                               ) : (
                                 <span className="text-[7px] text-slate-300 leading-none">·</span>
@@ -1824,42 +1751,24 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                       })}
                     </div>
                   </div>
-                    </div>}
-                  </div>
-                </div>
-
-                {/* Actions Footer - Equal Size Buttons with Increased Height */}
-                <div className="mt-5 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2">
-                  <button
-                    onClick={() => openHrLetterModal(emp)}
-                    title={isRtl ? 'طباعة واستخراج خطاب HR رسمي' : 'Print & Generate Official HR Letter'}
-                    className="h-10 px-2 bg-brand/10 hover:bg-brand text-brand hover:text-white border border-brand/20 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]"
-                  >
-                    <FileText className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{isRtl ? 'خطاب HR' : 'HR Letter'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => openEditModal(emp)}
-                    title={isRtl ? 'تعديل بيانات الموظف' : 'Edit Employee'}
-                    className="h-10 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]"
-                  >
-                    <Edit className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{isRtl ? 'تعديل' : 'Edit'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleDelete(emp)}
-                    title={isRtl ? 'حذف الموظف' : 'Delete Employee'}
-                    className="h-10 px-2 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.98]"
-                  >
-                    <Trash2 className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{isRtl ? 'حذف' : 'Delete'}</span>
-                  </button>
-                </div>
-                </div>
-              );
-          })}
+                            </section>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {filteredEmployees.length > visibleCount && (
+            <div ref={moreRows} className="border-t border-slate-100 p-3 text-center">
+              <button type="button" onClick={() => setVisibleCount(count => count + 25)}
+                className="rounded px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50">
+                {isRtl ? 'عرض المزيد' : 'Show more'}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
