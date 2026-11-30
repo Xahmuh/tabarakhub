@@ -5,6 +5,7 @@ import { test, type TestContext } from 'node:test';
 import { supabaseClient } from '../../lib/supabaseClient';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from '../../app/hr/workforce-directory/employeeMatrixPatch';
 import { workforceService, type EmployeeSalaryMatrix } from '../workforceService';
+import { importWorkforceFromExcel } from '../../app/hr/workforce-directory/workforceExcelUtils';
 
 const employeeId = '00000000-0000-4000-8000-000000000001';
 const pharmacistId = '00000000-0000-4000-8000-000000000002';
@@ -19,6 +20,7 @@ type Call = {
   table: string;
   operation: 'read' | 'upsert' | 'update' | 'insert';
   filter?: [string, string];
+  matrixFilter?: ['eq', string] | ['is', null];
   payload?: Row;
 };
 
@@ -30,7 +32,17 @@ function mockClient(t: TestContext, rows: Row[], writeResult?: { data: null; err
     const call: Call = { table, operation: 'read' };
     const query = {
       select() { return this; },
-      eq(column: string, value: string) { call.filter = [column, value]; return this; },
+      eq(column: string, value: string) {
+        if (column === 'salary_matrix') call.matrixFilter = ['eq', value];
+        else call.filter = [column, value];
+        return this;
+      },
+      is(column: string, value: null) {
+        assert.equal(column, 'salary_matrix');
+        assert.equal(value, null);
+        call.matrixFilter = ['is', value];
+        return this;
+      },
       upsert(payload: Row) { call.operation = 'upsert'; call.payload = payload; return this; },
       update(payload: Row) { call.operation = 'update'; call.payload = payload; return this; },
       insert(payload: Row) { call.operation = 'insert'; call.payload = payload; return this; },
@@ -81,6 +93,7 @@ test('UUID pharmacist updates by UUID with live columns and JSON-only extras', a
   assert.equal(db.writes().length, 1);
   assert.equal(write.operation, 'update');
   assert.deepEqual(write.filter, ['id', employeeId]);
+  assert.deepEqual(write.matrixFilter, ['is', null]);
   assert.deepEqual(Object.keys(write.payload!).sort(), [
     'code', 'full_name', 'category', 'status', 'cpr_number', 'phone',
     'email', 'notes', 'driver_id', 'pharmacist_id', 'salary_matrix', 'hire_date'
@@ -312,4 +325,48 @@ test('switching profiles gives the edit form a new identity and saves against th
   assert.deepEqual(db.writes()[0].filter, ['id', second.id]);
   assert.equal(db.writes()[0].payload?.full_name, second.full_name);
   assert.deepEqual(db.writes()[0].payload?.salary_matrix, second.salary_matrix);
+});
+
+
+test('existing salary writes compare the full row snapshot and recompute from the newest components', async t => {
+  const salaryMatrix = { basicSalary: 4, housing: 2, retentionBonus: 1.125, bonus: 2.25, unknown: { enabled: true } };
+  const db = mockClient(t, [{ ...pharmacist, salary_matrix: salaryMatrix }]);
+  const result = await workforceService.saveEmployee({
+    ...pharmacist,
+    salary_matrix: { housing: 3, totalSalary: 7, netSalary: 7 },
+  });
+  assert.deepEqual(db.writes()[0].matrixFilter, ['eq', JSON.stringify(salaryMatrix)]);
+  assert.equal(result.salary_matrix?.totalSalary, 10.375);
+  assert.equal(result.salary_matrix?.netSalary, 10.375);
+  assert.deepEqual(result.salary_matrix?.['unknown'], { enabled: true });
+});
+
+test('a concurrent matrix change leaves the cache untouched and asks the caller to reload', async t => {
+  const before = { basicSalary: 4, bonus: 1 };
+  const db = mockClient(t, [{ ...pharmacist, salary_matrix: before }], { data: null, error: null });
+  await assert.rejects(workforceService.saveEmployee({
+    ...pharmacist, salary_matrix: { nhraLicenseNo: 'FIXTURE' },
+  }), /may have changed.*Reload/);
+  assert.deepEqual(db.writes()[0].matrixFilter, ['eq', JSON.stringify(before)]);
+  assert.equal(db.storage.size, 0);
+});
+
+test('spreadsheet import uses only supplied salary fields and preserves amounts changed since its list read', async t => {
+  const current = { basicSalary: 42, housing: 4, retentionBonus: 2, bonus: 1.125, unknown: true };
+  const db = mockClient(t, [{ ...pharmacist, salary_matrix: current }]);
+  t.mock.method(workforceService, 'getAllEmployees', async () => [{
+    ...pharmacist,
+    salary_matrix: { basicSalary: 14, housing: 2, retentionBonus: 0, bonus: 0 },
+  }]);
+  const file = new File([
+    `Code,Full Name,Category,Housing,Contract Bonus\n${pharmacist.code},Test Pharmacist,Pharmacist,5,8.125\n`,
+  ], 'fixture.csv');
+  const notices: string[] = [];
+  await importWorkforceFromExcel(file, false, [], [], (message: string) => notices.push(message),
+    async () => {}, false);
+  assert.match(notices[0], /Import completed: 1 updated/);
+  const [write] = db.writes();
+  assert.deepEqual(write.matrixFilter, ['eq', JSON.stringify(current)]);
+  assert.deepEqual(write.payload?.salary_matrix, { ...current, housing: 5,
+    totalFixed: 47, totalSalary: 50.125, netSalary: 50.125 });
 });

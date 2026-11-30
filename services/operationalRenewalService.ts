@@ -21,7 +21,7 @@ import {
   WPDurationMonths
 } from '../types';
 import { crService } from './crService';
-import { workforceService, Employee } from './workforceService';
+import { type EmployeeSalaryMatrix, workforceService, Employee } from './workforceService';
 import { branchService } from './branchService';
 import { expenseService } from './expenseService';
 
@@ -815,28 +815,22 @@ export const syncRenewalToMasterEntity = async (
       );
 
       if (targetEmp) {
-        const currentSm = targetEmp.salary_matrix || {};
-        let empModified = false;
+        let salaryPatch: EmployeeSalaryMatrix;
 
         if (record.renewalType === 'WORK_PERMIT') {
           targetEmp.wp_expiry_date = newExpiryDate;
-          targetEmp.salary_matrix = {
-            ...currentSm,
+          salaryPatch = {
             wpExpiryDate: newExpiryDate,
             visaExpiryDate: newExpiryDate
           };
-          empModified = true;
         } else if (record.renewalType === 'NHRA_PHARMACIST') {
-          targetEmp.salary_matrix = {
-            ...currentSm,
+          salaryPatch = {
             nhraExpiryDate: newExpiryDate,
             ...(newDocumentNumber ? { nhraLicenseNo: newDocumentNumber } : {})
           };
-          empModified = true;
         } else if (record.renewalType === 'OTHER') {
           targetEmp.passport_expiry_date = newExpiryDate;
-          targetEmp.salary_matrix = {
-            ...currentSm,
+          salaryPatch = {
             expatPpExpiryDate: newExpiryDate,
             ppExpiryDate: newExpiryDate,
             ...(newDocumentNumber ? { expatPp: newDocumentNumber } : {})
@@ -844,17 +838,16 @@ export const syncRenewalToMasterEntity = async (
           if (newDocumentNumber) {
             targetEmp.passport_number = newDocumentNumber;
           }
-          empModified = true;
         }
 
-        if (empModified) {
+        if (salaryPatch) {
           targetEmp.updated_at = new Date().toISOString();
           if (notes) {
             targetEmp.notes = targetEmp.notes
               ? `[Renewed ${getBahrainTodayStr()}: ${notes}]\n${targetEmp.notes}`
               : `[Renewed ${getBahrainTodayStr()}: ${notes}]`;
           }
-          await workforceService.saveEmployee(targetEmp, targetEmp.assignments || []);
+          await workforceService.saveEmployee({ ...targetEmp, salary_matrix: salaryPatch }, targetEmp.assignments || []);
           if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('tabarak_workforce_updated'));
           }
