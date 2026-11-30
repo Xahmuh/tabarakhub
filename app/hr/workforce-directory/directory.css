@@ -37,3 +37,14 @@
     min-height: 36px;
   }
 }
+
+.workforce-inline-form :is(input, select, textarea):not([type='checkbox'], [type='radio']):focus-visible {
+  border-color: #818cf8;
+  outline: 1px solid #c7d2fe;
+}
+
+@media (max-width: 639px) {
+  .workforce-inline-form :is(input, select, textarea, button):not([type='checkbox'], [type='radio']) {
+    min-height: 44px;
+  }
+}

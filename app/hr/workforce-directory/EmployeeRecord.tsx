@@ -1,3 +1,5 @@
+import { EmployeeDocuments } from './EmployeeDocuments';
+import type { PharmacistDocuments } from './employeeDocuments';
 import React, { useState } from 'react';
 import type { Employee } from '../../../services/workforceService';
 import type { Branch, DeliveryDriver } from '../../../types';
@@ -8,6 +10,7 @@ import { getCategoryMeta } from './workforceHelpers';
 type Field = [string, string, React.ReactNode];
 interface Props {
   employee: Employee;
+  pharmacistDocuments?: PharmacistDocuments;
   branches: Partial<Branch>[];
   isRtl: boolean;
   canReadSalary: boolean;
@@ -16,7 +19,7 @@ interface Props {
   copied: boolean;
 }
 
-export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQuickEdit, onCopyCpr, copied }: Props) {
+export function EmployeeRecord({ employee, pharmacistDocuments, branches, isRtl, canReadSalary, onQuickEdit, onCopyCpr, copied }: Props) {
   const m = employee.salary_matrix ?? {};
   const [fleet, setFleet] = useState<DeliveryDriver | null>();
   const [loadingFleet, setLoadingFleet] = useState(false);
@@ -51,8 +54,6 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
     }
   };
 
-  const passportExpiry = m.expatPpExpiryDate || m.ppExpiryDate || employee.passport_expiry_date;
-  const permitExpiry = m.wpExpiryDate || m.visaExpiryDate || employee.wp_expiry_date;
   const salary = (amount: number | undefined) => typeof amount === 'number' && Number.isFinite(amount)
     ? `${amount.toFixed(3)} BHD` : undefined;
   const salaryGroups: [string, string, Field[]][] = [
@@ -79,19 +80,28 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
   return (
     <section aria-label={text('Employee profile', 'الملف الوظيفي')} className="space-y-5 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-slate-900">{employee.full_name}</h3>
+        <h3 className="text-xl font-semibold text-slate-900">{employee.full_name} <span className="text-sm font-normal text-slate-600">· {employee.code}</span></h3>
         <button type="button" onClick={onQuickEdit} className="rounded border border-slate-200 px-3 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50">
           {text('Quick compliance edit', 'تعديل الامتثال السريع')}
         </button>
       </div>
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-700">{text('Identity', 'الهوية')}</h4>
       {fields([
         ['Code', 'الكود', employee.code], ['Name', 'الاسم', employee.full_name],
-        ['Category', 'الفئة', text(category.labelEn, category.labelAr)], ['Status', 'الحالة', status],
+        ['Category', 'الفئة', text(category.labelEn, category.labelAr)], ['Status', 'الحالة', <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${employee.status === 'Active' ? 'bg-emerald-600' : employee.status === 'OnLeave' ? 'bg-amber-600' : 'bg-slate-500'}`} />{status}
+        </span>],
+      ])}
+      <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">{text('Contact', 'الاتصال')}</h4>
+      {fields([
         ['Email', 'البريد الإلكتروني', employee.email && <a href={`mailto:${employee.email}`}>{employee.email}</a>],
         ['Phone', 'الهاتف', employee.phone && <span className="flex flex-wrap gap-3">
           <a href={`tel:${employee.phone}`}>{employee.phone}</a>
           <a className="text-indigo-700" href={`https://wa.me/${employee.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </span>],
+      ])}
+      <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">{text('LMRA & documents', 'بيانات هيئة تنظيم سوق العمل والمستندات')}</h4>
+      {fields([
         ['Gender', 'النوع', m.gender || employee.gender], ['Visa type', 'نوع الإقامة', m.visaType || employee.visa_type],
         ['LMRA EMS sponsor', 'الكفيل المسجل', m.company], ['LMRA registered CR no.', 'رقم السجل التجاري', m.cr],
         ['Expat CPR', 'الرقم الشخصي للوافد', (m.expatCpr || employee.cpr_number) && <span className="flex flex-wrap gap-2">
@@ -99,17 +109,25 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
           {employee.cpr_number && <button type="button" onClick={onCopyCpr} className="text-xs text-indigo-700">{copied ? text('Copied', 'تم النسخ') : text('Copy', 'نسخ')}</button>}
         </span>],
         ['Nationality', 'الجنسية', employee.nationality || m.nationality],
-        ['Passport number', 'رقم جواز السفر', m.expatPp || employee.passport_number],
-        ['Passport expiry', 'انتهاء جواز السفر', passportExpiry],
-        ['Work permit expiry', 'انتهاء تصريح العمل', permitExpiry],
-        ...(employee.category === 'Pharmacist' ? [
-          ['NHRA license', 'ترخيص NHRA', m.nhraLicenseNo],
-          ['NHRA expiry', 'انتهاء ترخيص NHRA', m.nhraExpiryDate]
-        ] as Field[] : []),
-        // Admin Control templates supply defaults to the form but are not assigned to employee records.
-        ['Contract template', 'قالب العقد', undefined], ['Shift hours', 'ساعات الوردية', undefined],
-        ['Notes', 'ملاحظات', employee.notes]
       ])}
+      <EmployeeDocuments employee={employee} pharmacist={pharmacistDocuments} isRtl={isRtl} />
+      {employee.category === 'Pharmacist' && <>
+        <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">NHRA</h4>
+        {fields([['NHRA license', 'ترخيص NHRA', m.nhraLicenseNo], ['NHRA expiry', 'انتهاء ترخيص NHRA', m.nhraExpiryDate]])}
+      </>}
+      {canReadSalary && (
+        <div className="space-y-4 border-t border-slate-100 pt-4">
+          <h4 className="text-sm font-semibold">{text('Salary matrix', 'هيكل الراتب')}</h4>
+          {salaryGroups.map(([en, ar, items]) => (
+            <div key={en} className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3">
+              <h5 className="text-sm font-medium">{text(en, ar)}</h5>
+              {fields(items)}
+            </div>
+          ))}
+        </div>
+      )}
+      <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">{text('Contract', 'العقد')}</h4>
+      {fields([['Contract template', 'قالب العقد', undefined], ['Shift hours', 'ساعات الوردية', undefined]])}
       <div className="space-y-2 border-t border-slate-100 pt-4">
         <h4 className="text-sm font-semibold">{text('Assigned branches and geofence', 'الفروع المسندة والنطاق الجغرافي')}</h4>
         {employee.assignments?.length ? (
@@ -146,17 +164,8 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
           )}
         </div>
       )}
-      {canReadSalary && (
-        <div className="space-y-4 border-t border-slate-100 pt-4">
-          <h4 className="text-sm font-semibold">{text('Salary matrix', 'هيكل الراتب')}</h4>
-          {salaryGroups.map(([en, ar, items]) => (
-            <div key={en} className="space-y-2 rounded border border-slate-200 bg-slate-50 p-3">
-              <h5 className="text-sm font-medium">{text(en, ar)}</h5>
-              {fields(items)}
-            </div>
-          ))}
-        </div>
-      )}
+      <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">{text('Notes', 'ملاحظات')}</h4>
+      <p className="whitespace-pre-wrap break-words text-sm text-slate-800">{value(employee.notes)}</p>
     </section>
   );
 }

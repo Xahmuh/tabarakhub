@@ -1,3 +1,6 @@
+import { EmployeeDocuments } from './workforce-directory/EmployeeDocuments';
+import type { PharmacistDocuments } from './workforce-directory/employeeDocuments';
+import { EmployeeEditForm } from './workforce-directory/EmployeeEditForm';
 import { workforceDirectoryPath, workforceProfilePath } from '../../lib/workforceRoute';
 import { EmployeeRecord } from './workforce-directory/EmployeeRecord';
 import './workforce-directory/directory.css';
@@ -117,17 +120,24 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const isRtl = lang === 'ar';
 
   const [canReadSalary, setCanReadSalary] = useState(false);
+  const [canEditSalary, setCanEditSalary] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false);
   useEffect(() => {
     let active = true;
     let revision = 0;
     const refresh = () => {
       const current = ++revision;
       setCanReadSalary(false);
+      setCanEditSalary(false);
       void authService.getCurrentAuthState().then(session => {
         if (active && current === revision) {
-          setCanReadSalary(buildPermissionChecker(
+          const can = buildPermissionChecker(
             session.user?.role, session.permissions, session.rolePermissions
-          )('payroll:salary', 'read'));
+          );
+          setCanReadSalary(can('payroll:salary', 'read'));
+          // Keep Admin editing unavailable until the database salary guard has parity.
+          setCanEditSalary(can('payroll:salary_edit', 'edit') &&
+            (session.user?.role === 'owner' || import.meta.env.VITE_WORKFORCE_ADMIN_SALARY_PARITY === 'true'));
         }
       }).catch(() => {
         // Auth lookup failures leave the salary display hidden.
@@ -138,6 +148,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       if (event === 'SIGNED_OUT') {
         revision++;
         setCanReadSalary(false);
+        setCanEditSalary(false);
       } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
         queueMicrotask(() => { if (active) refresh(); });
       }
@@ -161,6 +172,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [page, setPage] = useState(1);
+  const [pharmacistDocuments, setPharmacistDocuments] = useState<Record<string, PharmacistDocuments>>({});
   const [deletingEmpTarget, setDeletingEmpTarget] = useState<Employee | null>(null);
 
   // Bulk Selection & Deletion States
@@ -830,6 +842,24 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     if (page > pageCount) setPage(pageCount);
   }, [page, pageCount]);
 
+  const pageEmployees = useMemo(() => filteredEmployees.slice(firstRow, firstRow + pageSize), [filteredEmployees, firstRow]);
+  useEffect(() => {
+    const visibleEmployees = profilePathSegment
+      ? employees.filter(employee => encodeURIComponent(employee.id) === profilePathSegment)
+      : pageEmployees;
+    const ids = [...new Set(visibleEmployees.flatMap(employee => employee.pharmacist_id ? [employee.pharmacist_id] : []))];
+    let active = true;
+    setPharmacistDocuments({});
+    if (ids.length) {
+      void Promise.resolve(supabaseClient.from('pharmacists')
+        .select('id,passport_number,pp_expiry_date,wp_expiry_date').in('id', ids))
+        .then(({ data, error }) => {
+          if (active && !error && data) setPharmacistDocuments(Object.fromEntries(data.map(row => [row.id, row])));
+        }).catch(() => { /* The employee-side values remain visible. */ });
+    }
+    return () => { active = false; };
+  }, [employees, pageEmployees, profilePathSegment]);
+
   const selectedEmps = useMemo(() => {
     const idSet = new Set(selectedEmpIds);
     return employees.filter(e => idSet.has(e.id));
@@ -918,7 +948,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     : undefined;
 
   return (
-    <div className={`space-y-3 sm:space-y-6 page-enter ${isRtl ? 'dir-rtl' : ''}`}>
+    <div className={`space-y-3 sm:space-y-6 ${profilePathSegment ? '' : 'page-enter'} ${isRtl ? 'dir-rtl' : ''}`}>
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -938,14 +968,22 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           <a href={workforceDirectoryPath} className="inline-block rounded px-2 py-2 text-sm font-medium text-indigo-700">
             {isRtl ? 'العودة إلى الدليل' : 'Back to Workforce directory'}
           </a>
-          {loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
+          {profileEditing && profileEmployee ? (
+            <>
+              <h2 className="text-xl font-semibold text-slate-900">{profileEmployee.full_name} · {profileEmployee.code}</h2>
+              <EmployeeEditForm inline canEditSalary={canEditSalary} editingEmp={profileEmployee} isRtl={isRtl}
+                existingEmployees={employees} branches={branches} grid20Branches={grid20Branches}
+                availableFleetList={availableFleetList} onClose={() => setProfileEditing(false)}
+                onSaved={loadData} showToast={showToast} />
+            </>
+          ) : loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
             <>
               <div className="flex flex-wrap gap-3 text-sm">
                 <button type="button" onClick={() => openHrLetterModal(profileEmployee)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
-                <button type="button" onClick={() => openEditModal(profileEmployee)}>{isRtl ? 'تعديل' : 'Edit'}</button>
+                <button type="button" onClick={() => setProfileEditing(true)}>{isRtl ? 'تعديل' : 'Edit'}</button>
                 <button type="button" onClick={() => handleDelete(profileEmployee)}>{isRtl ? 'حذف' : 'Delete'}</button>
               </div>
-              <EmployeeRecord employee={profileEmployee} branches={branches} isRtl={isRtl}
+              <EmployeeRecord employee={profileEmployee} pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
                 canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
                 copied={copiedCprId === profileEmployee.id}
                 onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
@@ -1343,7 +1381,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredEmployees.slice(firstRow, firstRow + pageSize).map((emp, index) => {
+                {pageEmployees.map((emp, index) => {
                   const meta = getCategoryMeta(emp.category);
                   const isSelected = selectedEmpIds.includes(emp.id);
                   const assignments = emp.assignments ?? [];
@@ -1366,7 +1404,17 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         )}
                         <td className="px-4 py-3 tabular-nums text-xs text-slate-600"><span className="sm:hidden">#</span>{firstRow + index + 1}</td>
                         <td className="workforce-code whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
-                        <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">{emp.full_name}</th>
+                        <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">
+                          {emp.full_name}
+                          {emp.pharmacist_id && (
+                            <details className="mt-1 font-normal">
+                              <summary className="cursor-pointer text-xs text-indigo-700">{isRtl ? 'المستندات' : 'Documents'}</summary>
+                              <div className="mt-2 min-w-48">
+                                <EmployeeDocuments employee={emp} pharmacist={pharmacistDocuments[emp.pharmacist_id]} isRtl={isRtl} />
+                              </div>
+                            </details>
+                          )}
+                        </th>
                         <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
                         <td className="px-4 py-3 text-slate-600">
                           {branchName ?? '—'}
@@ -1413,6 +1461,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       {/* Add / Edit Employee Modal */}
       <EmployeeEditModal
         isOpen={isModalOpen}
+        canEditSalary={canEditSalary}
         editingEmp={editingEmp}
         isRtl={isRtl}
         existingEmployees={employees}

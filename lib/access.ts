@@ -61,7 +61,7 @@ export const resolveAccessLevel = (
     return role === 'owner' ? 'edit' : 'none';
   }
   if (feature === 'payroll:salary_edit') {
-    return role === 'owner' ? 'edit' : 'none';
+    return role === 'owner' || role === 'admin' ? 'edit' : 'none';
   }
   if (feature === 'payroll' || feature.startsWith('payroll:')) {
     return role === 'owner' || role === 'accounts' ? 'edit' : 'none';

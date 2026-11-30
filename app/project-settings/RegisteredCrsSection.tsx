@@ -528,7 +528,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
     Swal.fire({
       icon: 'success',
       title: 'تم التجديد السريع بنجاح (+1 سنة)!',
-      html: `تم تمديد صلاحية السجل التجاري <strong>${escapeHtml(cr.cr_number)}</strong><br/><span class="text-xs text-slate-600">${escapeHtml(cr.cr_name_ar || cr.cr_name)}</span><br/><div class="mt-2 text-sm font-bold text-emerald-600 font-mono bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-200">تاريخ الانتهاء الجديد: ${escapeHtml(newExpiry)}</div>`,
+      html: `تم تمديد صلاحية السجل التجاري <strong>${escapeHtml(cr.cr_number)}</strong><br/><span class="text-xs text-slate-600">${escapeHtml(cr.cr_name_ar || cr.cr_name)}</span><br/><div class="mt-2 text-sm font-bold text-slate-700 font-mono">تاريخ الانتهاء الجديد: ${escapeHtml(newExpiry)}</div>`,
       timer: 2200,
       showConfirmButton: false
     });
@@ -1036,7 +1036,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             const normOldExpiry = parseAndFormatDateStr(existing.expiry_date) || existing.expiry_date;
             let finalExpiry = existing.expiry_date;
             if (normNewExpiry && normNewExpiry !== normOldExpiry) {
-              recordChanges.push(`تاريخ انتهاء السجل (CR Expiry): تم التعديل من <span class="line-through text-slate-400 font-mono">${normOldExpiry || 'غير محدد'}</span> ⬅ إلى <strong class="text-emerald-700 font-mono bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">${normNewExpiry}</strong>`);
+              recordChanges.push(`تاريخ انتهاء السجل (CR Expiry): تم التعديل من <span class="line-through text-slate-400 font-mono">${normOldExpiry || 'غير محدد'}</span> ⬅ إلى <strong class="text-slate-700 font-mono">${normNewExpiry}</strong>`);
               finalExpiry = normNewExpiry;
               expiryDatesUpdatedCount++;
             }
@@ -1554,7 +1554,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             </button>
             <button
               onClick={() => setFilterType(prev => prev === 'alerts' ? 'all' : 'alerts')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterType === 'alerts' ? 'bg-rose-50 text-rose-600 border border-rose-200 shadow-sm font-black' : 'text-slate-600 hover:text-slate-900'}`}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${filterType === 'alerts' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold' : 'text-slate-600 hover:text-slate-900'}`}
             >
               Alerts ({expiringSoonCount})
             </button>
@@ -2129,7 +2129,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           type="button"
                           onClick={() => applyExpiryPreset(0, 1, true)}
                           title="Set expiry date to 1 year from today"
-                          className="py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-50 text-slate-800 text-xs font-bold border border-slate-300 transition-all cursor-pointer shadow-2xs flex items-center justify-center"
+                          className="py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-slate-800 text-xs font-bold border border-slate-300 transition-all cursor-pointer shadow-2xs flex items-center justify-center"
                         >
                           From Today +1Y
                         </button>
