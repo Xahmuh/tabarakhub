@@ -63,6 +63,7 @@ import { DeliveryZonesSection } from './DeliveryZonesSection';
 import { ModuleDisplaySettingsSection } from './ModuleDisplaySettingsSection';
 import { RegisteredCrsSection } from './RegisteredCrsSection';
 import { ContractTypesSection } from './ContractTypesSection';
+import { SharedContractTemplates } from './SharedContractTemplates';
 import { OperationalRenewalsSettingsSection } from './OperationalRenewalsSettingsSection';
 import { OperationalAreasZonesSection } from './OperationalAreasZonesSection';
 import { BranchStaffAllocationSection } from './BranchStaffAllocationSection';
@@ -1184,7 +1185,9 @@ export const ProjectSettings: React.FC<{
                             )}
 
                             {activeTab === 'contract-types' && (
-                                <ContractTypesSection />
+                                import.meta.env.VITE_SHARED_CONTRACT_TEMPLATES === 'true'
+                                    ? <SharedContractTemplates canWrite={currentRole === 'owner' || currentRole === 'admin'} />
+                                    : <ContractTypesSection />
                             )}
 
                             {activeTab === 'login-approvals' && (
