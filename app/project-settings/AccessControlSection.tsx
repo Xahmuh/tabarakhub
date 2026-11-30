@@ -1279,6 +1279,20 @@ export const AccessControlSection: React.FC<{
                     reason: 'Admin HR request review.'
                 },
                 {
+                    key: 'hr-letter',
+                    title: MODULE_DISPLAY_LABELS['hr-letter'],
+                    visible: canUseHr && (isManager || hasAccess(role, 'hr_requests')),
+                    access: isManager ? 'edit' : getDefault(role, 'hr_requests'),
+                    reason: 'Needs HR Requests access to generate official letters.'
+                },
+                {
+                    key: 'letterhead-footer',
+                    title: MODULE_DISPLAY_LABELS['letterhead-footer'],
+                    visible: canUseHr && (isManager || hasAccess(role, 'hr_requests')),
+                    access: isManager ? 'edit' : getDefault(role, 'hr_requests'),
+                    reason: 'Needs HR Requests access to generate company stationery.'
+                },
+                {
                     key: 'dashboard-branch',
                     title: MODULE_DISPLAY_LABELS['dashboard-branch'],
                     visible: !isManager && !isOwner && !isWarehouse && canOpenDashboard && (hasAccess(role, 'lost_sales') || hasAccess(role, 'shortages')),

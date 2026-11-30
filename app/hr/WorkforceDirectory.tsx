@@ -964,7 +964,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          className={`fixed top-5 left-1/2 -translate-x-1/2 z-[3500] flex items-center gap-3 px-5 py-3 rounded-xl shadow-2xl backdrop-blur-md border animate-bounce ${
+          role={toastMessage.type === 'success' ? 'status' : 'alert'}
+          className={`fixed top-5 left-1/2 -translate-x-1/2 z-[3500] flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg border ${
             toastMessage.type === 'success'
               ? 'bg-emerald-600 text-white border-emerald-500'
               : 'bg-red-600 text-white border-red-500'
@@ -1004,14 +1005,14 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
         </section>
       ) : <>
       {/* Directory header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-xs">
-        <div className="relative z-10 flex flex-col gap-2 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="border-b border-slate-200 pb-3 sm:pb-5">
+        <div className="relative z-10 flex flex-col gap-2 sm:gap-5 md:flex-row md:items-end lg:justify-between">
           {/* Main Title Block */}
           <div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
+            <h2 className="text-[1.65rem] font-semibold tracking-tight sm:text-[2rem] text-slate-900">
               {isRtl ? 'دليل الموظفين والفروع' : 'Workforce directory'}
             </h2>
-            <p className="mt-1 hidden max-w-2xl text-sm text-slate-500 sm:block">
+            <p className="mt-1 hidden max-w-2xl text-sm text-slate-600 sm:block">
               {isRtl
                 ? 'ابحث عن الموظفين، راجع فروعهم، وعدّل بياناتهم من مكان واحد.'
                 : 'Find staff, review their branches, and manage their records in one place.'}
@@ -1025,14 +1026,14 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             {/* Add Employee Button (Hero Action) */}
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-2.5 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 cursor-pointer"
+              className="inline-flex items-center gap-2 min-h-10 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-800 sm:px-4"
             >
-              <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
+              <Plus className="h-4 w-4" />
               <span>{isRtl ? 'إضافة موظف جديد' : 'Add New Employee'}</span>
             </button>
 
             <details className="relative">
-              <summary className="list-none cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 py-2 sm:px-4 sm:py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <summary className="list-none cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium leading-none text-slate-800 hover:bg-slate-50">
                 {isRtl ? 'خيارات أخرى' : 'More actions'}
               </summary>
               <div className={`absolute z-30 mt-2 flex min-w-48 flex-col gap-1 rounded-xl border border-slate-200 bg-white p-2 shadow-lg ${isRtl ? 'left-0' : 'right-0'}`}>
@@ -1043,7 +1044,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               title={isRtl ? 'تحميل نموذج إكسيل رسمي جاهز بالصيغة الصحيحة والأمثلة (XLSX)' : 'Download official Excel template with sample records (XLSX)'}
             >
-              <FileSpreadsheet className="h-4 w-4 text-purple-600" />
+              <FileSpreadsheet className="h-4 w-4 text-slate-500" />
               <span>{isRtl ? 'نموذج إكسيل' : 'Excel Template'}</span>
             </button>
 
@@ -1052,7 +1053,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               title={isRtl ? 'استيراد موظفين من ملف Excel/CSV (تعديل أو إضافة)' : 'Import staff from Excel/CSV (Rewrite/Add)'}
             >
-              <Upload className="h-4 w-4 text-blue-600" />
+              <Upload className="h-4 w-4 text-slate-500" />
               <span>{isRtl ? 'استيراد إكسيل' : 'Import Excel'}</span>
               <input
                 type="file"
@@ -1068,7 +1069,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               title={isRtl ? 'تصدير جميع الموظفين إلى ملف Excel/CSV' : 'Export all staff to Excel/CSV'}
             >
-              <Download className="h-4 w-4 text-emerald-600" />
+              <Download className="h-4 w-4 text-slate-500" />
               <span>{isRtl ? 'تصدير إكسيل' : 'Export Excel'}</span>
             </button>
               </div>
@@ -1078,19 +1079,21 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       </div>
 
       {/* Premium Search & Multi-Filter Control Console */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5 shadow-xs space-y-2 sm:space-y-4">
+      <div className="space-y-2 sm:space-y-3">
         {/* Row 1: Search Input & Primary Category Filter Tabs */}
         <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2 sm:gap-3.5">
           {/* Main Search Box with Flat Vector Badge */}
-          <div className="relative flex-1 min-w-0">
+          <div className="relative min-w-0 flex-1 xl:max-w-[26rem]">
             <div className="relative flex items-center">
+              <Search aria-hidden="true" className="pointer-events-none absolute start-3 size-4 text-slate-500" />
               <input
+                aria-label={isRtl ? 'بحث في دليل الموظفين' : 'Search workforce'}
                 type="text"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder={isRtl ? 'بحث بالاسم، الكود، الرقم الشخصي، أو الفرع...' : 'Search name, code, CPR, or branch...'}
-                className={`w-full rounded-xl border border-slate-200/90 bg-slate-50/70 text-xs font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-200 focus:bg-white focus:ring-3 focus:ring-indigo-500/10 transition-all py-3 ${
-                  isRtl ? 'pr-4 pl-20' : 'pl-4 pr-20'
+                className={`h-10 w-full rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-900 placeholder:text-slate-600 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 ${
+                  isRtl ? 'pr-9 pl-11' : 'pl-9 pr-11'
                 }`}
               />
               <div className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1.5 ${isRtl ? 'left-2.5' : 'right-2.5'}`}>
@@ -1108,7 +1111,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           </div>
 
           {/* Primary Category Segmented Control (Flat 2D Vector Badges) */}
-          <div className="flex items-center gap-1 overflow-x-auto self-start xl:self-auto w-full xl:w-auto">
+          <div className="flex w-full items-center gap-1 overflow-x-auto py-0.5 xl:w-auto">
             {[
               { id: 'ALL', labelAr: 'الكل', labelEn: 'All', count: stats.all.total },
               { id: 'Pharmacist', labelAr: 'صيدلي', labelEn: 'Pharmacist', count: stats.pharmacists.total },
@@ -1122,14 +1125,14 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                   key={tab.id}
                   onClick={() => setSelectedCategory(tab.id)}
                   aria-pressed={isSelected}
-                  className={`flex items-center gap-1 whitespace-nowrap border-b-2 px-1 sm:gap-2 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-xs font-medium sm:gap-2 sm:px-3 sm:text-sm ${
                     isSelected
-                      ? 'border-indigo-600 text-indigo-700'
-                      : 'border-transparent text-slate-600 hover:bg-slate-50'
+                      ? 'bg-indigo-100 text-indigo-900'
+                      : 'text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   <span>{isRtl ? tab.labelAr : tab.labelEn}</span>
-                  <span className="text-[10px] tabular-nums text-slate-500">{tab.count}</span>
+                  <span className="text-[10px] tabular-nums text-slate-600">{tab.count}</span>
                 </button>
               );
             })}
@@ -1153,7 +1156,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               {(selectedGender !== 'ALL' || selectedVisaType !== 'ALL') && <span className="h-2 w-2 rounded-full bg-blue-500" />}
             </button>
             {/* Status Filter Segmented Control */}
-            <div className="flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/70">
+            <div className="flex items-center gap-1 p-0.5 rounded-md border border-slate-200 bg-white">
               <span className="hidden px-2 text-[10px] font-black text-slate-400 uppercase tracking-wider sm:inline">
                 {isRtl ? 'الحالة' : 'Status'}
               </span>
@@ -1166,11 +1169,11 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                   key={tab.id}
                   onClick={() => setSelectedStatus(tab.id as any)}
                   aria-pressed={selectedStatus === tab.id}
-                  className={`flex items-center gap-1 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                  className={`flex items-center gap-1 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded text-xs font-medium transition-all cursor-pointer ${
                     selectedStatus === tab.id
                       ? tab.id === 'Inactive'
                         ? 'bg-slate-800 text-white shadow-xs'
-                        : 'bg-white text-emerald-800 shadow-xs border border-emerald-200/60 font-black'
+                        : 'bg-slate-100 text-slate-950'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1183,7 +1186,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             {showAdvancedFilters && (
               <>
             {/* Gender Filter Select */}
-            <div className="flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/70">
+            <div className="flex items-center gap-1 p-0.5 rounded-md border border-slate-200 bg-white">
               <span className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-wider">
                 {isRtl ? 'الجنس' : 'Gender'}
               </span>
@@ -1201,7 +1204,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             </div>
 
             {/* Visa Type Filter Select */}
-            <div className="flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl border border-slate-200/70">
+            <div className="flex items-center gap-1 p-0.5 rounded-md border border-slate-200 bg-white">
               <span className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-wider">
                 {isRtl ? 'الإقامة' : 'Visa'}
               </span>
@@ -1252,17 +1255,17 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             )}
 
             {/* Matching Counter Badge */}
-            <div className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-black tracking-tight shadow-2xs">
+            <div className="shrink-0 px-1 py-1 tabular-nums text-xs font-medium text-slate-700">
               <span>{filteredEmployees.length}</span>
-              <span className="text-slate-400 font-normal mx-1">/</span>
-              <span className="text-slate-300 font-bold">{employees.length}</span>
+              <span className="text-slate-600 font-normal mx-1">/</span>
+              <span className="text-slate-600 font-normal">{employees.length}</span>
             </div>
 
             {/* Refresh Button */}
             <button
               onClick={loadData}
               title={isRtl ? 'تحديث البيانات' : 'Refresh'}
-              className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-black transition-all cursor-pointer active:scale-95"
+              className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-medium cursor-pointer active:scale-95"
             >
               {loading ? (isRtl ? 'جاري...' : 'Loading...') : (isRtl ? 'تحديث' : 'Refresh')}
             </button>
@@ -1408,13 +1411,13 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                     <React.Fragment key={emp.id}>
                       <tr className={isSelected ? 'bg-indigo-50/60' : 'hover:bg-slate-50'}>
                         {selectionMode && (
-                          <td className="px-3 py-3">
+                          <td className="workforce-selection px-3 py-3">
                             <input type="checkbox" checked={isSelected} onChange={() => toggleSelectEmp(emp.id)}
                               aria-label={isRtl ? `تحديد ${emp.full_name}` : `Select ${emp.full_name}`}
                               className="size-4 accent-indigo-600" />
                           </td>
                         )}
-                        <td className="px-4 py-3 tabular-nums text-xs text-slate-600"><span className="sm:hidden">#</span>{firstRow + index + 1}</td>
+                        <td className="workforce-number px-4 py-3 tabular-nums text-xs text-slate-600"><span className="sm:hidden">#</span>{firstRow + index + 1}</td>
                         <td className="workforce-code whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
                         <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">
                           {emp.pharmacist_id ? (
@@ -1430,15 +1433,17 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                             </details>
                           ) : emp.full_name}
                         </th>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
-                        <td className="px-4 py-3 text-slate-600">
+                        <td className="workforce-role whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
+                        <td className="workforce-branch px-4 py-3 text-slate-600">
                           {branchName ?? '—'}
                           {assignments.length > 1 && <span className="ms-1 text-xs text-slate-500">+{assignments.length - 1}</span>}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                          <span className={`me-2 inline-block size-1.5 rounded-full ${dot}`} aria-hidden="true" />{status}
+                        <td className="workforce-status whitespace-nowrap px-4 py-3 text-slate-700">
+                          <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 px-2 py-1 text-xs">
+                            <span className={`inline-block size-1.5 rounded-full ${dot}`} aria-hidden="true" />{status}
+                          </span>
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2">
+                        <td className="workforce-actions whitespace-nowrap px-3 py-2">
                           <div className="flex flex-wrap items-center gap-0.5">
                             <a className={actionClass} href={workforceProfilePath(emp.id)}>{isRtl ? 'الملف' : 'Profile'}</a>
                             <button type="button" className={actionClass} onClick={() => openHrLetterModal(emp)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>

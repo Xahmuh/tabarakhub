@@ -450,14 +450,14 @@ export const INITIAL_21_CRS: RegisteredCr[] = [
   }
 ];
 
-export const parseRowToCr = (row: any): RegisteredCr => {
+export const parseRowToCr = (row: any, useFallbacks = true): RegisteredCr => {
   let enName = row.cr_name || '';
   let arName = '';
   let branchName = '';
   let phone = row.phone || '';
   let email = row.email || '';
-  let addressEn = 'Kingdom of Bahrain';
-  let addressAr = 'مملكة البحرين';
+  let addressEn = useFallbacks ? 'Kingdom of Bahrain' : row.address_en || '';
+  let addressAr = useFallbacks ? 'مملكة البحرين' : row.address_ar || '';
   let nhraLicNo = row.nhra_license_no || '';
   let nhraExpDate = row.nhra_expiry_date || '';
 
@@ -485,7 +485,7 @@ export const parseRowToCr = (row: any): RegisteredCr => {
   let expiryDate = row.expiry_date || undefined;
 
   // Check default matching if arName or expiryDate is empty
-  const match = INITIAL_21_CRS.find(c => c.cr_number === row.cr_number || c.id === row.id);
+  const match = useFallbacks ? INITIAL_21_CRS.find(c => c.cr_number === row.cr_number || c.id === row.id) : undefined;
   if (match) {
     if (!arName) arName = match.cr_name_ar || '';
     if (!branchName) branchName = match.linked_branch_name || '';
@@ -513,9 +513,9 @@ export const parseRowToCr = (row: any): RegisteredCr => {
     email,
     address_en: addressEn,
     address_ar: addressAr,
-    logo_url: DEFAULT_GROUP_LOGO,
-    signature_url: DEFAULT_SIGNATURE,
-    stamp_url: generateCrStampSvg(arName, enName, row.cr_number),
+    logo_url: useFallbacks ? DEFAULT_GROUP_LOGO : row.logo_url || undefined,
+    signature_url: useFallbacks ? DEFAULT_SIGNATURE : undefined,
+    stamp_url: useFallbacks ? generateCrStampSvg(arName, enName, row.cr_number) : undefined,
     created_at: row.created_at,
     updated_at: updatedAt
   };
@@ -547,7 +547,18 @@ const packCrToPayload = (cr: RegisteredCr) => {
   };
 };
 
+const fetchRegisteredCrRows = () => supabaseClient
+  .from('registered_crs')
+  .select('*')
+  .order('is_master', { ascending: false })
+  .order('cr_number', { ascending: true });
+
 export const crService = {
+  listStored: async (): Promise<RegisteredCr[]> => {
+    const { data, error } = await fetchRegisteredCrRows();
+    if (error) throw error;
+    return (data ?? []).map(row => parseRowToCr(row, false));
+  },
   /**
    * Fetch all registered commercial registrations from Supabase (fallback to localStorage and INITIAL_21_CRS)
    */
@@ -555,14 +566,10 @@ export const crService = {
     let cloudList: RegisteredCr[] = [];
 
     try {
-      const { data, error } = await supabaseClient
-        .from('registered_crs')
-        .select('*')
-        .order('is_master', { ascending: false })
-        .order('cr_number', { ascending: true });
+      const { data, error } = await fetchRegisteredCrRows();
 
       if (!error && Array.isArray(data) && data.length > 0) {
-        cloudList = data.map(parseRowToCr);
+        cloudList = data.map(row => parseRowToCr(row));
       }
     } catch (e) {
       console.warn('Error fetching registered_crs from Supabase:', e);

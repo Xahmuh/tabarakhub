@@ -16,7 +16,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    gap: 4px 12px;
+    gap: 5px 12px;
     padding: 12px 16px;
   }
 
@@ -28,13 +28,40 @@
   }
 
   .workforce-directory-table .workforce-name,
-  .workforce-directory-table td:last-child,
+  .workforce-directory-table .workforce-branch,
+  .workforce-directory-table .workforce-selection,
+  .workforce-directory-table .workforce-actions,
   .workforce-directory-table .workforce-profile-row td {
     grid-column: 1 / -1;
   }
 
-  .workforce-directory-table td:last-child button {
-    min-height: 36px;
+  .workforce-directory-table .workforce-code,
+  .workforce-directory-table .workforce-status {
+    text-align: end;
+  }
+
+  .workforce-directory-table .workforce-name {
+    font-size: 1rem;
+  }
+
+  .workforce-directory-table .workforce-status {
+    grid-column: 2;
+  }
+
+  .workforce-directory-table .workforce-branch {
+    order: 1;
+  }
+
+  .workforce-directory-table .workforce-actions {
+    order: 2;
+    margin-block-start: 2px;
+    border-block-start: 1px solid #e2e8f0;
+  }
+
+  .workforce-directory-table .workforce-actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
   }
 }
 

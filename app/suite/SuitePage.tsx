@@ -6,7 +6,7 @@ import { AuthState, MaintenanceSettings } from '../../types';
 import { Footer } from '../shared';
 import { clientConfig, isModuleEnabled } from '../../config/clientConfig';
 import { ROLE_LABELS } from '../../lib/access';
-import { normalizeModuleDisplaySettings } from '../../lib/moduleDisplay';
+import { MODULE_DISPLAY_LABELS, normalizeModuleDisplaySettings } from '../../lib/moduleDisplay';
 
 interface SuitePageProps {
   authState: AuthState;
@@ -309,13 +309,23 @@ export const SuitePage: React.FC<SuitePageProps> = ({
     {
       key: 'hr-letter',
       visible: canUseHr && (isManager || checkPermission('hr_requests')),
-      title: 'Official HR Letter Generator',
+      title: MODULE_DISPLAY_LABELS['hr-letter'],
       description: 'Generate, customize, live-preview, and print official bilingual corporate HR letters with NHRA licensing and salary matrix.',
       icon: <Award className="h-5 w-5" />,
       onClick: () => handleTabChange('hr-letter'),
       isPending,
       badge: 'Corporate Letters',
       badgeStyle: 'red',
+      tone: 'feature'
+    },
+    {
+      key: 'letterhead-footer',
+      visible: canUseHr && (isManager || checkPermission('hr_requests')),
+      title: MODULE_DISPLAY_LABELS['letterhead-footer'],
+      description: 'Create and print an A4 letterhead with your company details and footer.',
+      icon: <FileText className="h-5 w-5" />,
+      onClick: () => handleTabChange('letterhead-footer'),
+      isPending,
       tone: 'feature'
     },
     {
@@ -579,6 +589,22 @@ export const SuitePage: React.FC<SuitePageProps> = ({
     }
   ];
 
+  const visibleCards = moduleCards.filter(card => card.visible).sort((a, b) => {
+    const first = moduleDisplayByKey.get(a.key)?.order ?? 9999;
+    const second = moduleDisplayByKey.get(b.key)?.order ?? 9999;
+    return first - second || a.key.localeCompare(b.key);
+  });
+
+  const renderCard = ({ key, visible, ...card }: typeof moduleCards[number]) => {
+    const display = moduleDisplayByKey.get(key);
+    return <ModuleCard
+      key={key}
+      {...card}
+      badge={display ? display.badge : card.badge}
+      badgeStyle={display ? display.badgeStyle : card.badgeStyle}
+    />;
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
@@ -609,24 +635,17 @@ export const SuitePage: React.FC<SuitePageProps> = ({
         </div>
 
         <div className={`grid ${moduleGridClass} gap-4 page-enter`}>
-          {moduleCards
-            .filter(card => card.visible)
-            .sort((a, b) => {
-              const first = moduleDisplayByKey.get(a.key)?.order ?? 9999;
-              const second = moduleDisplayByKey.get(b.key)?.order ?? 9999;
-              return first - second || a.key.localeCompare(b.key);
-            })
-            .map(({ key, visible, ...card }) => {
-              const display = moduleDisplayByKey.get(key);
-              return (
-                <ModuleCard
-                  key={key}
-                  {...card}
-                  badge={display ? display.badge : card.badge}
-                  badgeStyle={display ? display.badgeStyle : card.badgeStyle}
-                />
-              );
-            })}
+          {visibleCards.map((card, index) => {
+            const pairedCard = visibleCards[index + 1];
+            if (card.key === 'hr-letter' && pairedCard?.key === 'letterhead-footer') {
+              return <div key={card.key} className="grid min-w-0 grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
+                {renderCard(card)}
+                {renderCard(pairedCard)}
+              </div>;
+            }
+            if (card.key === 'letterhead-footer' && visibleCards[index - 1]?.key === 'hr-letter') return null;
+            return renderCard(card);
+          })}
         </div>
 
         <div className="mt-10 text-center">
