@@ -1,0 +1,43 @@
+.admin-settings {
+  --color-brand: #4338ca;
+  --color-brand-dark: #3730a3;
+}
+
+.admin-settings .admin-settings-panel :where(table) {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-settings .admin-settings-panel :where(th) {
+  text-align: start;
+  font-weight: 600;
+}
+
+.admin-settings .admin-settings-panel :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  max-width: 100%;
+}
+
+.admin-settings .admin-settings-panel :where(button, input, select, textarea, a):focus-visible {
+  outline-color: #4f46e5;
+}
+
+.admin-settings .admin-settings-panel :where(.operational-panel) {
+  box-shadow: none;
+}
+
+@media (max-width: 639px) {
+  .admin-settings .admin-settings-panel :where(div:has(> table)) {
+    overflow-x: auto;
+  }
+}
+
+.admin-settings .btn-primary {
+  background: #4338ca;
+  border-color: #4338ca;
+  box-shadow: none;
+}
+
+.admin-settings .btn-primary:hover:not(:disabled) {
+  background: #3730a3;
+  border-color: #3730a3;
+}
