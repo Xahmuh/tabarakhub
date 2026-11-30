@@ -44,7 +44,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     !isWarehouse;
 
   return (
-    <header className={`${activeTab === 'hr-directory' ? 'relative sm:sticky' : 'sticky'} top-0 z-[120] min-h-[72px] border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl print:hidden`}>
+    <header className={`${activeTab === 'hr-directory' ? 'relative max-sm:min-h-14 max-sm:[&>div]:min-h-14 max-sm:[&>div]:py-2 sm:sticky' : 'sticky'} top-0 z-[120] min-h-[72px] border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl print:hidden`}>
       <div className="mx-auto flex min-h-[72px] max-w-[1400px] flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
         <div className="flex min-w-0 items-center overflow-hidden">
           <button

@@ -870,8 +870,8 @@ const App: React.FC = () => {
         settings={maintenanceSettings}
       />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-5 md:px-8 py-6">
-        <div className="mb-4 flex justify-end print:hidden">
+      <main className={`relative flex-1 w-full max-w-[1400px] mx-auto px-5 md:px-8 ${activeTab === 'hr-directory' ? 'py-2 sm:py-6' : 'py-6'}`}>
+        <div className={`mb-4 flex justify-end print:hidden ${activeTab === 'hr-directory' ? 'max-sm:absolute max-sm:end-7 max-sm:top-3 max-sm:z-20' : ''}`}>
           <ModuleHelpButton moduleKey={activeTab === 'selector' ? null : activeTab} />
         </div>
         <AppRouter
