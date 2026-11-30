@@ -1,3 +1,4 @@
+import './adminSettings.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
     Settings,
@@ -238,7 +239,7 @@ const TAB_META: Record<SettingsTab, {
         icon: KeyRound
     },
     system: {
-        label: 'System',
+        label: 'System Domain',
         description: 'Domain maintenance and public status',
         icon: RadioTower
     }
@@ -260,78 +261,23 @@ const PILLARS: Pillar[] = [
     },
     {
         id: 'identity',
-        title: 'Identity & Contracts',
+        title: 'Identity and Contracts',
         description: 'Users, employment contract templates, role matrix & branch permissions',
         tabs: ['contract-types', 'access-control', 'pharmacists', 'login-approvals']
     },
     {
         id: 'experience',
-        title: 'System Experience & Launcher',
+        title: 'System Experience and Launcher',
         description: 'Module launcher ordering & alert badges',
         tabs: ['module-layout']
     },
     {
         id: 'maintenance',
-        title: 'Domain & Maintenance',
+        title: 'Domain and Maintenance',
         description: 'Domain maintenance & system flags',
         tabs: ['system']
     }
 ];
-
-const PILLAR_META: Record<string, { icon: React.ElementType }> = {
-    infrastructure: { icon: Building2 },
-    identity: { icon: Shield },
-    experience: { icon: LayoutGrid },
-    maintenance: { icon: Wrench }
-};
-
-const INFRASTRUCTURE_GROUPS: Array<{
-    title: string;
-    subtitle: string;
-    badge: string;
-    tabs: SettingsTab[];
-}> = [
-    {
-        title: 'Core Pharmacy & Staffing',
-        subtitle: 'Commercial registrations, supervisory areas, zones, branch geofencing & workforce allocations',
-        badge: 'Core Network',
-        tabs: ['registered-crs', 'operational-hierarchy', 'branches', 'staff-assignments']
-    },
-    {
-        title: 'Logistics, Fleet & Products',
-        subtitle: 'Delivery rings, SLA targets, delivery vehicle fleet, product catalogue & compliance alerts',
-        badge: 'Logistics & Supply',
-        tabs: ['delivery-zones', 'delivery-settings', 'vehicles', 'products', 'operational-alerts']
-    }
-];
-
-const StatTile: React.FC<{
-    label: string;
-    value: string | number;
-    icon: React.ElementType;
-    tone?: 'brand' | 'emerald' | 'amber' | 'slate';
-}> = ({ label, value, icon: Icon, tone = 'slate' }) => {
-    const toneClasses = {
-        brand: 'bg-brand/10 text-brand border-brand/10',
-        emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        amber: 'bg-amber-50 text-amber-600 border-amber-100',
-        slate: 'bg-slate-50 text-slate-500 border-slate-100'
-    };
-
-    return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-4">
-                <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
-                    <p className="mt-2 text-2xl font-black tracking-tight text-slate-950">{value}</p>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-lg border ${toneClasses[tone]}`}>
-                    <Icon size={19} />
-                </div>
-            </div>
-        </div>
-    );
-};
 
 const EmptyState: React.FC<{
     icon: React.ElementType;
@@ -483,6 +429,7 @@ export const ProjectSettings: React.FC<{
     const canManageSettings = isAdministrativeRole;
     const canManageDeliveryZones = isAdministrativeRole;
     const canApproveLoginRequests = isAdministrativeRole;
+    const [showSettingsIndex, setShowSettingsIndex] = useState(true);
     const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
         getVisibleTabsForMode(settingsMode, canManageSettings, canManageDeliveryZones, canApproveLoginRequests)[0] || 'branches'
     );
@@ -1060,12 +1007,7 @@ export const ProjectSettings: React.FC<{
 
     const selectedBranch = branches.find(branch => branch.id === selectedBranchForPerms);
     const modeMeta = SETTINGS_MODE_META[settingsMode];
-    const ModeIcon = modeMeta.icon;
     const activeTabMeta = TAB_META[activeTab];
-    const ActiveTabIcon = activeTabMeta.icon;
-    const branchCount = branches.length;
-    const classifiedBranchCount = branchClassifications.filter(classification => classification.governorate).length;
-    const activePharmacistCount = pharmacists.filter(pharmacist => pharmacist.isActive).length;
     const maintenanceEnabled = maintenanceSettings?.isMaintenanceModeEnabled === true;
     const pharmacyPreviewLogoUrl = maintenanceSettings?.pharmacyLogoUrl?.trim() || DEFAULT_PHARMACY_LOGO_URL;
     const hubPreviewLogoUrl = maintenanceSettings?.hubLogoUrl?.trim() || DEFAULT_HUB_LOGO_URL;
@@ -1136,241 +1078,59 @@ export const ProjectSettings: React.FC<{
     }).length;
 
     return (
-        <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-6 lg:p-8 animate-in fade-in duration-500">
-            <div className="mx-auto w-full max-w-[1800px]">
-                <header className="relative overflow-hidden rounded-[2rem] border border-slate-200/60 bg-white/60 p-6 shadow-xl shadow-slate-200/20 backdrop-blur-xl md:p-8">
-                    {/* Decorative Background Elements */}
-                    <div className="pointer-events-none absolute -right-32 -top-32 h-[400px] w-[400px] rounded-full bg-brand/5 blur-[100px]"></div>
-                    <div className="pointer-events-none absolute -bottom-32 left-1/4 h-[300px] w-[300px] rounded-full bg-emerald-500/5 blur-[80px]"></div>
-
-                    <div className="relative flex flex-col gap-8 xl:flex-row xl:items-start xl:justify-between">
-                        <div className="flex min-w-0 items-start gap-5">
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-lg shadow-brand/25 ring-4 ring-white/50">
-                                <ModeIcon className="h-7 w-7" />
-                            </div>
-                            <div className="min-w-0 pt-1">
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <p className="text-[11px] font-black uppercase tracking-[0.25em] text-brand">{modeMeta.eyebrow}</p>
-                                    <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-widest ring-1 ring-inset ${maintenanceEnabled ? 'bg-amber-50 text-amber-700 ring-amber-500/20' : 'bg-emerald-50 text-emerald-700 ring-emerald-500/20'}`}>
-                                        <span className={`h-1.5 w-1.5 rounded-full ${maintenanceEnabled ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}`}></span>
-                                        {maintenanceEnabled ? 'Maintenance on' : 'Live & Active'}
-                                    </span>
-                                </div>
-                                <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 md:text-4xl">{modeMeta.title}</h1>
-                                <p className="mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-slate-500 md:text-base">
-                                    {modeMeta.description}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <button
-                                onClick={loadData}
-                                disabled={isLoading}
-                                className="group relative flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-[11px] font-black uppercase tracking-widest text-slate-700 shadow-sm ring-1 ring-slate-200 transition-all hover:bg-slate-50 hover:text-brand hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
-                            >
-                                <RotateCcw size={16} className={`transition-transform ${isLoading ? 'animate-spin text-brand' : 'group-hover:-rotate-90'}`} />
-                                Refresh Sync
-                            </button>
-                            <div className="h-10 w-px bg-slate-200 hidden sm:block"></div>
-                            <BackToModulesButton onClick={onBack} />
-                        </div>
+        <div className="admin-settings min-h-screen bg-slate-50 p-3 sm:p-6">
+            <div className="mx-auto w-full max-w-screen-2xl space-y-4">
+                <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{modeMeta.title}</h1>
+                        {maintenanceEnabled && <p role="status" className="mt-1 flex items-center gap-2 text-sm text-amber-800">
+                            <span className="size-1.5 rounded-full bg-amber-600" aria-hidden="true" />Maintenance active
+                        </p>}
                     </div>
-
-                    <div className="relative mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                        <StatTile label="Registered Branches" value={branchCount} icon={Store} tone="brand" />
-                        <StatTile label="Classified Fleet" value={`${classifiedBranchCount} / ${branchCount}`} icon={Building2} />
-                        <StatTile label="Active Personnel" value={activePharmacistCount} icon={UserCheck} tone="emerald" />
-                        <StatTile label="Domain Status" value={maintenanceEnabled ? 'Paused' : 'Operating'} icon={maintenanceEnabled ? Wrench : CheckCircle2} tone={maintenanceEnabled ? 'amber' : 'emerald'} />
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={loadData} disabled={isLoading}
+                            className="inline-flex items-center gap-2 rounded border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-60">
+                            <RotateCcw size={16} className={isLoading ? 'animate-spin' : ''} /> Refresh
+                        </button>
+                        <BackToModulesButton onClick={onBack} />
                     </div>
                 </header>
-                <div className="mt-8 space-y-8">
-                    {/* Executive Segmented Navigation Section */}
-                    <section className="w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all">
-                        {/* Top Header */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 bg-slate-50/50 p-4 gap-4">
-                            <div className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-sm shadow-brand/20">
-                                    <Settings2 size={18} />
-                                </div>
-                                <div>
-                                    <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">Executive Control</p>
-                                    <h2 className="mt-0.5 text-base font-black tracking-tight text-slate-950 whitespace-nowrap">Operational Command Pillars</h2>
-                                </div>
-                            </div>
-                            {maintenanceEnabled && (
-                                <span className="relative flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 ring-1 ring-inset ring-amber-500/20">
-                                    <span className="relative flex h-2 w-2 shrink-0">
-                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
-                                        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
-                                    </span>
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">Maintenance Active</span>
-                                </span>
-                            )}
-                        </div>
-
-                        {/* Top-Level Pillar Segmented Switcher */}
-                        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/70 p-3">
-                            {PILLARS.map(pillar => {
-                                const isPillarActive = pillar.tabs.includes(activeTab);
-                                const Icon = PILLAR_META[pillar.id]?.icon || Layers;
-                                const availableCount = pillar.tabs.filter(t => visibleSettingsTabs.includes(t)).length;
-                                if (availableCount === 0) return null;
-
-                                return (
-                                    <button
-                                        key={pillar.id}
-                                        type="button"
-                                        onClick={() => {
-                                            const firstVisible = pillar.tabs.find(t => visibleSettingsTabs.includes(t));
-                                            if (firstVisible) setActiveTab(firstVisible);
-                                        }}
-                                        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                                            isPillarActive
-                                                ? 'bg-red-700 text-white shadow-md shadow-red-700/20 scale-[1.02]'
-                                                : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/70'
-                                        }`}
-                                    >
-                                        <Icon size={15} className={isPillarActive ? 'text-white' : 'text-slate-400'} />
-                                        <span>{pillar.title}</span>
-                                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
-                                            isPillarActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
-                                        }`}>
-                                            {availableCount}
-                                        </span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-
-                        {/* Pillar Content Sub-Navigation */}
-                        <div className="p-5 bg-slate-50/30">
-                            {/* If in Operational Infrastructure Pillar -> Render 2-tier Categorized Command Deck */}
-                            {PILLARS.find(p => p.id === 'infrastructure')?.tabs.includes(activeTab) ? (
-                                <div className="space-y-6">
-                                    {INFRASTRUCTURE_GROUPS.map((group, gIdx) => {
-                                        const groupTabs = group.tabs.filter(t => visibleSettingsTabs.includes(t));
-                                        if (groupTabs.length === 0) return null;
-
-                                        return (
-                                            <div key={gIdx} className="space-y-3">
-                                                <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="w-2 h-2 rounded-full bg-red-700" />
-                                                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                                            {group.title}
-                                                        </h3>
-                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
-                                                            {group.badge}
-                                                        </span>
-                                                    </div>
-                                                    <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-                                                        {group.subtitle}
-                                                    </span>
-                                                </div>
-
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                                    {groupTabs.map(tab => {
-                                                        const meta = TAB_META[tab];
-                                                        const Icon = meta.icon;
-                                                        const isActive = activeTab === tab;
-
-                                                        return (
-                                                            <button
-                                                                key={tab}
-                                                                type="button"
-                                                                onClick={() => setActiveTab(tab)}
-                                                                aria-current={isActive ? 'page' : undefined}
-                                                                className={`group relative flex items-start gap-3 rounded-xl p-3.5 text-left transition-all duration-200 cursor-pointer ${
-                                                                    isActive
-                                                                        ? 'bg-slate-950 text-white shadow-md ring-2 ring-red-700 scale-[1.01]'
-                                                                        : 'bg-white hover:bg-slate-50 hover:text-slate-900 border border-slate-200/80 shadow-xs hover:border-slate-300'
-                                                                }`}
-                                                            >
-                                                                <div className={`p-2 rounded-lg shrink-0 transition-colors ${
-                                                                    isActive ? 'bg-red-700 text-white' : 'bg-slate-100 text-slate-500 group-hover:text-red-700 group-hover:bg-red-50'
-                                                                }`}>
-                                                                    <Icon size={16} />
-                                                                </div>
-                                                                <div className="min-w-0 flex-1">
-                                                                    <p className={`text-xs font-black leading-tight ${isActive ? 'text-white' : 'text-slate-900'}`}>
-                                                                        {meta.label}
-                                                                    </p>
-                                                                    <p className={`mt-1 text-[10px] line-clamp-2 leading-relaxed font-medium ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                                        {meta.description}
-                                                                    </p>
-                                                                </div>
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            ) : (
-                                /* Other Pillars: Identity, Experience, Maintenance */
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                    {(PILLARS.find(p => p.tabs.includes(activeTab))?.tabs || [])
-                                        .filter(t => visibleSettingsTabs.includes(t))
-                                        .map(tab => {
-                                            const meta = TAB_META[tab];
-                                            const Icon = meta.icon;
-                                            const isActive = activeTab === tab;
-
-                                            return (
-                                                <button
-                                                    key={tab}
-                                                    type="button"
-                                                    onClick={() => setActiveTab(tab)}
-                                                    aria-current={isActive ? 'page' : undefined}
-                                                    className={`group relative flex items-start gap-3 rounded-xl p-3.5 text-left transition-all duration-200 cursor-pointer ${
-                                                        isActive
-                                                            ? 'bg-slate-950 text-white shadow-md ring-2 ring-red-700 scale-[1.01]'
-                                                            : 'bg-white hover:bg-slate-50 hover:text-slate-900 border border-slate-200/80 shadow-xs hover:border-slate-300'
-                                                    }`}
-                                                >
-                                                    <div className={`p-2 rounded-lg shrink-0 transition-colors ${
-                                                        isActive ? 'bg-red-700 text-white' : 'bg-slate-100 text-slate-500 group-hover:text-red-700 group-hover:bg-red-50'
-                                                    }`}>
-                                                        <Icon size={16} />
-                                                    </div>
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center justify-between">
-                                                            <p className={`text-xs font-black leading-tight ${isActive ? 'text-white' : 'text-slate-900'}`}>
-                                                                {meta.label}
-                                                            </p>
-                                                            {tab === 'system' && maintenanceEnabled && (
-                                                                <span className="rounded px-1.5 py-0.5 text-[9px] font-black uppercase bg-amber-500 text-white">
-                                                                    Active
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <p className={`mt-1 text-[10px] line-clamp-2 leading-relaxed font-medium ${isActive ? 'text-slate-300' : 'text-slate-500'}`}>
-                                                            {meta.description}
-                                                        </p>
-                                                    </div>
+                <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+                    <button type="button" aria-controls="admin-settings-index" aria-expanded={showSettingsIndex}
+                        onClick={() => setShowSettingsIndex(value => !value)}
+                        className="rounded border border-slate-200 bg-white px-3 py-2 text-start text-sm font-medium text-indigo-700 lg:hidden">
+                        {showSettingsIndex ? 'Hide settings index' : 'Show settings index'}
+                    </button>
+                    <nav id="admin-settings-index" aria-label="Admin settings"
+                        className={`grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-1 ${showSettingsIndex ? 'grid' : 'hidden'}`}>
+                        {PILLARS.map(pillar => {
+                            const tabs = pillar.tabs.filter(tab => visibleSettingsTabs.includes(tab));
+                            if (!tabs.length) return null;
+                            return (
+                                <section key={pillar.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                                    <h2 className="border-b border-slate-100 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">{pillar.title}</h2>
+                                    <ul className="divide-y divide-slate-100">
+                                        {tabs.map(tab => {
+                                            const active = activeTab === tab;
+                                            return <li key={tab}>
+                                                <button type="button" aria-current={active ? 'page' : undefined} onClick={() => { setActiveTab(tab); setShowSettingsIndex(false); }}
+                                                    className={`w-full border-s-2 px-3 py-2 text-start text-sm hover:bg-slate-50 ${active
+                                                        ? 'border-indigo-600 font-semibold text-indigo-700'
+                                                        : 'border-transparent text-slate-700'}`}>
+                                                    {TAB_META[tab].label}
                                                 </button>
-                                            );
+                                            </li>;
                                         })}
-                                </div>
-                            )}
-                        </div>
-                    </section>
+                                    </ul>
+                                </section>
+                            );
+                        })}
+                    </nav>
 
-                    <main className="w-full space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <section className="rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all md:p-6">
+                    <main className="min-w-0 space-y-3">
+                        <section className="rounded-lg border border-slate-200 bg-white p-4">
                             <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-                                <div className="flex min-w-0 flex-1 items-start gap-4 pr-4">
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-brand/5 text-brand ring-1 ring-brand/10">
-                                        <ActiveTabIcon size={20} />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Workspace</p>
-                                        <h2 className="mt-1 break-words text-xl font-black tracking-tight text-slate-950">{activeTabMeta.label}</h2>
-                                        <p className="mt-1 break-words text-sm font-medium leading-6 text-slate-500">{activeTabMeta.description}</p>
-                                    </div>
-                                </div>
+                                <h2 className="text-lg font-semibold text-slate-900">{activeTabMeta.label}</h2>
 
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                     {activeTab !== 'system' && activeTab !== 'access-control' && activeTab !== 'login-approvals' && activeTab !== 'delivery-zones' && activeTab !== 'module-layout' && (
@@ -1410,7 +1170,7 @@ export const ProjectSettings: React.FC<{
                             </div>
                         </section>
 
-                        <div className="operational-panel min-h-[560px] overflow-visible rounded-2xl">
+                        <div className="admin-settings-panel min-w-0 rounded-lg border border-slate-200 bg-white">
                     {isLoading ? (
                         <div className="flex flex-col items-center justify-center h-[560px] space-y-4">
                             <div className="w-12 h-12 border-4 border-slate-100 border-t-brand rounded-full animate-spin"></div>
@@ -1450,36 +1210,6 @@ export const ProjectSettings: React.FC<{
 
                             {activeTab === 'branches' && (
                                 <div className="space-y-6">
-                                    {/* Branches & Delivery Top Controls */}
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="p-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">
-                                                    <Building2 className="w-5 h-5" />
-                                                </span>
-                                                <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                                                    Operational Network Branches & Delivery Zones
-                                                </h2>
-                                            </div>
-                                            <p className="text-xs text-slate-500 font-medium mt-1">
-                                                Unified branch directory: supervisory areas, managers, legal registrations, and integrated delivery parameters
-                                            </p>
-                                        </div>
-
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <button
-                                                onClick={() => {
-                                                    setBranchForm(newBranchForm);
-                                                    setIsBranchModalOpen(true);
-                                                }}
-                                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-700 text-white text-xs font-bold shadow-sm shadow-red-700/20 hover:bg-red-800 transition-all cursor-pointer"
-                                            >
-                                                <Plus size={16} />
-                                                <span>+ Add Operational Branch</span>
-                                            </button>
-                                        </div>
-                                    </div>
-
                                     {/* Filter Pills & Stats Ribbon */}
                                     <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
                                         <div className="flex items-center gap-1.5">
@@ -1793,114 +1523,43 @@ export const ProjectSettings: React.FC<{
                                         description="Try another search term or add a new specialist profile."
                                     />
                                 ) : (
-                                    <section className="min-w-0 space-y-4">
-                                        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                                            <div className="min-w-0">
-                                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">People roster</p>
-                                                <h4 className="mt-1 text-base font-black tracking-tight text-slate-950">Specialist profiles</h4>
-                                            </div>
-                                            <span className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 sm:w-fit">
-                                                {filteredPharmacists.length} profile{filteredPharmacists.length === 1 ? '' : 's'}
-                                            </span>
-                                        </div>
-
-                                        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
-                                            {filteredPharmacists.map(phar => {
-                                                const assignedBranches = branches
-                                                    .filter(branch => (pharmacistAssignmentsByBranch[branch.id] || []).includes(phar.id))
-                                                    .sort((a, b) => a.name.localeCompare(b.name));
-                                                const visibleAssignedBranches = assignedBranches.slice(0, 3);
-                                                const hiddenBranchCount = Math.max(0, assignedBranches.length - visibleAssignedBranches.length);
-
-                                                return (
-                                                    <article key={phar.id} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-brand/30 hover:shadow-md hover:shadow-brand/5">
-                                                        <div className="border-b border-slate-100 bg-slate-50/80 p-3 sm:p-4">
-                                                            <div className="flex min-w-0 items-start gap-3">
-                                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand/10 bg-white text-brand shadow-sm sm:h-11 sm:w-11">
-                                                                    <Users size={19} />
-                                                                </div>
-                                                                <div className="min-w-0 flex-1">
-                                                                    <h3 className="break-words text-sm font-black leading-5 tracking-tight text-slate-950 sm:text-base sm:leading-6">{phar.name}</h3>
-                                                                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                                                                        <span className="rounded-full border border-brand/10 bg-brand/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-brand">
-                                                                            {phar.code || 'No code'}
-                                                                        </span>
-                                                                        <span className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
-                                                                            phar.isActive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-400'
-                                                                        }`}>
-                                                                            {phar.isActive ? 'Active' : 'Inactive'}
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="grid min-w-0 gap-4 p-3 sm:p-4">
-                                                            <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-                                                                <div className="flex min-w-0 items-center justify-between gap-3">
-                                                                    <div className="min-w-0">
-                                                                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Branch assignments</p>
-                                                                        <p className="mt-1 text-sm font-black text-slate-800">
-                                                                            {assignedBranches.length} branch{assignedBranches.length === 1 ? '' : 'es'}
-                                                                        </p>
-                                                                    </div>
-                                                                    <Building2 className="h-4 w-4 shrink-0 text-brand" />
-                                                                </div>
-
-                                                                {assignedBranches.length === 0 ? (
-                                                                    <div className="mt-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-400">
-                                                                        No branch assigned
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="mt-3 flex flex-wrap gap-2">
-                                                                        {visibleAssignedBranches.map(branch => (
-                                                                            <span key={branch.id} className="max-w-full rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                                                                {branch.code || branch.name}
-                                                                            </span>
-                                                                        ))}
-                                                                        {hiddenBranchCount > 0 && (
-                                                                            <span className="rounded-full border border-brand/10 bg-brand/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-brand">
-                                                                                +{hiddenBranchCount} more
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-
-                                                            <div className="grid grid-cols-2 gap-2">
-                                                                <button
-                                                                    onClick={async () => {
-                                                                        const branchIds = await supabase.pharmacists.listBranchIdsForPharmacist(phar.id);
-                                                                        setPharForm({
-                                                                            id: phar.id,
-                                                                            code: phar.code || '',
-                                                                            name: phar.name,
-                                                                            isActive: phar.isActive,
-                                                                            branchIds: branchIds || []
-                                                                        });
-                                                                        setIsPharModalOpen(true);
-                                                                    }}
-                                                                    className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
-                                                                    title="Edit profile"
-                                                                >
-                                                                    <Edit2 size={15} />
-                                                                    Edit
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => handleDeletePharmacist(phar)}
-                                                                    className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-red-600 transition-all hover:bg-red-100"
-                                                                    title="Remove pharmacist"
-                                                                >
-                                                                    <Trash2 size={15} />
-                                                                    Delete
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </article>
-                                                );
-                                            })}
-                                        </div>
-                                    </section>
+                                    <div className="overflow-x-auto rounded border border-slate-200">
+                                        <table className="w-full min-w-[580px] text-sm">
+                                            <caption className="sr-only">People roster</caption>
+                                            <thead className="bg-slate-50 text-xs text-slate-600">
+                                                <tr>{['Code', 'Name', 'Branches', 'Status', 'Actions'].map(label =>
+                                                    <th key={label} scope="col" className="px-3 py-2">{label}</th>)}</tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {filteredPharmacists.map(phar => {
+                                                    const assignedBranches = branches
+                                                        .filter(branch => (pharmacistAssignmentsByBranch[branch.id] || []).includes(phar.id))
+                                                        .sort((a, b) => a.name.localeCompare(b.name));
+                                                    return (
+                                                        <tr key={phar.id}>
+                                                            <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{phar.code || 'No code'}</td>
+                                                            <th scope="row" className="px-3 py-2">{phar.name}</th>
+                                                            <td className="px-3 py-2 text-slate-600">{assignedBranches.map(branch => branch.code || branch.name).join(', ') || 'No branch assigned'}</td>
+                                                            <td className="whitespace-nowrap px-3 py-2">
+                                                                <span aria-hidden="true" className={`me-2 inline-block size-1.5 rounded-full ${phar.isActive ? 'bg-emerald-600' : 'bg-slate-400'}`} />
+                                                                {phar.isActive ? 'Active' : 'Inactive'}
+                                                            </td>
+                                                            <td className="whitespace-nowrap px-3 py-2">
+                                                                <button type="button" onClick={async () => {
+                                                                    const branchIds = await supabase.pharmacists.listBranchIdsForPharmacist(phar.id);
+                                                                    setPharForm({ id: phar.id, code: phar.code || '', name: phar.name,
+                                                                        isActive: phar.isActive, branchIds: branchIds || [] });
+                                                                    setIsPharModalOpen(true);
+                                                                }} className="rounded px-2 py-1 text-indigo-700 hover:bg-indigo-50">Edit</button>
+                                                                <button type="button" onClick={() => handleDeletePharmacist(phar)}
+                                                                    className="rounded px-2 py-1 text-red-700 hover:bg-red-50">Delete</button>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 )
                             )}
 
