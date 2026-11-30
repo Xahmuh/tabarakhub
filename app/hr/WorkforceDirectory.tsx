@@ -1,3 +1,8 @@
+import { EmployeeRecord } from './workforce-directory/EmployeeRecord';
+import './workforce-directory/directory.css';
+import { authService } from '../../services/authService';
+import { buildPermissionChecker } from '../../lib/access';
+import { supabaseClient } from '../../lib/supabaseClient';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from './workforce-directory/employeeMatrixPatch';
 import { createPortal } from 'react-dom';
@@ -63,10 +68,6 @@ import {
   VectorDeliveryVan,
   VectorWorker,
   VectorManagement,
-  VectorMale,
-  VectorFemale,
-  VectorVisaInternal,
-  VectorVisaFlexi
 } from './workforce-directory/WorkforceVectors';
 import {
   SingleDeleteModal,
@@ -105,7 +106,6 @@ const DEFAULT_FLEET_VEHICLES = [
 
 import { EmployeeEditModal } from './workforce-directory/EmployeeEditModal';
 import {
-  getAdminContractTypes,
   getCategoryMeta,
   getExpiryStatus
 } from './workforce-directory/workforceHelpers';
@@ -113,6 +113,39 @@ import { getAdminRegisteredCrs } from '../../lib/crEntities';
 
 export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = 'ar', onBack }) => {
   const isRtl = lang === 'ar';
+
+  const [canReadSalary, setCanReadSalary] = useState(false);
+  useEffect(() => {
+    let active = true;
+    let revision = 0;
+    const refresh = () => {
+      const current = ++revision;
+      setCanReadSalary(false);
+      void authService.getCurrentAuthState().then(session => {
+        if (active && current === revision) {
+          setCanReadSalary(buildPermissionChecker(
+            session.user?.role, session.permissions, session.rolePermissions
+          )('payroll:salary', 'read'));
+        }
+      }).catch(() => {
+        // Auth lookup failures leave the salary display hidden.
+      });
+    };
+    refresh();
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_OUT') {
+        revision++;
+        setCanReadSalary(false);
+      } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        queueMicrotask(() => { if (active) refresh(); });
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
 
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [branches, setBranches] = useState<Partial<Branch>[]>(DEFAULT_BRANCHES);
@@ -1275,7 +1308,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-start text-sm">
+            <table className="workforce-directory-table w-full text-start text-sm">
               <caption className="sr-only">{isRtl ? 'دليل الموظفين' : 'Workforce employees'}</caption>
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
@@ -1309,8 +1342,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                               className="size-4 accent-indigo-600" />
                           </td>
                         )}
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
-                        <th scope="row" className="px-4 py-3 text-start font-semibold text-slate-900">{emp.full_name}</th>
+                        <td className="workforce-code whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
+                        <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">{emp.full_name}</th>
                         <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
                         <td className="px-4 py-3 text-slate-600">
                           {branchName ?? '—'}
@@ -1320,7 +1353,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                           <span className={`me-2 inline-block size-1.5 rounded-full ${dot}`} aria-hidden="true" />{status}
                         </td>
                         <td className="whitespace-nowrap px-3 py-2">
-                          <div className="flex items-center gap-0.5">
+                          <div className="flex flex-wrap items-center gap-0.5">
                             <button type="button" className={actionClass} aria-expanded={expanded} onClick={() =>
                               setExpandedEmployeeIds(ids => expanded ? ids.filter(id => id !== emp.id) : [...ids, emp.id])
                             }>{isRtl ? 'الملف' : 'Profile'}</button>
@@ -1331,427 +1364,12 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         </td>
                       </tr>
                       {expanded && (
-                        <tr>
+                        <tr className="workforce-profile-row">
                           <td colSpan={selectionMode ? 7 : 6} className="bg-slate-50 px-4 py-4">
-                            <section aria-label={isRtl ? 'الملف الوظيفي' : 'Employee profile'} className="max-w-4xl space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-                  {/* Contact & Quick Connect Card (CPR Copy + Phone + WhatsApp) */}
-                  <div className="bg-slate-50/80 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-xs text-slate-600">
-                    {emp.cpr_number && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400 font-bold text-[11px]">{isRtl ? 'الرقم الشخصي:' : 'CPR:'}</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-slate-800 tracking-tight">{emp.cpr_number}</span>
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopyCpr(e, emp.cpr_number, emp.id)}
-                            title={isRtl ? 'نسخ الرقم الشخصي' : 'Copy CPR'}
-                            className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
-                          >
-                            {copiedCprId === emp.id ? (
-                              <Check className="w-3 h-3 text-slate-600" />
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {emp.phone && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-slate-400 font-bold text-[11px]">{isRtl ? 'الهاتف:' : 'Phone:'}</span>
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={`tel:${emp.phone}`}
-                            className="inline-flex items-center gap-1 font-mono font-bold text-slate-800 hover:text-brand transition-colors"
-                            title={isRtl ? 'اتصال مباشر' : 'Call'}
-                          >
-                            <Phone className="w-3 h-3 text-slate-400 hover:text-brand shrink-0" />
-                            <span>{emp.phone}</span>
-                          </a>
-
-                          <a
-                            href={`https://wa.me/${emp.phone.replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-1 rounded bg-slate-50 hover:bg-slate-50 text-slate-600 border border-slate-600 transition-colors"
-                            title="WhatsApp"
-                          >
-                            <MessageCircle className="w-3 h-3" />
-                          </a>
-                        </div>
-                      </div>
-                    )}
-
-                    {emp.category === 'Driver' && (
-                      <div className="flex items-center gap-1.5 text-slate-600 text-[11px] font-bold pt-1 border-t border-slate-200/50">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                        <span>{isRtl ? 'مربوط بنظام التوصيل والسائقين' : 'Linked with Delivery System'}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Company & Visa Badges (Flat 2D Vector) */}
-                  <div className="mt-3 space-y-1.5 text-xs border-t border-slate-100 pt-2.5">
-                    <div className="flex items-center justify-between text-[10px] font-bold">
-                      <span className="text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                        <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{isRtl ? 'الشركة / CR:' : 'Company / CR:'}</span>
-                      </span>
-                      <span className="font-mono text-slate-800 font-bold">
-                        {emp.salary_matrix?.company || 'Tabarak Hub'} {emp.salary_matrix?.cr ? `(${emp.salary_matrix.cr})` : ''}
-                      </span>
-                    </div>
-
-                    {/* Nationality Row */}
-                    <div className="flex items-center justify-between text-[10px] font-bold pt-0.5">
-                      <span className="text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                        <Globe2 className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{isRtl ? 'الجنسية:' : 'Nationality:'}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 font-bold border border-slate-600 shadow-2xs">
-                        {emp.nationality || emp.salary_matrix?.nationality || (isRtl ? 'غير محدد' : 'Not Specified')}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[10px] font-bold pt-0.5">
-                      <span className="text-slate-400 uppercase tracking-wider">{isRtl ? 'النوع والإقامة:' : 'Gender & Visa:'}</span>
-                      <div className="flex items-center gap-1">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold border border-slate-200 shadow-2xs">
-                          {emp.salary_matrix?.gender === 'Female' || emp.gender === 'Female' ? (
-                            <>
-                              <VectorFemale className="w-3 h-3 text-slate-600 shrink-0" />
-                              <span>{isRtl ? 'أنثى' : 'Female'}</span>
-                            </>
-                          ) : (
-                            <>
-                              <VectorMale className="w-3 h-3 text-slate-600 shrink-0" />
-                              <span>{isRtl ? 'ذكر' : 'Male'}</span>
-                            </>
-                          )}
-                        </span>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-black border shadow-2xs ${
-                          emp.salary_matrix?.visaType === 'Flexi' || emp.visa_type === 'Flexi'
-                            ? 'bg-slate-50 text-slate-600 border-slate-600'
-                            : 'bg-slate-50 text-slate-600 border-slate-600'
-                        }`}>
-                          {emp.salary_matrix?.visaType === 'Flexi' || emp.visa_type === 'Flexi' ? (
-                            <>
-                              <VectorVisaFlexi className="w-3 h-3 text-slate-600 shrink-0" />
-                              <span>Flexi</span>
-                            </>
-                          ) : (
-                            <>
-                              <VectorVisaInternal className="w-3 h-3 text-slate-600 shrink-0" />
-                              <span>Internal</span>
-                            </>
-                          )}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Compliance Badges: Passport No, PP Expiry, WP Expiry, NHRA (🔴 Expired, 🟡 Expiring Soon < 60 days, 🟢 Valid) */}
-                    <div className="mt-2.5 pt-2 border-t border-slate-100">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3 text-slate-400 shrink-0" />
-                          <span>{isRtl ? 'بيانات الامتثال والإقامة:' : 'Compliance & Expiry:'}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openQuickComplianceModal(emp);
-                          }}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black text-indigo-600 hover:text-indigo-800 bg-slate-50 hover:bg-slate-50 border border-indigo-200/60 transition-all cursor-pointer shadow-2xs"
-                          title={isRtl ? 'تعديل تواريخ الجواز والإقامة وترخيص NHRA مباشرة' : 'Quick edit passport, visa, and NHRA expiry dates'}
-                        >
-                          <Edit className="w-2.5 h-2.5" />
-                          <span>{isRtl ? 'تعديل سريع' : 'Quick Edit'}</span>
-                        </button>
-                      </div>
-
-                      <div className={`grid ${emp.category === 'Pharmacist' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'} gap-2 text-[10px]`}>
-                        {/* 1. Passport Number Badge */}
-                        {(() => {
-                          const ppNo = emp.passport_number || emp.salary_matrix?.expatPp;
-                          return (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openQuickComplianceModal(emp);
-                              }}
-                              className="p-2 rounded-xl bg-slate-50 border border-slate-200/90 hover:border-indigo-400/80 hover:bg-slate-50 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
-                              title={isRtl ? 'انقر لتعديل بيانات الجواز' : 'Click to edit passport info'}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[8.5px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1 truncate group-hover:text-indigo-600 transition-colors">
-                                  <FileText className="w-3 h-3 text-slate-400 group-hover:text-indigo-500 shrink-0" />
-                                  <span>{isRtl ? 'رقم الجواز' : 'Passport No'}</span>
-                                </span>
-                                <span className="font-mono text-[7.5px] font-black text-slate-500 bg-slate-200/80 px-1 py-0.5 rounded">
-                                  PP
-                                </span>
-                              </div>
-                              <div className="mt-1">
-                                {ppNo ? (
-                                  <span className="font-mono font-black text-slate-900 text-xs tracking-wider block truncate group-hover:text-indigo-700 transition-colors">
-                                    {ppNo}
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
-                                    <span>⚠️</span>
-                                    <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                        {/* 2. PP Expiry Badge */}
-                        {(() => {
-                          const ppExp = emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || emp.salary_matrix?.ppExpiryDate;
-                          const st = getExpiryStatus(ppExp, 60);
-                          return (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openQuickComplianceModal(emp);
-                              }}
-                              className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group ${
-                                st ? st.cardBg : 'bg-slate-50 border-slate-200/90 hover:border-indigo-400'
-                              }`}
-                              title={isRtl ? 'انقر لتعديل تاريخ انتهاء الجواز' : 'Click to edit PP expiry'}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[8.5px] font-black text-slate-600 uppercase tracking-wider flex items-center gap-1 truncate">
-                                  <Calendar className="w-3 h-3 text-slate-400 shrink-0" />
-                                  <span>{isRtl ? 'انتهاء الجواز' : 'PP Expiry'}</span>
-                                </span>
-                                {st ? (
-                                  <span className="text-[9px] shrink-0" title={isRtl ? st.badgeTextAr : st.badgeText}>
-                                    {st.indicator}
-                                  </span>
-                                ) : (
-                                  <span className="text-[8px] text-slate-600 shrink-0">⚠️</span>
-                                )}
-                              </div>
-                              <div className="mt-1">
-                                {ppExp ? (
-                                  <div className="space-y-0.5">
-                                    <span className="font-mono font-black text-slate-900 text-[10.5px] block truncate">
-                                      {ppExp}
-                                    </span>
-                                    {st && (
-                                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-black border leading-tight ${st.color}`}>
-                                        <span>{isRtl ? st.badgeTextAr : st.badgeText}</span>
-                                      </span>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
-                                    <span>⚠️</span>
-                                    <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                        {/* 3. WP Expiry Badge */}
-                        {(() => {
-                          const wpExp = emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || emp.salary_matrix?.visaExpiryDate;
-                          const st = getExpiryStatus(wpExp, 60);
-                          return (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openQuickComplianceModal(emp);
-                              }}
-                              className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group ${
-                                st ? st.cardBg : 'bg-slate-50 border-slate-200/90 hover:border-indigo-400'
-                              }`}
-                              title={isRtl ? 'انقر لتعديل تاريخ انتهاء الإقامة' : 'Click to edit WP expiry'}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[8.5px] font-black text-slate-600 uppercase tracking-wider flex items-center gap-1 truncate">
-                                  <ShieldCheck className="w-3 h-3 text-slate-400 shrink-0" />
-                                  <span>{isRtl ? 'انتهاء الإقامة' : 'WP Expiry'}</span>
-                                </span>
-                                {st ? (
-                                  <span className="text-[9px] shrink-0" title={isRtl ? st.badgeTextAr : st.badgeText}>
-                                    {st.indicator}
-                                  </span>
-                                ) : (
-                                  <span className="text-[8px] text-slate-600 shrink-0">⚠️</span>
-                                )}
-                              </div>
-                              <div className="mt-1">
-                                {wpExp ? (
-                                  <div className="space-y-0.5">
-                                    <span className="font-mono font-black text-slate-900 text-[10.5px] block truncate">
-                                      {wpExp}
-                                    </span>
-                                    {st && (
-                                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-black border leading-tight ${st.color}`}>
-                                        <span>{isRtl ? st.badgeTextAr : st.badgeText}</span>
-                                      </span>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-600 font-black text-[8.5px]">
-                                    <span>⚠️</span>
-                                    <span>{isRtl ? 'غير محدد (Not Set)' : 'Not Set'}</span>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                        {/* 4. NHRA License & Expiry Badge (Pharmacist only) */}
-                        {emp.category === 'Pharmacist' && (() => {
-                          const nhraLicense = emp.salary_matrix?.nhraLicenseNo;
-                          const nhraExp = emp.salary_matrix?.nhraExpiryDate;
-                          const st = getExpiryStatus(nhraExp, 60);
-                          return (
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openQuickComplianceModal(emp);
-                              }}
-                              className="p-2 rounded-xl bg-slate-50 border border-slate-600 hover:border-slate-600 transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs flex flex-col justify-between min-h-[64px] group"
-                              title={isRtl ? 'انقر لتعديل ترخيص وتاريخ انتهاء NHRA' : 'Click to edit NHRA license & expiry'}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-[8.5px] font-black text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
-                                  <Award className="w-3 h-3 text-slate-600 shrink-0" />
-                                  <span>{isRtl ? 'ترخيص NHRA' : 'NHRA'}</span>
-                                </span>
-                                {st && (
-                                  <span className="text-[9px] shrink-0" title={isRtl ? st.badgeTextAr : st.badgeText}>
-                                    {st.indicator}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-1 space-y-0.5">
-                                <span className="font-mono font-black text-slate-600 text-[11px] block truncate" title={nhraLicense}>
-                                  {nhraLicense || (isRtl ? "غير مسجل" : "Not recorded")}
-                                </span>
-                                <div className="flex items-center justify-between gap-1 flex-wrap">
-                                  <span className="font-mono font-bold text-slate-600 text-[9.5px] block truncate">{nhraExp || (isRtl ? "غير مسجل" : "Not recorded")}</span>
-                                  {st && (
-                                    <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[7.5px] font-black border leading-tight ${st.color}`}>
-                                      {isRtl ? st.badgeTextAr : st.badgeText}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Salary and IBAN are shown only in the restricted payroll workflow. */}
-
-                  {/* Fleet Vehicles Linkage (Driver & Worker) - Bahrain License Plate */}
-                  {(emp.category === 'Driver' || emp.category === 'Worker') && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5 text-slate-600 font-bold shrink-0">
-                        <VectorDriver className="w-4 h-4 text-slate-600 shrink-0" />
-                        <span className="text-[10px] uppercase font-black tracking-wider text-slate-500">
-                          {isRtl ? 'مركبات الأسطول (Fleet Vehicles):' : 'Fleet Vehicles:'}
-                        </span>
-                      </div>
-
-                      {!emp.assigned_vehicles || emp.assigned_vehicles.length === 0 ? (
-                        <span className="text-[10px] text-slate-400 italic">
-                          {isRtl ? 'لم يتم ربط مركبة' : 'No vehicle linked'}
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1.5 justify-end items-center">
-                          {emp.assigned_vehicles.map((vCode, vIdx) => {
-                            const cleanPlate = vCode.replace(/\s*\([^)]*\)/g, '').trim();
-                            return (
-                              <BahrainLicensePlate
-                                key={vIdx}
-                                plateNumber={cleanPlate}
-                                size="xs"
-                                className="shadow-2xs hover:scale-105 transition-transform"
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Geofenced Branch Assignments (5x4 Grid Matrix) */}
-                  <div className="mt-4 pt-3 border-t border-slate-100">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                        <span>{isRtl ? 'الفروع المسندة والنطاق الجغرافي (Grid 5x4):' : 'Assigned Branches & Geofence (Grid 5x4):'}</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-600 font-mono flex items-center gap-1">
-                        <Navigation className="w-2.5 h-2.5 shrink-0" />
-                        <span>{emp.assignments?.length || 0} / 20 {isRtl ? 'فرع' : 'Branches'}</span>
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-5 gap-1 p-2 bg-slate-50/80 rounded-xl border border-slate-200/70">
-                      {grid20Branches.map((b, i) => {
-                        const bCode = b.code;
-                        const bName = b.name;
-                        const bId = b.id;
-
-                        const assignment = emp.assignments?.find(
-                          a =>
-                            a.branch_id === bId ||
-                            a.branch_id === bCode ||
-                            a.branch_name === bName ||
-                            (bName && a.branch_name?.includes(bCode))
-                        );
-
-                        const isAssigned = Boolean(assignment);
-                        const isPrimary = assignment?.is_primary;
-
-                        return (
-                          <div
-                            key={i}
-                            title={`${bCode}: ${bName} ${isAssigned ? (isPrimary ? (isRtl ? '(الفرع الرئيسي)' : '(Primary Hub)') : `(${assignment?.geofence_radius_meters || 50}m)`) : (isRtl ? '(غير مسند)' : '(Unassigned)')}`}
-                            className={`flex flex-col items-center justify-center p-1 rounded-md text-center transition-all select-none min-h-[30px] ${
-                              isAssigned
-                                ? isPrimary
-                                  ? 'bg-slate-100 text-slate-700 font-black border border-slate-600 shadow-xs ring-1 ring-slate-600'
-                                  : 'bg-slate-100 text-slate-700 font-black border border-slate-600 shadow-xs'
-                                : 'bg-white text-slate-400 border border-slate-200/50 opacity-50 hover:opacity-100'
-                            }`}
-                          >
-                            <span className="font-mono text-[9px] font-black tracking-tight leading-none">
-                              {bCode}
-                            </span>
-                            <span className="flex items-center justify-center mt-0.5 leading-none">
-                              {isAssigned ? (
-                                isPrimary ? (
-                                  <Star className="w-2.5 h-2.5 fill-current text-slate-600 shrink-0" />
-                                ) : (
-                                  <Check className="w-2.5 h-2.5 stroke-[3] text-slate-600 shrink-0" />
-                                )
-                              ) : (
-                                <span className="text-[7px] text-slate-300 leading-none">·</span>
-                              )}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                            </section>
+                            <EmployeeRecord employee={emp} branches={branches} isRtl={isRtl}
+                              canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(emp)}
+                              copied={copiedCprId === emp.id}
+                              onCopyCpr={event => handleCopyCpr(event, emp.cpr_number, emp.id)} />
                           </td>
                         </tr>
                       )}
