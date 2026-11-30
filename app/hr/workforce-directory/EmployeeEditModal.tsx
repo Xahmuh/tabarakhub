@@ -530,7 +530,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 pointer-events-none bg-slate-950/30 backdrop-blur-xs">
           <div
             style={{ transform: `translate(${modalPos.x}px, ${modalPos.y}px)` }}
-            className="relative w-full max-w-5xl bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 sm:p-7 text-slate-900 pointer-events-auto max-h-[92vh] overflow-y-auto space-y-4 custom-scrollbar"
+            className="relative w-full max-w-5xl bg-white border border-slate-200 rounded-xl shadow-xl p-4 sm:p-6 text-slate-900 pointer-events-auto max-h-[92vh] overflow-y-auto space-y-4 custom-scrollbar"
           >
             {/* Modal Header (Draggable) */}
             <div
@@ -538,7 +538,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
               className="flex items-center justify-between pb-3 border-b border-slate-100 cursor-grab active:cursor-grabbing select-none"
             >
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-brand/10 text-brand rounded-lg">
+                <div className="p-2 bg-slate-100 text-slate-600 rounded-lg">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <div>
@@ -573,7 +573,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5">
                   {isRtl ? 'فئة الكادر والكود الموحد' : 'Staff Category & Prefix Code'}
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {(['Driver', 'Worker', 'Management', 'Pharmacist'] as StaffCategory[]).map(cat => {
                     const meta = getCategoryMeta(cat);
                     const isSelected = formCategory === cat;
@@ -584,19 +584,10 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         onClick={() => handleCategoryChange(cat)}
                         className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-brand/5 border-brand text-brand shadow-sm font-bold ring-2 ring-brand/20'
+                            ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 font-medium'
                         }`}
                       >
-                        <div className={`w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center shadow-2xs border ${
-                          cat === 'Driver' ? 'bg-red-500/10 border-red-200' : 'bg-white border-slate-200'
-                        }`}>
-                          {cat === 'Driver' ? (
-                            <VectorDriver className="w-5 h-5 text-red-600" />
-                          ) : (
-                            <img src="/logo.jpg" alt={cat} className="w-full h-full object-cover" />
-                          )}
-                        </div>
                         <span className="font-mono text-[10px] font-black">{meta.prefix}</span>
                         <span className="text-[10px] font-bold">{isRtl ? meta.labelAr : meta.labelEn}</span>
                       </button>

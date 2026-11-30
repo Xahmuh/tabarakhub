@@ -161,7 +161,6 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                 expiry_date: cleanExp,
                 nhra_expiry_date: cleanNhraExp,
                 nhra_license_no: item.nhra_license_no || matched?.nhra_license_no,
-                tax_number: item.tax_number || matched?.tax_number || '3000987654321',
                 signature_url: item.signature_url || DEFAULT_SIGNATURE,
                 stamp_url: item.stamp_url || generateCrStampSvg(item.cr_name_ar, item.cr_name, item.cr_number)
               };
@@ -198,8 +197,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
               ...c,
               expiry_date: formatExpiryDateForInput(expVal, c.cr_number, c.id),
               nhra_expiry_date: formatExpiryDateForInput(nhraExpVal, c.cr_number, c.id),
-              nhra_license_no: nhraLicVal || c.nhra_license_no,
-              tax_number: localCr?.tax_number || c.tax_number || matched?.tax_number || '3000987654321'
+              nhra_license_no: nhraLicVal || c.nhra_license_no
             };
           });
         });
@@ -219,7 +217,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'master' | 'sub' | 'linked' | 'unlinked' | 'alerts'>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
   const [copiedCrId, setCopiedCrId] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -285,7 +283,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
     const crEn = crName || 'TABARAK PHARMACY GROUP WLL';
     const crAr = crNameAr || 'مجموعة صيدليات تبارك ذ.م.م';
     const crNum = crNumber || '100234-1';
-    const taxNum = taxNumber || '3000987654321';
+    const taxNum = taxNumber || 'Not recorded';
 
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -574,7 +572,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
     const matched = INITIAL_21_CRS.find(c => c.cr_number === cr.cr_number || c.id === cr.id);
     setQuickExpiryCr(cr);
     setQuickExpiryDate(formatExpiryDateForInput(cr.expiry_date, cr.cr_number, cr.id));
-    setQuickTaxNumber(cr.tax_number || '3000987654321');
+    setQuickTaxNumber(cr.tax_number || '');
     setQuickNhraLicenseNo(cr.nhra_license_no || matched?.nhra_license_no || '');
     setQuickNhraExpiryDate(formatExpiryDateForInput(cr.nhra_expiry_date || matched?.nhra_expiry_date, cr.cr_number, cr.id));
   };
@@ -649,7 +647,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
     setIsMaster(false);
     setParentCrNumber(crs.find(c => c.is_master)?.cr_number || '');
     setLinkedBranchId('');
-    setTaxNumber('3000987654321');
+    setTaxNumber('');
     setExpiryDate('2026-12-31');
     setNhraLicenseNo('');
     setNhraExpiryDate('2027-12-31');
@@ -668,7 +666,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
     setIsMaster(cr.is_master);
     setParentCrNumber(cr.parent_cr_number || '');
     setLinkedBranchId(cr.linked_branch_id || '');
-    setTaxNumber(cr.tax_number || '3000987654321');
+    setTaxNumber(cr.tax_number || '');
     setExpiryDate(formatExpiryDateForInput(cr.expiry_date, cr.cr_number, cr.id));
     setNhraLicenseNo(cr.nhra_license_no || matched?.nhra_license_no || '');
     setNhraExpiryDate(formatExpiryDateForInput(cr.nhra_expiry_date || matched?.nhra_expiry_date, cr.cr_number, cr.id));
@@ -870,12 +868,12 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
         cr.parent_cr_number || '',
         cr.linked_branch_name || matched?.linked_branch_name || '',
         cr.linked_branch_id || '',
-        cr.tax_number || matched?.tax_number || '3000987654321',
+        cr.tax_number || '',
         cr.expiry_date || matched?.expiry_date || '',
         cr.nhra_license_no || matched?.nhra_license_no || '',
         cr.nhra_expiry_date || matched?.nhra_expiry_date || '',
-        cr.phone || matched?.phone || '',
-        cr.email || matched?.email || '',
+        cr.phone || '',
+        cr.email || '',
         cr.address_en || matched?.address_en || '',
         cr.address_ar || matched?.address_ar || '',
         cr.updated_at ? formatDateTime(cr.updated_at) : (cr.created_at ? formatDateTime(cr.created_at) : '')
@@ -1173,7 +1171,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
               parent_cr_number: idxParent !== -1 ? cols[idxParent].trim() : undefined,
               linked_branch_id: matchedBranch ? matchedBranch.id : (idxBranchId !== -1 ? cols[idxBranchId].trim() : undefined),
               linked_branch_name: matchedBranch ? `${matchedBranch.name} (${matchedBranch.code})` : (idxBranchName !== -1 ? cols[idxBranchName].trim() : undefined),
-              tax_number: (idxTax !== -1 && cols[idxTax]) ? cols[idxTax].trim() : '3000987654321',
+              tax_number: (idxTax !== -1 && cols[idxTax]) ? cols[idxTax].trim() : undefined,
               expiry_date: normNewExpiry || '2026-12-31',
               nhra_license_no: (idxNhraLic !== -1 && cols[idxNhraLic]) ? cols[idxNhraLic].trim() : undefined,
               nhra_expiry_date: normNewNhraExp || '2027-12-31',
@@ -1388,23 +1386,23 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           title="تصفية السجلات الرئيسية للمجموعة (Filter Master Group CRs)"
           className={`p-4 rounded-2xl text-left transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden group border ${
             filterType === 'master'
-              ? 'bg-amber-50/90 border-amber-400 ring-2 ring-amber-500 ring-offset-2 shadow-lg scale-[1.02]'
-              : 'bg-white border-slate-200 hover:border-amber-300 hover:shadow-md'
+              ? 'bg-slate-50/90 border-slate-200 ring-2 ring-slate-400 ring-offset-2 shadow-lg scale-[1.02]'
+              : 'bg-white border-slate-200 hover:border-slate-200 hover:shadow-md'
           }`}
         >
           {filterType === 'master' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-amber-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
+            <div className="absolute top-2 right-2 flex items-center gap-1 bg-slate-50 text-slate-700 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
               <Check className="w-2.5 h-2.5" />
               <span>مُحدد</span>
             </div>
           )}
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block mb-0.5">Master Group CRs</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 block mb-0.5">Master Group CRs</span>
               <div className="text-2xl font-black text-slate-900">{masterCount}</div>
               <span className="text-[10px] text-slate-500 font-semibold">السجلات الرئيسية للمجموعة</span>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
               <Crown className="w-5 h-5" />
             </div>
           </div>
@@ -1417,23 +1415,23 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           title="تصفية السجلات الفرعية للفروع (Filter Sub-Branch CRs)"
           className={`p-4 rounded-2xl text-left transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden group border ${
             filterType === 'sub'
-              ? 'bg-emerald-50/90 border-emerald-400 ring-2 ring-emerald-500 ring-offset-2 shadow-lg scale-[1.02]'
-              : 'bg-white border-slate-200 hover:border-emerald-300 hover:shadow-md'
+              ? 'bg-slate-50/90 border-slate-200 ring-2 ring-slate-400 ring-offset-2 shadow-lg scale-[1.02]'
+              : 'bg-white border-slate-200 hover:border-slate-200 hover:shadow-md'
           }`}
         >
           {filterType === 'sub' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
+            <div className="absolute top-2 right-2 flex items-center gap-1 bg-slate-50 text-slate-700 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
               <Check className="w-2.5 h-2.5" />
               <span>مُحدد</span>
             </div>
           )}
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block mb-0.5">Sub-Branch CRs</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 block mb-0.5">Sub-Branch CRs</span>
               <div className="text-2xl font-black text-slate-900">{subCount}</div>
               <span className="text-[10px] text-slate-500 font-semibold">السجلات الفرعية للفروع</span>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
               <Store className="w-5 h-5" />
             </div>
           </div>
@@ -1446,23 +1444,23 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           title="تصفية السجلات المرتبطة بفروع تشغيلية (Filter Linked CRs)"
           className={`p-4 rounded-2xl text-left transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden group border ${
             filterType === 'linked'
-              ? 'bg-blue-50/90 border-blue-400 ring-2 ring-blue-500 ring-offset-2 shadow-lg scale-[1.02]'
-              : 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md'
+              ? 'bg-slate-50/90 border-slate-200 ring-2 ring-slate-400 ring-offset-2 shadow-lg scale-[1.02]'
+              : 'bg-white border-slate-200 hover:border-slate-200 hover:shadow-md'
           }`}
         >
           {filterType === 'linked' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-blue-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
+            <div className="absolute top-2 right-2 flex items-center gap-1 bg-slate-50 text-slate-700 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
               <Check className="w-2.5 h-2.5" />
               <span>مُحدد</span>
             </div>
           )}
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 block mb-0.5">Branch Linkage</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 block mb-0.5">Branch Linkage</span>
               <div className="text-2xl font-black text-slate-900">{linkagePercentage}%</div>
               <span className="text-[10px] text-slate-500 font-semibold">{linkedCount} of {totalCrs} Linked</span>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
               <MapPin className="w-5 h-5" />
             </div>
           </div>
@@ -1584,9 +1582,9 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             onClick={handleSyncCloud}
             disabled={isCloudLoading}
             title="Sync with Supabase Cloud Database (مزامنة السجلات)"
-            className="flex items-center gap-2 px-3.5 py-2 bg-sky-50 hover:bg-sky-100/80 text-sky-700 border border-sky-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-50/80 text-slate-700 border border-slate-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 text-sky-600 ${isCloudLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-slate-700 ${isCloudLoading ? 'animate-spin' : ''}`} />
             <span>{isCloudLoading ? 'Syncing...' : 'Sync CRs'}</span>
           </button>
 
@@ -1594,9 +1592,9 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           <button
             onClick={handleExportExcel}
             title="Download Excel Report (تصدير إكسيل)"
-            className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 border border-emerald-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-50/80 text-slate-700 border border-slate-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-emerald-600" />
+            <Download className="w-4 h-4 text-slate-700" />
             <span>Excel Export</span>
           </button>
 
@@ -1604,9 +1602,9 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           <button
             onClick={() => fileInputRef.current?.click()}
             title="Upload Bulk Excel/CSV (رفع جماعي)"
-            className="flex items-center gap-2 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100/80 text-indigo-700 border border-indigo-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-50/80 text-slate-700 border border-slate-200/80 text-xs font-bold rounded-xl transition-all shadow-2xs active:scale-98 cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-indigo-600" />
+            <Upload className="w-4 h-4 text-slate-700" />
             <span>Upload Bulk</span>
           </button>
 
@@ -1745,8 +1743,14 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-2.5 text-xs mb-4">
                         <div className="flex items-center justify-between text-slate-600 font-medium">
                           <span className="text-[11px]">الرقم الضريبي (VAT Tax ID):</span>
-                          <span className="font-mono font-bold text-slate-900">{cr.tax_number || '3000987654321'}</span>
+                          <span className="font-mono font-bold text-slate-900">{cr.tax_number || 'Not recorded'}</span>
                         </div>
+                        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-slate-600">
+                          <dt>Phone</dt>
+                          <dd className="break-words text-end text-slate-900">{cr.phone || 'Not recorded'}</dd>
+                          <dt>Email</dt>
+                          <dd className="break-all text-end text-slate-900">{cr.email || 'Not recorded'}</dd>
+                        </dl>
 
                         <div className="flex items-center justify-between text-slate-600 font-medium pt-2 border-t border-slate-200/80">
                           <span className="text-[11px]">ترخيص الهيئة (NHRA No):</span>
@@ -1795,7 +1799,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       type="button"
                       onClick={(e) => handleQuickAddOneYear(e, cr)}
                       title="Renew CR Expiry by +1 Year"
-                      className="w-full py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                      className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
                       <Zap className="w-3.5 h-3.5 text-white fill-white" />
                       <span>Renew CR (+1Y)</span>
@@ -1805,7 +1809,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       type="button"
                       onClick={(e) => handleQuickAddThreeYearsNhra(e, cr)}
                       title="Renew NHRA License by +3 Years"
-                      className="w-full py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                      className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-white" />
                       <span>Renew NHRA (+3Y)</span>
@@ -1899,7 +1903,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <span className="text-slate-400 italic">Not Linked</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-600">{cr.tax_number || '-'}</td>
+                      <td className="py-3 px-4 font-mono text-slate-600">{cr.tax_number || 'Not recorded'}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5">
                           {cr.expiry_date ? (
@@ -1931,7 +1935,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             type="button"
                             onClick={(e) => handleQuickAddOneYear(e, cr)}
                             title="Renew CR Expiry by +1 Year"
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                            className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                           >
                             <Zap className="w-2.5 h-2.5 text-white fill-white" />
                             <span>Renew CR (+1Y)</span>
@@ -1957,7 +1961,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                               type="button"
                               onClick={(e) => handleQuickAddThreeYearsNhra(e, cr)}
                               title="Renew NHRA License by +3 Years"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[9px] font-mono font-black transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                              className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                             >
                               <ShieldCheck className="w-2.5 h-2.5 text-white" />
                               <span>Renew NHRA (+3Y)</span>
@@ -2166,7 +2170,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       type="text"
                       value={quickTaxNumber}
                       onChange={e => setQuickTaxNumber(e.target.value)}
-                      placeholder="3000987654321"
+                      placeholder="Not recorded"
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs font-mono font-bold text-slate-900 outline-none focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/10 transition-all"
                     />
                   </div>
@@ -2485,7 +2489,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           type="text"
                           value={taxNumber}
                           onChange={e => setTaxNumber(e.target.value)}
-                          placeholder="3000987654321"
+                          placeholder="Not recorded"
                           className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand transition-all"
                         />
                       </div>

@@ -1,0 +1,92 @@
+.admin-settings {
+  --color-brand: #4338ca;
+  --color-brand-dark: #3730a3;
+}
+
+.admin-settings .admin-settings-panel :where(table) {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-settings .admin-settings-panel :where(th) {
+  text-align: start;
+  font-weight: 600;
+}
+
+.admin-settings .admin-settings-panel :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  max-width: 100%;
+}
+
+.admin-settings .admin-settings-panel :where(button, input, select, textarea, a):focus-visible {
+  outline-color: #4f46e5;
+}
+
+.admin-settings .admin-settings-panel :where(.operational-panel) {
+  box-shadow: none;
+}
+
+@media (max-width: 639px) {
+  .admin-settings .admin-settings-panel :where(div:has(> table)) {
+    overflow-x: auto;
+  }
+}
+
+.admin-settings .btn-primary {
+  background: #4338ca;
+  border-color: #4338ca;
+  box-shadow: none;
+}
+
+.admin-settings .btn-primary:hover:not(:disabled) {
+  background: #3730a3;
+  border-color: #3730a3;
+}
+
+.admin-settings {
+  --admin-surface: #ffffff;
+  --admin-muted-surface: #f8fafc;
+  --admin-line: #e2e8f0;
+  --admin-accent: var(--color-brand);
+}
+
+.admin-settings-panel :where(thead) {
+  color: #475569;
+  background: var(--admin-muted-surface);
+}
+
+.admin-settings-panel :where(article, fieldset) {
+  border-color: var(--admin-line);
+  box-shadow: none;
+}
+
+.admin-settings-panel :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  border-color: var(--admin-line);
+  accent-color: var(--admin-accent);
+}
+
+.admin-settings-panel :where(button, a)[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--admin-accent);
+}
+
+/* Neutralize decorative tints in settings without recoloring warning or danger states. */
+.admin-settings-panel :is(
+  [class*="bg-sky-50"], [class*="bg-cyan-50"], [class*="bg-blue-50"],
+  [class*="bg-violet-50"], [class*="bg-purple-50"], [class*="bg-fuchsia-50"],
+  [class*="bg-teal-50"]
+):not([class*="text-red-"], [class*="text-amber-"]) {
+  background-color: var(--admin-muted-surface);
+  border-color: var(--admin-line);
+  color: #475569;
+}
+
+.admin-settings-panel :where(article, fieldset, [role="group"]) {
+  background-image: none;
+}
+
+.admin-settings-panel :where(tbody tr):hover {
+  background-color: var(--admin-muted-surface);
+}
+
+.admin-settings-panel .admin-contract-matrix :where(th, td) {
+  color: #334155;
+}

@@ -25,3 +25,10 @@ assert.equal(resolveAccessLevel('payroll:salary_edit', 'owner', [], []), 'edit')
 assert.equal(resolveAccessLevel('driver_payroll', 'driver', [], []), 'read');
 
 console.log('Access boundary tests passed.');
+
+assert.equal(resolveAccessLevel('payroll:salary', 'admin', [], []), 'read');
+assert.equal(resolveAccessLevel('payroll:salary', 'owner', [], []), 'edit');
+assert.equal(resolveAccessLevel('payroll:salary_edit', 'admin', [], []), 'none');
+for (const role of ['manager', 'accounts', 'supervisor', 'branch', 'warehouse', 'driver', 'worker', 'employee'] as const) {
+  assert.equal(resolveAccessLevel('payroll:salary', role, [], []), 'none');
+}

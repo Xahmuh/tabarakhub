@@ -45,7 +45,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
 
   // Branch Area Dynamic Mapping State
   const [branchAreaMap, setBranchAreaMap] = useState<Record<string, string>>(() =>
-    controlCenterService.getBranchAreaMapping(branches)
+    controlCenterService.getBranchAreaMapping()
   );
   const [showManageBranchesModal, setShowManageBranchesModal] = useState(false);
   const [selectedAreaForBranches, setSelectedAreaForBranches] = useState<OperationalArea | null>(null);
@@ -55,7 +55,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
   // Load live registered supervisors and branch classifications from system database
   useEffect(() => {
     controlCenterService.fetchLiveSupervisors().then(setSupervisors).catch(console.error);
-    controlCenterService.fetchLiveBranchAreaMapping(branches).then(setBranchAreaMap).catch(console.error);
+    controlCenterService.fetchLiveBranchAreaMapping().then(setBranchAreaMap).catch(console.error);
   }, [branches]);
 
   // Modal States
@@ -101,14 +101,11 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
   const branchesByArea = useMemo(() => {
     const map = new Map<string, Branch[]>();
     areas.forEach(a => map.set(a.id, []));
-    const defaultAreaId = areas[0]?.id;
 
     branches.forEach(b => {
-      const assignedAreaId = branchAreaMap[b.id] || defaultAreaId;
+      const assignedAreaId = branchAreaMap[b.id];
       if (assignedAreaId && map.has(assignedAreaId)) {
         map.get(assignedAreaId)!.push(b);
-      } else if (defaultAreaId && map.has(defaultAreaId)) {
-        map.get(defaultAreaId)!.push(b);
       }
     });
     return map;
@@ -494,7 +491,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 font-medium">
                       <span className="flex items-center gap-1.5">
                         <UserCheck className="w-3.5 h-3.5 text-red-700" />
-                        <strong className="text-slate-800 font-bold">{supervisor?.name || 'Unassigned Supervisor'}</strong>
+                        <strong className="text-slate-800 font-bold">{supervisor?.name || 'Not recorded'}</strong>
                         {supervisor?.title && (
                           <span className="text-[11px] text-slate-400 font-normal">({supervisor.title})</span>
                         )}
@@ -1166,13 +1163,13 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
 
         // Branches in this area
         const currentBranches = branches.filter(b => {
-          const assigned = branchAreaMap[b.id] || areas[0]?.id;
+          const assigned = branchAreaMap[b.id];
           return assigned === selectedAreaForBranches.id;
         });
 
         // Branches in other areas
         const otherBranches = branches.filter(b => {
-          const assigned = branchAreaMap[b.id] || areas[0]?.id;
+          const assigned = branchAreaMap[b.id];
           return assigned !== selectedAreaForBranches.id;
         });
 
@@ -1355,7 +1352,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
                       </div>
                     ) : (
                       filteredOther.map(branch => {
-                        const currentAssignedAreaId = branchAreaMap[branch.id] || areas[0]?.id;
+                        const currentAssignedAreaId = branchAreaMap[branch.id];
                         const currentAssignedArea = areas.find(a => a.id === currentAssignedAreaId);
 
                         return (
@@ -1374,7 +1371,7 @@ export const OperationalAreasZonesSection: React.FC<OperationalAreasZonesSection
                                 <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1.5 truncate">
                                   <span>Currently in:</span>
                                   <strong className="text-slate-600 font-bold">
-                                    {currentAssignedArea?.name_en || currentAssignedArea?.code || 'Area 1'}
+                                    {currentAssignedArea?.name_en || currentAssignedArea?.code || 'Not recorded'}
                                   </strong>
                                 </p>
                               </div>

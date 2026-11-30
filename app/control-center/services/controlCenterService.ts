@@ -585,19 +585,8 @@ class ControlCenterService {
   }
 
   // ── 6. Branch Area Allocations & Reassignments ─────────────
-  getBranchAreaMapping(branches?: Array<{ id: string }>): Record<string, string> {
-    const defaultMapping: Record<string, string> = {};
-    const areas = this.getAreas();
-    const area1Id = areas[0]?.id || 'a1000000-0000-4000-8000-000000000001';
-    const area2Id = areas[1]?.id || 'a1000000-0000-4000-8000-000000000002';
-
-    if (branches && branches.length > 0) {
-      branches.forEach((b, index) => {
-        defaultMapping[b.id] = index < 11 ? area1Id : area2Id;
-      });
-    }
-
-    return this.load<Record<string, string>>(STORAGE_KEYS.BRANCH_AREA_MAPPING, defaultMapping);
+  getBranchAreaMapping(): Record<string, string> {
+    return this.load<Record<string, string>>(STORAGE_KEYS.BRANCH_AREA_MAPPING, {});
   }
 
   setBranchArea(branchId: string, areaId: string): void {
@@ -638,18 +627,18 @@ class ControlCenterService {
     }
   }
 
-  async fetchLiveBranchAreaMapping(branches?: Array<{ id: string }>): Promise<Record<string, string>> {
-    const localMap = this.getBranchAreaMapping(branches);
+  async fetchLiveBranchAreaMapping(): Promise<Record<string, string>> {
+    const localMap = this.getBranchAreaMapping();
     try {
       const { data, error } = await supabaseClient
         .from('branch_classifications')
         .select('branch_id, area_id');
 
-      if (error || !data || data.length === 0) {
+      if (error || !data) {
         return localMap;
       }
 
-      const merged = { ...localMap };
+      const merged: Record<string, string> = {};
       data.forEach((row: any) => {
         if (row.branch_id && row.area_id) {
           merged[row.branch_id] = row.area_id;

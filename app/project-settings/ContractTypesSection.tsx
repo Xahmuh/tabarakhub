@@ -895,40 +895,40 @@ export const ContractTypesSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="admin-contract-matrix overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 text-xs uppercase font-black tracking-wider text-slate-400">
-                  <th className="py-3 px-4 bg-slate-900/80">Category & Allowance Breakdown</th>
-                  <th colSpan={3} className="py-3 px-4 text-center bg-slate-900 text-amber-300 border-x border-slate-800">
+                <tr className="border-b border-slate-200 text-xs uppercase font-black tracking-wider text-slate-700">
+                  <th className="py-3 px-4 bg-slate-50">Category & Allowance Breakdown</th>
+                  <th colSpan={3} className="py-3 px-4 text-center bg-slate-50 text-slate-700 border-x border-slate-200">
                     8 Hrs - Contract (عقد 8 ساعات)
                   </th>
-                  <th colSpan={3} className="py-3 px-4 text-center bg-slate-900 text-cyan-300">
+                  <th colSpan={3} className="py-3 px-4 text-center bg-slate-50 text-slate-700">
                     10 Hrs - Contract (عقد 10 ساعات)
                   </th>
                 </tr>
-                <tr className="border-b border-slate-800 text-[11px] font-bold text-slate-300 bg-slate-900/40">
-                  <th className="py-2.5 px-4 text-slate-400">Level / Seniority Tier</th>
+                <tr className="border-b border-slate-200 text-[11px] font-bold text-slate-700 bg-slate-50">
+                  <th className="py-2.5 px-4 text-slate-700">Level / Seniority Tier</th>
                   <th className="py-2.5 px-4 text-center">Junior</th>
                   <th className="py-2.5 px-4 text-center">Experienced</th>
-                  <th className="py-2.5 px-4 text-center border-r border-slate-800">Senior</th>
+                  <th className="py-2.5 px-4 text-center border-r border-slate-200">Senior</th>
                   <th className="py-2.5 px-4 text-center">Junior</th>
                   <th className="py-2.5 px-4 text-center">Experienced</th>
                   <th className="py-2.5 px-4 text-center">Senior</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs font-medium text-slate-200">
+              <tbody className="divide-y divide-slate-200 text-xs font-medium text-slate-700">
                 {/* Basic Salary Row */}
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-300 bg-slate-900/30">Basic Salary (الأساسي)</td>
+                  <td className="py-3 px-4 font-bold text-slate-700 bg-slate-50">Basic Salary (الأساسي)</td>
                   {pharmacistMatrixCols.map((c, idx) => (
-                    <td key={`basic-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                    <td key={`basic-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                       {isEditingMatrix && c ? (
                         <input
                           type="number"
                           value={c.default_basic_bhd ?? 400}
                           onChange={e => handleMatrixCellChange(c.id, 'default_basic_bhd', e.target.value)}
-                          className="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 text-amber-300 text-center font-mono py-1 rounded outline-none font-bold text-xs"
+                          className="w-16 bg-slate-50 border border-slate-200 focus:border-indigo-400 text-slate-700 text-center font-mono py-1 rounded outline-none font-bold text-xs"
                         />
                       ) : (
                         <span>{c?.default_basic_bhd ?? 400}</span>
@@ -939,15 +939,15 @@ export const ContractTypesSection: React.FC = () => {
 
                 {/* Housing Row */}
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-300 bg-slate-900/30">Housing (بدل السكن)</td>
+                  <td className="py-3 px-4 font-bold text-slate-700 bg-slate-50">Housing (بدل السكن)</td>
                   {pharmacistMatrixCols.map((c, idx) => (
-                    <td key={`housing-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                    <td key={`housing-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                       {isEditingMatrix && c ? (
                         <input
                           type="number"
                           value={c.housing_bhd ?? 100}
                           onChange={e => handleMatrixCellChange(c.id, 'housing_bhd', e.target.value)}
-                          className="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 text-amber-300 text-center font-mono py-1 rounded outline-none font-bold text-xs"
+                          className="w-16 bg-slate-50 border border-slate-200 focus:border-indigo-400 text-slate-700 text-center font-mono py-1 rounded outline-none font-bold text-xs"
                         />
                       ) : (
                         <span>{c?.housing_bhd ?? 100}</span>
@@ -958,15 +958,15 @@ export const ContractTypesSection: React.FC = () => {
 
                 {/* Transportation Row */}
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-300 bg-slate-900/30">Transportation (المواصلات)</td>
+                  <td className="py-3 px-4 font-bold text-slate-700 bg-slate-50">Transportation (المواصلات)</td>
                   {pharmacistMatrixCols.map((c, idx) => (
-                    <td key={`trans-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                    <td key={`trans-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                       {isEditingMatrix && c ? (
                         <input
                           type="number"
                           value={c.transportation_bhd ?? 50}
                           onChange={e => handleMatrixCellChange(c.id, 'transportation_bhd', e.target.value)}
-                          className="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 text-amber-300 text-center font-mono py-1 rounded outline-none font-bold text-xs"
+                          className="w-16 bg-slate-50 border border-slate-200 focus:border-indigo-400 text-slate-700 text-center font-mono py-1 rounded outline-none font-bold text-xs"
                         />
                       ) : (
                         <span>{c?.transportation_bhd ?? 50}</span>
@@ -977,18 +977,18 @@ export const ContractTypesSection: React.FC = () => {
 
                 {/* Responsibility Bonus Row */}
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-300 bg-slate-900/30">Retention / Responsibility Bonus</td>
+                  <td className="py-3 px-4 font-bold text-slate-700 bg-slate-50">Retention / Responsibility Bonus</td>
                   {pharmacistMatrixCols.map((c, idx) => (
-                    <td key={`bonus-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                    <td key={`bonus-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                       {isEditingMatrix && c ? (
                         <input
                           type="number"
                           value={c.responsibility_bonus_bhd ?? 0}
                           onChange={e => handleMatrixCellChange(c.id, 'responsibility_bonus_bhd', e.target.value)}
-                          className="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 text-amber-300 text-center font-mono py-1 rounded outline-none font-bold text-xs"
+                          className="w-16 bg-slate-50 border border-slate-200 focus:border-indigo-400 text-slate-700 text-center font-mono py-1 rounded outline-none font-bold text-xs"
                         />
                       ) : (
-                        <span className={c?.responsibility_bonus_bhd ? 'text-amber-400 font-bold' : 'text-slate-500'}>
+                        <span className={c?.responsibility_bonus_bhd ? 'text-slate-700 font-bold' : 'text-slate-500'}>
                           {c?.responsibility_bonus_bhd ? c.responsibility_bonus_bhd : '-'}
                         </span>
                       )}
@@ -998,18 +998,18 @@ export const ContractTypesSection: React.FC = () => {
 
                 {/* Long Shift Incentive Row */}
                 <tr>
-                  <td className="py-3 px-4 font-bold text-slate-300 bg-slate-900/30">Long Shift Incentive (حافز الـ 10 ساعات)</td>
+                  <td className="py-3 px-4 font-bold text-slate-700 bg-slate-50">Long Shift Incentive (حافز الـ 10 ساعات)</td>
                   {pharmacistMatrixCols.map((c, idx) => (
-                    <td key={`inc-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                    <td key={`inc-${idx}`} className={`py-3 px-4 text-center font-mono ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                       {isEditingMatrix && c ? (
                         <input
                           type="number"
                           value={c.long_shift_incentive_bhd ?? 0}
                           onChange={e => handleMatrixCellChange(c.id, 'long_shift_incentive_bhd', e.target.value)}
-                          className="w-16 bg-slate-900 border border-slate-700 focus:border-emerald-400 text-emerald-300 text-center font-mono py-1 rounded outline-none font-bold text-xs"
+                          className="w-16 bg-slate-50 border border-slate-200 focus:border-emerald-400 text-slate-700 text-center font-mono py-1 rounded outline-none font-bold text-xs"
                         />
                       ) : (
-                        <span className={c?.long_shift_incentive_bhd ? 'text-emerald-400 font-black' : 'text-slate-500'}>
+                        <span className={c?.long_shift_incentive_bhd ? 'text-slate-700 font-black' : 'text-slate-500'}>
                           {c?.long_shift_incentive_bhd ? c.long_shift_incentive_bhd : '-'}
                         </span>
                       )}
@@ -1018,12 +1018,12 @@ export const ContractTypesSection: React.FC = () => {
                 </tr>
 
                 {/* Total Salary Row */}
-                <tr className="bg-amber-500/10 font-black text-amber-300 border-t-2 border-slate-700 text-sm">
+                <tr className="bg-amber-500/10 font-black text-slate-700 border-t-2 border-slate-200 text-sm">
                   <td className="py-3.5 px-4 uppercase tracking-wider">TOTAL SALARY (إجمالي المرتب)</td>
                   {pharmacistMatrixCols.map((c, idx) => {
                     const total = c?.total_salary_bhd || ((c?.default_basic_bhd || 0) + (c?.housing_bhd || 0) + (c?.transportation_bhd || 0) + (c?.responsibility_bonus_bhd || 0) + (c?.long_shift_incentive_bhd || 0));
                     return (
-                      <td key={`total-${idx}`} className={`py-3.5 px-4 text-center font-mono text-amber-300 ${idx === 2 ? 'border-r border-slate-800' : ''}`}>
+                      <td key={`total-${idx}`} className={`py-3.5 px-4 text-center font-mono text-slate-700 ${idx === 2 ? 'border-r border-slate-200' : ''}`}>
                         {total} BHD
                       </td>
                     );

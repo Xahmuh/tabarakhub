@@ -1,3 +1,4 @@
+import { matchWorkforceRoute } from './lib/workforceRoute';
 import React, { lazy, useCallback, useEffect, useState, useTransition } from 'react';
 
 // --- Core Imports ---
@@ -315,11 +316,16 @@ const App: React.FC = () => {
   };
 
   const getRestorableActiveTab = (state: AuthState): AppTab => {
-    const savedTab = getStoredActiveTab();
+    const savedTab = matchWorkforceRoute(window.location.pathname)
+      ? 'hr-directory'
+      : getStoredActiveTab();
     return savedTab && isTabEnabled(savedTab, state.user?.role, state) ? savedTab : 'selector';
   };
 
   const handleTabChange = (tab: AppTab | null) => {
+    if (tab !== 'hr-directory' && matchWorkforceRoute(window.location.pathname)) {
+      window.history.replaceState(null, '', '/');
+    }
     if (!isTabEnabled(tab)) {
       setActiveTab('selector');
       storeActiveTab('selector');
@@ -864,8 +870,8 @@ const App: React.FC = () => {
         settings={maintenanceSettings}
       />
 
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-5 md:px-8 py-6">
-        <div className="mb-4 flex justify-end print:hidden">
+      <main className={`relative flex-1 w-full max-w-[1400px] mx-auto px-5 md:px-8 ${activeTab === 'hr-directory' ? 'py-2 sm:py-6' : 'py-6'}`}>
+        <div className={`mb-4 flex justify-end print:hidden ${activeTab === 'hr-directory' ? 'max-sm:absolute max-sm:end-7 max-sm:top-3 max-sm:z-20' : ''}`}>
           <ModuleHelpButton moduleKey={activeTab === 'selector' ? null : activeTab} />
         </div>
         <AppRouter
