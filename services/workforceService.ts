@@ -27,6 +27,7 @@ export interface EmployeeSalaryMatrix {
   gender?: 'Male' | 'Female';
   visaType?: 'Internal' | 'Flexi';
   nationality?: string;
+  assigned_vehicles?: string[];
 
   // PHARMACIST LICENSING
   nhraLicenseNo?: string;
@@ -78,6 +79,7 @@ export interface Employee {
   pharmacist_id?: string;
   assigned_vehicles?: string[]; // Fleet motorcycles / bike numbers e.g. ["M-101", "M-102"]
   salary_matrix?: EmployeeSalaryMatrix;
+  hire_date?: string | null;
   created_at?: string;
   updated_at?: string;
   assignments?: EmployeeBranchAssignment[];
@@ -448,14 +450,14 @@ export const workforceService = {
           wp_expiry_date: emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || emp.salary_matrix?.visaExpiryDate || undefined,
           phone: emp.phone,
           email: emp.email,
-          gender: emp.gender,
-          visa_type: emp.visa_type,
+          gender: emp.salary_matrix?.gender ?? emp.gender,
+          visa_type: emp.salary_matrix?.visaType ?? emp.visa_type,
           nationality: emp.nationality || emp.salary_matrix?.nationality || undefined,
           status: emp.status || 'Active',
           notes: emp.notes,
           driver_id: emp.driver_id,
           pharmacist_id: emp.pharmacist_id,
-          assigned_vehicles: Array.isArray(emp.assigned_vehicles) ? emp.assigned_vehicles : (emp.assigned_vehicles ? String(emp.assigned_vehicles).split(',').map((s: string) => s.trim()).filter(Boolean) : []),
+          assigned_vehicles: emp.salary_matrix?.assigned_vehicles ?? (Array.isArray(emp.assigned_vehicles) ? emp.assigned_vehicles : (emp.assigned_vehicles ? String(emp.assigned_vehicles).split(',').map((s: string) => s.trim()).filter(Boolean) : [])),
           salary_matrix: emp.salary_matrix ? {
             ...emp.salary_matrix,
             expatPpExpiryDate: emp.salary_matrix.expatPpExpiryDate || emp.salary_matrix.ppExpiryDate || emp.passport_expiry_date || undefined,
@@ -473,32 +475,22 @@ export const workforceService = {
       console.warn('Employees table fetch skipped:', e);
     }
 
-    // Merge local storage records, giving precedence to local updates
+    // Keep local assignments and offline records without replacing fetched employee data.
     const rawLocal = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (rawLocal) {
       try {
         const localList: Employee[] = JSON.parse(rawLocal);
-        const map = new Map<string, Employee>();
-        baseEmployees.forEach(e => map.set(e.id, e));
-        localList.forEach(e => {
-          const mergedNat = e.nationality || e.salary_matrix?.nationality;
-          map.set(e.id, {
-            ...e,
-            passport_number: e.passport_number || e.salary_matrix?.expatPp || map.get(e.id)?.passport_number,
-            passport_expiry_date: e.passport_expiry_date || e.salary_matrix?.expatPpExpiryDate || e.salary_matrix?.ppExpiryDate || map.get(e.id)?.passport_expiry_date,
-            wp_expiry_date: e.wp_expiry_date || e.salary_matrix?.wpExpiryDate || e.salary_matrix?.visaExpiryDate || map.get(e.id)?.wp_expiry_date,
-            nationality: mergedNat || (map.get(e.id)?.nationality),
-            salary_matrix: e.salary_matrix ? {
-              ...e.salary_matrix,
-              expatPpExpiryDate: e.salary_matrix.expatPpExpiryDate || e.salary_matrix.ppExpiryDate || e.passport_expiry_date || (map.get(e.id)?.salary_matrix?.expatPpExpiryDate),
-              ppExpiryDate: e.salary_matrix.ppExpiryDate || e.salary_matrix.expatPpExpiryDate || e.passport_expiry_date || (map.get(e.id)?.salary_matrix?.ppExpiryDate),
-              wpExpiryDate: e.salary_matrix.wpExpiryDate || e.salary_matrix.visaExpiryDate || e.wp_expiry_date || (map.get(e.id)?.salary_matrix?.wpExpiryDate),
-              visaExpiryDate: e.salary_matrix.visaExpiryDate || e.salary_matrix.wpExpiryDate || e.wp_expiry_date || (map.get(e.id)?.salary_matrix?.visaExpiryDate),
-              nationality: mergedNat || e.salary_matrix.nationality || (map.get(e.id)?.salary_matrix?.nationality)
-            } : map.get(e.id)?.salary_matrix
-          });
+        const byId = new Map(baseEmployees.map(employee => [employee.id, employee]));
+        const serverCodes = new Set(baseEmployees.map(employee => employee.code));
+        localList.forEach(cached => {
+          const employee = byId.get(cached.id);
+          if (employee) {
+            employee.assignments = employee.assignments?.length ? employee.assignments : cached.assignments;
+          } else if (!serverCodes.has(cached.code)) {
+            byId.set(cached.id, cached);
+          }
         });
-        baseEmployees = Array.from(map.values());
+        baseEmployees = Array.from(byId.values());
       } catch (e) {
         console.error(e);
       }
@@ -524,202 +516,130 @@ export const workforceService = {
     emp: Partial<Employee> & { full_name: string; category: StaffCategory },
     assignments: EmployeeBranchAssignment[] = []
   ): Promise<Employee> {
-    const isEdit = Boolean(emp.id);
-    let savedEmp: Employee | null = null;
+    const syntheticId = /^(emp|drv|phm)-/.test(emp.id ?? '');
+    let driverId = emp.driver_id ?? (emp.id?.startsWith('drv-') ? emp.id.slice(4) : undefined);
+    let pharmacistId = emp.pharmacist_id ?? (emp.id?.startsWith('phm-') ? emp.id.slice(4) : undefined);
 
-    const empId = emp.id || `emp-${Date.now()}`;
-    const finalCode = emp.code || 'W001';
+    const findEmployee = async (column: string, value: string) => {
+      const { data, error } = await supabaseClient.from('employees')
+        .select('id,code,category,driver_id,pharmacist_id,salary_matrix')
+        .eq(column, value).maybeSingle();
+      if (error) throw error;
+      return data;
+    };
 
-    let driverId = emp.driver_id || (emp.id?.startsWith('drv-') ? emp.id.replace('drv-', '') : undefined);
-    let pharmacistId = emp.pharmacist_id || (emp.id?.startsWith('phm-') ? emp.id.replace('phm-', '') : undefined);
+    let existing = null;
+    if (emp.id && !syntheticId) {
+      existing = await findEmployee('id', emp.id);
+      if (!existing) throw new Error('Employee record was not found or is not accessible.');
+    } else if (syntheticId) {
+      if (pharmacistId) existing = await findEmployee('pharmacist_id', pharmacistId);
+      else if (driverId) existing = await findEmployee('driver_id', driverId);
+      if (!existing && emp.code) {
+        existing = await findEmployee('code', emp.code);
+        if (existing && (existing.category !== emp.category ||
+          (pharmacistId && existing.pharmacist_id && existing.pharmacist_id !== pharmacistId) ||
+          (driverId && existing.driver_id && existing.driver_id !== driverId))) {
+          throw new Error('Employee code is already in use.');
+        }
+      }
+    }
 
-    // 1. Try syncing with delivery_drivers table if Driver
+    driverId ??= existing?.driver_id ?? undefined;
+    pharmacistId ??= existing?.pharmacist_id ?? undefined;
+    const code = emp.code || existing?.code || 'W001';
+    const status = emp.status || 'Active';
+
     if (emp.category === 'Driver') {
-      try {
-        const payload: any = {
-          name: emp.full_name,
-          driver_code: finalCode.trim().toUpperCase(),
-          phone: emp.phone || null,
-          notes: `Synced from HR Master Directory [${finalCode}]`,
-          is_active: emp.status === 'Active'
-        };
-        if (driverId) payload.id = driverId;
-
-        const { data: driverRow, error: driverError } = await supabaseClient
-          .from('delivery_drivers')
-          .upsert(payload)
-          .select()
-          .maybeSingle();
-
-        if (driverError) throw driverError;
-        if (!driverRow) throw new Error('Driver synchronization returned no record.');
-
-        driverId = String(driverRow.id);
-      } catch (e) {
-        console.error('Driver synchronization failed:', e);
-        throw new Error(`Could not save driver ${finalCode}: ${(e as Error)?.message || 'driver code synchronization failed'}`);
-      }
-    }
-
-    // 2. Try syncing with pharmacists table if Pharmacist
-    if (emp.category === 'Pharmacist') {
-      try {
-        const payload: any = {
-          code: finalCode,
-          name: emp.full_name,
-          is_active: emp.status === 'Active'
-        };
-        if (pharmacistId) payload.id = pharmacistId;
-
-        const { data: pharmRow } = await supabaseClient
-          .from('pharmacists')
-          .upsert(payload)
-          .select()
-          .maybeSingle();
-
-        if (pharmRow) {
-          pharmacistId = String(pharmRow.id);
-        }
-      } catch (e) {
-        console.warn('Pharmacist table upsert ignored:', e);
-      }
-    }
-
-    // 3. Try saving to employees table in Supabase
-    try {
-      const isInactiveStatus = emp.status && emp.status !== 'Active';
-      const assignedVehiclesToSave = isInactiveStatus ? [] : (emp.assigned_vehicles || []);
-
-      const payload = {
-        code: finalCode,
-        full_name: emp.full_name,
-        category: emp.category,
-        cpr_number: emp.cpr_number || null,
-        passport_number: emp.passport_number || emp.salary_matrix?.expatPp || null,
-        passport_expiry_date: emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || emp.salary_matrix?.ppExpiryDate || null,
-        wp_expiry_date: emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || emp.salary_matrix?.visaExpiryDate || null,
+      const { data, error } = await supabaseClient.from('delivery_drivers').upsert({
+        ...(driverId ? { id: driverId } : {}),
+        name: emp.full_name,
+        driver_code: code.trim().toUpperCase(),
         phone: emp.phone || null,
-        email: emp.email || null,
-        gender: emp.gender || null,
-        visa_type: emp.visa_type || null,
-        nationality: emp.nationality || emp.salary_matrix?.nationality || null,
-        status: emp.status || 'Active',
-        notes: emp.notes || null,
-        driver_id: driverId || null,
-        pharmacist_id: pharmacistId || null,
-        assigned_vehicles: assignedVehiclesToSave,
-        salary_matrix: emp.salary_matrix ? {
-          ...emp.salary_matrix,
-          expatPpExpiryDate: emp.salary_matrix.expatPpExpiryDate || emp.salary_matrix.ppExpiryDate || emp.passport_expiry_date || undefined,
-          ppExpiryDate: emp.salary_matrix.ppExpiryDate || emp.salary_matrix.expatPpExpiryDate || emp.passport_expiry_date || undefined,
-          wpExpiryDate: emp.salary_matrix.wpExpiryDate || emp.salary_matrix.visaExpiryDate || emp.wp_expiry_date || undefined,
-          visaExpiryDate: emp.salary_matrix.visaExpiryDate || emp.salary_matrix.wpExpiryDate || emp.wp_expiry_date || undefined,
-          nationality: emp.nationality || emp.salary_matrix.nationality || undefined
-        } : null,
-        updated_at: new Date().toISOString()
-      };
-
-      if (isEdit && emp.id && !emp.id.startsWith('emp-') && !emp.id.startsWith('drv-') && !emp.id.startsWith('phm-')) {
-        const { data, error } = await supabaseClient
-          .from('employees')
-          .update(payload)
-          .eq('id', emp.id)
-          .select()
-          .maybeSingle();
-        if (!error && data) {
-          savedEmp = {
-            ...data,
-            passport_number: emp.passport_number || emp.salary_matrix?.expatPp || data.passport_number,
-            passport_expiry_date: emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || data.passport_expiry_date,
-            wp_expiry_date: emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || data.wp_expiry_date,
-            nationality: emp.nationality || emp.salary_matrix?.nationality || data.nationality,
-            assigned_vehicles: emp.assigned_vehicles || data.assigned_vehicles || [],
-            salary_matrix: emp.salary_matrix ? {
-              ...emp.salary_matrix,
-              expatPpExpiryDate: emp.salary_matrix.expatPpExpiryDate || emp.salary_matrix.ppExpiryDate || emp.passport_expiry_date || undefined,
-              ppExpiryDate: emp.salary_matrix.ppExpiryDate || emp.salary_matrix.expatPpExpiryDate || emp.passport_expiry_date || undefined,
-              wpExpiryDate: emp.salary_matrix.wpExpiryDate || emp.salary_matrix.visaExpiryDate || emp.wp_expiry_date || undefined,
-              visaExpiryDate: emp.salary_matrix.visaExpiryDate || emp.salary_matrix.wpExpiryDate || emp.wp_expiry_date || undefined,
-              nationality: emp.nationality || emp.salary_matrix.nationality || undefined
-            } : undefined,
-            assignments
-          };
-        }
-      } else {
-        const { data, error } = await supabaseClient
-          .from('employees')
-          .insert(payload)
-          .select()
-          .maybeSingle();
-        if (!error && data) {
-          savedEmp = {
-            ...data,
-            passport_number: emp.passport_number || emp.salary_matrix?.expatPp || data.passport_number,
-            passport_expiry_date: emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || data.passport_expiry_date,
-            wp_expiry_date: emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || data.wp_expiry_date,
-            nationality: emp.nationality || emp.salary_matrix?.nationality || data.nationality,
-            assigned_vehicles: emp.assigned_vehicles || data.assigned_vehicles || [],
-            salary_matrix: emp.salary_matrix ? {
-              ...emp.salary_matrix,
-              expatPpExpiryDate: emp.salary_matrix.expatPpExpiryDate || emp.salary_matrix.ppExpiryDate || emp.passport_expiry_date || undefined,
-              ppExpiryDate: emp.salary_matrix.ppExpiryDate || emp.salary_matrix.expatPpExpiryDate || emp.passport_expiry_date || undefined,
-              wpExpiryDate: emp.salary_matrix.wpExpiryDate || emp.salary_matrix.visaExpiryDate || emp.wp_expiry_date || undefined,
-              visaExpiryDate: emp.salary_matrix.visaExpiryDate || emp.salary_matrix.wpExpiryDate || emp.wp_expiry_date || undefined,
-              nationality: emp.nationality || emp.salary_matrix.nationality || undefined
-            } : undefined,
-            assignments
-          };
-        }
-      }
-    } catch (e) {
-      console.warn('Employees table write failed:', e);
+        notes: `Synced from HR Master Directory [${code}]`,
+        is_active: status === 'Active'
+      }).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Driver synchronization returned no record.');
+      driverId = data.id;
     }
 
-    // 4. Always update Local Storage as fallback / backup guarantee
-    const newRecord: Employee = savedEmp || {
-      id: empId,
-      code: finalCode,
+    if (emp.category === 'Pharmacist') {
+      const { data, error } = await supabaseClient.from('pharmacists').upsert({
+        ...(pharmacistId ? { id: pharmacistId } : {}),
+        code,
+        name: emp.full_name,
+        is_active: status === 'Active'
+      }).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Pharmacist synchronization returned no record.');
+      pharmacistId = data.id;
+    }
+
+    const salaryMatrix: EmployeeSalaryMatrix = { ...existing?.salary_matrix, ...emp.salary_matrix };
+    const passportExpiry = emp.passport_expiry_date ?? emp.salary_matrix?.expatPpExpiryDate ??
+      emp.salary_matrix?.ppExpiryDate;
+    const workPermitExpiry = emp.wp_expiry_date ?? emp.salary_matrix?.wpExpiryDate ??
+      emp.salary_matrix?.visaExpiryDate;
+    if (emp.passport_number !== undefined) salaryMatrix.expatPp = emp.passport_number;
+    if (passportExpiry !== undefined) {
+      salaryMatrix.expatPpExpiryDate = passportExpiry;
+      salaryMatrix.ppExpiryDate = passportExpiry;
+    }
+    if (workPermitExpiry !== undefined) {
+      salaryMatrix.wpExpiryDate = workPermitExpiry;
+      salaryMatrix.visaExpiryDate = workPermitExpiry;
+    }
+    if (emp.gender !== undefined) salaryMatrix.gender = emp.gender;
+    if (emp.visa_type !== undefined) salaryMatrix.visaType = emp.visa_type;
+    if (emp.nationality !== undefined) salaryMatrix.nationality = emp.nationality;
+    salaryMatrix.assigned_vehicles = status === 'Active'
+      ? emp.assigned_vehicles ?? salaryMatrix.assigned_vehicles ?? []
+      : [];
+
+    const payload = {
+      code,
       full_name: emp.full_name,
       category: emp.category,
-      cpr_number: emp.cpr_number,
-      passport_number: emp.passport_number || emp.salary_matrix?.expatPp,
-      passport_expiry_date: emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || emp.salary_matrix?.ppExpiryDate,
-      wp_expiry_date: emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || emp.salary_matrix?.visaExpiryDate,
-      phone: emp.phone,
-      email: emp.email,
-      gender: emp.gender,
-      visa_type: emp.visa_type,
-      nationality: emp.nationality || emp.salary_matrix?.nationality || undefined,
-      status: emp.status || 'Active',
-      notes: emp.notes,
-      driver_id: driverId,
-      pharmacist_id: pharmacistId,
-      assigned_vehicles: emp.assigned_vehicles || [],
-      salary_matrix: emp.salary_matrix ? {
-        ...emp.salary_matrix,
-        expatPpExpiryDate: emp.salary_matrix.expatPpExpiryDate || emp.salary_matrix.ppExpiryDate || emp.passport_expiry_date || undefined,
-        ppExpiryDate: emp.salary_matrix.ppExpiryDate || emp.salary_matrix.expatPpExpiryDate || emp.passport_expiry_date || undefined,
-        wpExpiryDate: emp.salary_matrix.wpExpiryDate || emp.salary_matrix.visaExpiryDate || emp.wp_expiry_date || undefined,
-        visaExpiryDate: emp.salary_matrix.visaExpiryDate || emp.salary_matrix.wpExpiryDate || emp.wp_expiry_date || undefined,
-        nationality: emp.nationality || emp.salary_matrix.nationality || undefined
-      } : undefined,
+      status,
+      cpr_number: emp.cpr_number || null,
+      phone: emp.phone || null,
+      email: emp.email || null,
+      notes: emp.notes || null,
+      driver_id: driverId || null,
+      pharmacist_id: pharmacistId || null,
+      salary_matrix: salaryMatrix,
+      ...(emp.hire_date !== undefined ? { hire_date: emp.hire_date } : {})
+    };
+    const employees = supabaseClient.from('employees');
+    const write = existing ? employees.update(payload).eq('id', existing.id) : employees.insert(payload);
+    const { data, error } = await write.select().maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('Employee save returned no record.');
+
+    const matrix = data.salary_matrix ?? {};
+    const saved: Employee = {
+      ...data,
+      passport_number: matrix.expatPp,
+      passport_expiry_date: matrix.expatPpExpiryDate ?? matrix.ppExpiryDate,
+      wp_expiry_date: matrix.wpExpiryDate ?? matrix.visaExpiryDate,
+      gender: matrix.gender,
+      visa_type: matrix.visaType,
+      nationality: matrix.nationality,
+      assigned_vehicles: matrix.assigned_vehicles ?? [],
       assignments
     };
 
-    // Clear any deletion flag if re-saving this employee
-    this.unmarkDeleted([emp.id, finalCode, driverId, pharmacistId]);
-
-    const currentRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    let currentList: Employee[] = currentRaw ? JSON.parse(currentRaw) : [];
-    const exists = currentList.some(e => e.id === newRecord.id);
-    if (exists) {
-      currentList = currentList.map(e => (e.id === newRecord.id ? newRecord : e));
-    } else {
-      currentList = [newRecord, ...currentList];
+    try {
+      this.unmarkDeleted([emp.id, saved.id, code, driverId, pharmacistId]);
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      const cached: Employee[] = raw ? JSON.parse(raw) : [];
+      const remaining = cached.filter(row => row.id !== saved.id && row.id !== emp.id);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([saved, ...remaining]));
+    } catch (error) {
+      console.warn('Employee saved but Workforce cache could not be refreshed:', error);
     }
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(currentList));
-
-    return newRecord;
+    return saved;
   },
 
   async deleteEmployee(id: string, emp?: Employee): Promise<boolean> {

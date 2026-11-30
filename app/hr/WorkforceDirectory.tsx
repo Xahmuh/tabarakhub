@@ -253,8 +253,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     const pp = emp.passport_number || emp.salary_matrix?.expatPp || '';
     const ppExp = emp.passport_expiry_date || emp.salary_matrix?.expatPpExpiryDate || emp.salary_matrix?.ppExpiryDate || '';
     const wpExp = emp.wp_expiry_date || emp.salary_matrix?.wpExpiryDate || emp.salary_matrix?.visaExpiryDate || '';
-    const nhraLic = emp.salary_matrix?.nhraLicenseNo || (emp.category === 'Pharmacist' ? `NHRA-PH-${emp.code}` : '');
-    const nhraExp = emp.salary_matrix?.nhraExpiryDate || (emp.category === 'Pharmacist' ? '2026-12-31' : '');
+    const nhraLic = emp.salary_matrix?.nhraLicenseNo ?? '';
+    const nhraExp = emp.salary_matrix?.nhraExpiryDate ?? '';
 
     setQuickPassport(pp);
     setQuickPpExpiry(ppExp);
@@ -296,13 +296,13 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
         updated_at: new Date().toISOString()
       };
 
-      await workforceService.saveEmployee(updatedEmp);
+      const saved = await workforceService.saveEmployee(updatedEmp, updatedEmp.assignments);
 
-      setEmployees(prev => prev.map(emp => emp.id === updatedEmp.id ? updatedEmp : emp));
+      setEmployees(prev => prev.map(emp => emp.id === updatedEmp.id ? saved : emp));
 
       // Direct live synchronization with Expiries & Compliance Control (operationalRenewalService)
       try {
-        await operationalRenewalService.syncEmployeeCompliance(updatedEmp, {
+        await operationalRenewalService.syncEmployeeCompliance(saved, {
           wpDurationMonths: selectedWpPresetMonths || undefined,
           user: { id: 'hr-admin', name: 'HR Compliance Management' }
         });
