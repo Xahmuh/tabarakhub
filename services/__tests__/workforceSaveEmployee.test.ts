@@ -1,0 +1,226 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+import { test, type TestContext } from 'node:test';
+import { supabaseClient } from '../../lib/supabaseClient';
+import { workforceService } from '../workforceService';
+
+const employeeId = '00000000-0000-4000-8000-000000000001';
+const pharmacistId = '00000000-0000-4000-8000-000000000002';
+const pharmacist = {
+  id: employeeId, code: 'E001', full_name: 'Test Pharmacist',
+  category: 'Pharmacist' as const, status: 'Active' as const, pharmacist_id: pharmacistId,
+};
+const synthetic = { ...pharmacist, id: `phm-${pharmacistId}` };
+
+type Row = Record<string, unknown>;
+type Call = {
+  table: string;
+  operation: 'read' | 'upsert' | 'update' | 'insert';
+  filter?: [string, string];
+  payload?: Row;
+};
+
+function mockClient(t: TestContext, rows: Row[], writeResult?: { data: null; error: unknown },
+  syncError?: Error
+) {
+  const calls: Call[] = [];
+  t.mock.method(supabaseClient, 'from', (table: string) => {
+    const call: Call = { table, operation: 'read' };
+    const query = {
+      select() { return this; },
+      eq(column: string, value: string) { call.filter = [column, value]; return this; },
+      upsert(payload: Row) { call.operation = 'upsert'; call.payload = payload; return this; },
+      update(payload: Row) { call.operation = 'update'; call.payload = payload; return this; },
+      insert(payload: Row) { call.operation = 'insert'; call.payload = payload; return this; },
+      async maybeSingle() {
+        calls.push(call);
+        if ((table === 'pharmacists' || table === 'delivery_drivers') && call.operation === 'upsert') {
+          return syncError ? { data: null, error: syncError } : { data: { id: pharmacistId }, error: null };
+        }
+        assert.equal(table, 'employees');
+        const filter = call.filter;
+        const row = filter && rows.find(item => item[filter[0]] === filter[1]);
+        if (call.operation === 'read') return { data: row ?? null, error: null };
+        return writeResult ?? { data: { ...row, ...call.payload, id: row?.id ?? employeeId }, error: null };
+      }
+    };
+    return query;
+  });
+
+  const storage = new Map<string, string>();
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    }
+  });
+  t.after(() => {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+  return {
+    calls,
+    storage,
+    writes: () => calls.filter(call => call.table === 'employees' && call.operation !== 'read')
+  };
+}
+
+test('UUID pharmacist updates by UUID with live columns and JSON-only extras', async t => {
+  const db = mockClient(t, [pharmacist]);
+  const saved = await workforceService.saveEmployee({
+    ...pharmacist, passport_number: 'TEST-PP', passport_expiry_date: '2030-01-01',
+    wp_expiry_date: '2030-02-01', gender: 'Female', visa_type: 'Flexi',
+    assigned_vehicles: ['TEST-BIKE'], hire_date: '2020-01-01',
+    salary_matrix: { nhraLicenseNo: 'TEST-NHRA', nhraExpiryDate: '2030-03-01' }
+  });
+  const [write] = db.writes();
+  assert.equal(db.writes().length, 1);
+  assert.equal(write.operation, 'update');
+  assert.deepEqual(write.filter, ['id', employeeId]);
+  assert.deepEqual(Object.keys(write.payload!).sort(), [
+    'code', 'full_name', 'category', 'status', 'cpr_number', 'phone',
+    'email', 'notes', 'driver_id', 'pharmacist_id', 'salary_matrix', 'hire_date'
+  ].sort());
+  assert.deepEqual(saved.salary_matrix, {
+    nhraLicenseNo: 'TEST-NHRA', nhraExpiryDate: '2030-03-01', expatPp: 'TEST-PP',
+    expatPpExpiryDate: '2030-01-01', ppExpiryDate: '2030-01-01',
+    wpExpiryDate: '2030-02-01', visaExpiryDate: '2030-02-01',
+    gender: 'Female', visaType: 'Flexi', assigned_vehicles: ['TEST-BIKE']
+  });
+});
+
+test('phm- with a linked employee updates that UUID', async t => {
+  const db = mockClient(t, [pharmacist]);
+  assert.equal((await workforceService.saveEmployee(synthetic)).id, employeeId);
+  assert.deepEqual(db.calls[0].filter, ['pharmacist_id', pharmacistId]);
+  assert.deepEqual(db.writes().map(w => [w.operation, w.filter]), [['update', ['id', employeeId]]]);
+});
+
+test('phm- with no link resolves an employee by code', async t => {
+  const db = mockClient(t, [{ ...pharmacist, pharmacist_id: null }]);
+  await workforceService.saveEmployee(synthetic);
+  assert.deepEqual(db.calls.slice(0, 2).map(call => call.filter), [
+    ['pharmacist_id', pharmacistId], ['code', pharmacist.code]
+  ]);
+  assert.equal(db.writes()[0].operation, 'update');
+});
+
+test('phm- with no matching employee performs one linked insert', async t => {
+  const db = mockClient(t, []);
+  const saved = await workforceService.saveEmployee(synthetic);
+  assert.equal(saved.id, employeeId);
+  assert.equal(db.writes().length, 1);
+  const [write] = db.writes();
+  assert.equal(write.operation, 'insert');
+  assert.equal(Array.isArray(write.payload), false);
+  assert.equal(write.payload?.pharmacist_id, pharmacistId);
+  assert.equal('id' in write.payload!, false);
+});
+
+for (const [name, error, message] of [
+  ['RLS rejection', { code: '42501', message: 'violates row-level security policy' }, /row-level security/],
+  ['zero-row result', null, /save returned no record/],
+  ['duplicate code', { code: '23505', message: 'duplicate key violates employees_code_key' }, /employees_code_key/]
+] as const) {
+  test(`${name} is surfaced and leaves the cache alone`, async t => {
+    const db = mockClient(t, [pharmacist], { data: null, error });
+    await assert.rejects(workforceService.saveEmployee(pharmacist), { message });
+    assert.equal(db.writes().length, 1);
+    assert.equal(db.storage.size, 0);
+  });
+}
+
+test('clearing NHRA fields preserves unrelated JSON, including unknown keys', async t => {
+  const db = mockClient(t, [{
+    ...pharmacist,
+    salary_matrix: {
+      nhraLicenseNo: 'OLD', nhraExpiryDate: '2030-03-01', housing: 75,
+      customField: { enabled: true }
+    }
+  }]);
+  const saved = await workforceService.saveEmployee({
+    ...pharmacist, salary_matrix: { nhraLicenseNo: '', nhraExpiryDate: '' }
+  });
+  assert.deepEqual(db.writes()[0].payload?.salary_matrix, {
+    nhraLicenseNo: '', nhraExpiryDate: '', housing: 75,
+    customField: { enabled: true }, assigned_vehicles: []
+  });
+  assert.equal(saved.salary_matrix?.nhraLicenseNo, '');
+  assert.equal(saved.salary_matrix?.nhraExpiryDate, '');
+});
+
+for (const [category, table] of [
+  ['Pharmacist', 'pharmacists'],
+  ['Driver', 'delivery_drivers']
+] as const) {
+  test(`${category} sync rejection prevents employee writes and preserves the cache`, async t => {
+    const error = new Error(`${table} sync rejected`);
+    const employee = { ...pharmacist, category };
+    const db = mockClient(t, [employee], undefined, error);
+    db.storage.set('tabarak_hr_workforce_directory_v1', '[]');
+    const before = new Map(db.storage);
+
+    await assert.rejects(workforceService.saveEmployee(employee), error);
+    assert.deepEqual(db.calls.map(call => [call.table, call.operation]), [
+      ['employees', 'read'], [table, 'upsert']
+    ]);
+    assert.equal(db.writes().length, 0);
+    assert.deepEqual(db.storage, before);
+  });
+}
+
+test('code linked to a different pharmacist prevents writes and preserves the cache', async t => {
+  const db = mockClient(t, [{ ...pharmacist, pharmacist_id: employeeId }]);
+  db.storage.set('tabarak_hr_workforce_directory_v1', '[]');
+  const before = new Map(db.storage);
+
+  await assert.rejects(workforceService.saveEmployee(synthetic), /Employee code is already in use/);
+  assert.deepEqual(db.calls.map(call => [call.operation, call.filter]), [
+    ['read', ['pharmacist_id', pharmacistId]], ['read', ['code', pharmacist.code]]
+  ]);
+  assert.equal(db.writes().length, 0);
+  assert.deepEqual(db.storage, before);
+});
+
+test('WorkforceDirectory quick edit leaves employee state alone after a rejected save', async t => {
+  const source = readFileSync(new URL('../../app/hr/WorkforceDirectory.tsx', import.meta.url), 'utf8');
+  const file = ts.createSourceFile('WorkforceDirectory.tsx', source, ts.ScriptTarget.Latest, true);
+  function findHandler(node: ts.Node): ts.ArrowFunction | undefined {
+    if (ts.isVariableDeclaration(node) && node.name.getText(file) === 'handleSaveQuickCompliance' &&
+        node.initializer && ts.isArrowFunction(node.initializer)) {
+      return node.initializer;
+    }
+    return node.forEachChild(findHandler);
+  }
+
+  const handler = findHandler(file);
+  assert.ok(handler);
+  // Execute the real callback with mocked closure values, without rendering React.
+  const { outputText } = ts.transpileModule(`const handler = ${handler.getText(file)};`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 }
+  });
+  const setEmployees = t.mock.fn();
+  const setQuickComplianceEmp = t.mock.fn();
+  const setQuickComplianceLoading = t.mock.fn();
+  const showToast = t.mock.fn();
+  const db = mockClient(t, [pharmacist], {
+    data: null, error: { message: 'violates row-level security policy' }
+  });
+  const globals = {
+    workforceService, setEmployees, setQuickComplianceEmp, setQuickComplianceLoading, showToast,
+    quickComplianceEmp: pharmacist, isRtl: false,
+    quickPassport: '', quickPpExpiry: '', quickWpExpiry: '', quickNhraLicense: 'TEST-NHRA', quickNhraExpiry: ''
+  };
+  const run = new Function(...Object.keys(globals), `${outputText}
+return handler;`)(...Object.values(globals));
+  await run();
+
+  assert.equal(db.writes().length, 1);
+  assert.equal(setEmployees.mock.callCount(), 0);
+  assert.equal(setQuickComplianceEmp.mock.callCount(), 0);
+  assert.deepEqual(setQuickComplianceLoading.mock.calls.map(call => call.arguments), [[true], [false]]);
+  assert.deepEqual(showToast.mock.calls.map(call => call.arguments), [['violates row-level security policy', 'error']]);
+});

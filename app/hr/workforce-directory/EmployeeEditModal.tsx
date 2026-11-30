@@ -300,8 +300,8 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
       setFormExpatPpExpiry(sm.expatPpExpiryDate || sm.ppExpiryDate || emp.passport_expiry_date || '');
       setFormWpExpiry(sm.wpExpiryDate || sm.visaExpiryDate || emp.wp_expiry_date || '');
       setFormIban(sm.iban || '');
-      setFormNhraLicenseNo(sm.nhraLicenseNo || (cat === 'Pharmacist' ? `NHRA-PH-${emp.code}` : ''));
-      setFormNhraExpiryDate(sm.nhraExpiryDate || (cat === 'Pharmacist' ? '2026-12-31' : ''));
+      setFormNhraLicenseNo(sm.nhraLicenseNo ?? '');
+      setFormNhraExpiryDate(sm.nhraExpiryDate ?? '');
       setFormBasicSalary(sm.basicSalary !== undefined ? String(sm.basicSalary) : '0');
       setFormHousing(sm.housing !== undefined ? String(sm.housing) : '0');
       setFormTransportation(sm.transportation !== undefined ? String(sm.transportation) : '0');
@@ -447,8 +447,8 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
             visaType: formVisaType,
             nationality: formNationality.trim() || undefined,
             iban: formIban.trim() || undefined,
-            nhraLicenseNo: formNhraLicenseNo.trim() || undefined,
-            nhraExpiryDate: formNhraExpiryDate.trim() || undefined,
+            nhraLicenseNo: formNhraLicenseNo.trim(),
+            nhraExpiryDate: formNhraExpiryDate.trim(),
             totalSalary: computedTotalSalary,
             basicSalary: parseFloat(formBasicSalary) || 0,
             housing: parseFloat(formHousing) || 0,
