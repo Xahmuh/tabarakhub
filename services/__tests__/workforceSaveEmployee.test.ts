@@ -3,12 +3,13 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { test, type TestContext } from 'node:test';
 import { supabaseClient } from '../../lib/supabaseClient';
-import { workforceService } from '../workforceService';
+import { buildEmployeeMatrixPatch, employeeMatrixInput } from '../../app/hr/workforce-directory/employeeMatrixPatch';
+import { workforceService, type EmployeeSalaryMatrix } from '../workforceService';
 
 const employeeId = '00000000-0000-4000-8000-000000000001';
 const pharmacistId = '00000000-0000-4000-8000-000000000002';
 const pharmacist = {
-  id: employeeId, code: 'E001', full_name: 'Test Pharmacist',
+  id: employeeId, code: 'TEST-PHARMACIST', full_name: 'Test Pharmacist',
   category: 'Pharmacist' as const, status: 'Active' as const, pharmacist_id: pharmacistId,
 };
 const synthetic = { ...pharmacist, id: `phm-${pharmacistId}` };
@@ -146,7 +147,7 @@ test('clearing NHRA fields preserves unrelated JSON, including unknown keys', as
   });
   assert.deepEqual(db.writes()[0].payload?.salary_matrix, {
     nhraLicenseNo: '', nhraExpiryDate: '', housing: 75,
-    customField: { enabled: true }, assigned_vehicles: []
+    customField: { enabled: true }
   });
   assert.equal(saved.salary_matrix?.nhraLicenseNo, '');
   assert.equal(saved.salary_matrix?.nhraExpiryDate, '');
@@ -210,7 +211,7 @@ test('WorkforceDirectory quick edit leaves employee state alone after a rejected
     data: null, error: { message: 'violates row-level security policy' }
   });
   const globals = {
-    workforceService, setEmployees, setQuickComplianceEmp, setQuickComplianceLoading, showToast,
+    workforceService, buildEmployeeMatrixPatch, employeeMatrixInput, setEmployees, setQuickComplianceEmp, setQuickComplianceLoading, showToast,
     quickComplianceEmp: pharmacist, isRtl: false,
     quickPassport: '', quickPpExpiry: '', quickWpExpiry: '', quickNhraLicense: 'TEST-NHRA', quickNhraExpiry: ''
   };
@@ -223,4 +224,51 @@ return handler;`)(...Object.values(globals));
   assert.equal(setQuickComplianceEmp.mock.callCount(), 0);
   assert.deepEqual(setQuickComplianceLoading.mock.calls.map(call => call.arguments), [[true], [false]]);
   assert.deepEqual(showToast.mock.calls.map(call => call.arguments), [['violates row-level security policy', 'error']]);
+});
+
+const protectedFields = [
+  'iban', 'totalSalary', 'basicSalary', 'housing', 'transportation',
+  'totalFixed', 'jobResponsibilityBonus', 'longShiftIncentive', 'totalVariable',
+  'gosi1Pct', 'ewaFees', 'othersDeduction', 'payrollDedLoan', 'totalDeductions', 'netSalary'
+];
+
+test('NHRA-only edits preserve null, empty and partial stored matrices under the current trigger comparison', async t => {
+  const partial = { basicSalary: 0, housing: 0, legacy: { nested: true }, ppExpiryDate: null };
+  for (const [label, matrix] of [['null', null], ['empty', {}], ['partial', partial]] as const) {
+    await t.test(label, async fixture => {
+    const row = { ...pharmacist, salary_matrix: matrix };
+    const input = employeeMatrixInput({ ...pharmacist, salary_matrix: (matrix ?? undefined) as EmployeeSalaryMatrix | undefined });
+    const patch = buildEmployeeMatrixPatch(input, { ...input, nhraLicenseNo: 'TEST-NHRA' });
+    assert.deepEqual(patch, { nhraLicenseNo: 'TEST-NHRA' });
+    // Return the selected fixture on the read while retaining the write recorder.
+    const nested = mockClient(fixture, [row]);
+    await workforceService.saveEmployee({ ...pharmacist, salary_matrix: patch });
+    const saved = JSON.parse(JSON.stringify(nested.writes()[0].payload?.salary_matrix));
+    for (const key of protectedFields) {
+      assert.deepEqual(saved[key], (matrix as Record<string, unknown> | null)?.[key], key);
+    }
+    delete saved.nhraLicenseNo;
+    assert.equal(JSON.stringify(saved), JSON.stringify(matrix ?? {}));
+    });
+  }
+});
+
+test('explicit salary edits recalculate affected totals and explicit clears remove their key', async t => {
+  const matrix = { housing: 0, nhraLicenseNo: 'TEST-NHRA', totalVariable: 0 };
+  const row = { ...pharmacist, salary_matrix: matrix };
+  const before = employeeMatrixInput(row);
+  const edit = buildEmployeeMatrixPatch(before, { ...before, housing: '1' });
+  assert.deepEqual(edit, { housing: 1, totalFixed: 1, totalSalary: 1, netSalary: 1 });
+  const db = mockClient(t, [row]);
+  const clear = buildEmployeeMatrixPatch(before, { ...before, housing: '', nhraLicenseNo: '' });
+  await workforceService.saveEmployee({ ...pharmacist, salary_matrix: clear });
+  const payload = JSON.parse(JSON.stringify(db.writes()[0].payload?.salary_matrix));
+  assert.equal(Object.hasOwn(payload, 'housing'), false);
+  assert.equal(payload.nhraLicenseNo, '');
+  assert.equal(payload.totalVariable, 0);
+});
+
+test('the Workforce profile never substitutes a generated NHRA number or expiry for missing data', () => {
+  const directory = readFileSync(new URL('../../app/hr/WorkforceDirectory.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(directory, /NHRA-PH-\$\{emp\.code\}|nhraExpiryDate\s*\|\|\s*['"]2026-12-31/);
 });
