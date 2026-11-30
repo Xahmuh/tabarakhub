@@ -4,7 +4,8 @@ import {
   workforceService,
   StaffCategory,
   StaffStatus,
-  EmployeeBranchAssignment
+  EmployeeBranchAssignment,
+  type EmployeeSalaryMatrix
 } from '../../../services/workforceService';
 
 export interface DefaultBranchOption {
@@ -40,7 +41,8 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
   { plateNumber: '012345', type: 'Car', model: 'Nissan Sunny', ownership: 'Company' },
 ];
 
-  export const exportWorkforceToCsv = (employees: any[], isRtl: boolean, showToast: (msg: string, type?: string) => void) => {
+  export const exportWorkforceToCsv = (employees: any[], isRtl: boolean,
+    showToast: (msg: string, type?: string) => void, includeContractBonuses = false) => {
     if (!employees || employees.length === 0) {
       showToast(isRtl ? 'لا يوجد موظفين للتصدير' : 'No employees to export', 'error');
       return;
@@ -66,6 +68,7 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
       'Total Fixed',
       'Job Responsibility Bonus',
       'Long Shift Incentive',
+      ...(includeContractBonuses ? ['Contract Retention Bonus', 'Contract Bonus'] : []),
       'Total Variable',
       '1% GOSI',
       'EWA Fees',
@@ -108,6 +111,7 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
         sm.totalFixed !== undefined ? sm.totalFixed : '',
         sm.jobResponsibilityBonus !== undefined ? sm.jobResponsibilityBonus : '',
         sm.longShiftIncentive !== undefined ? sm.longShiftIncentive : '',
+        ...(includeContractBonuses ? [sm.retentionBonus ?? '', sm.bonus ?? ''] : []),
         sm.totalVariable !== undefined ? sm.totalVariable : '',
         sm.gosi1Pct !== undefined ? sm.gosi1Pct : '',
         sm.ewaFees !== undefined ? sm.ewaFees : '',
@@ -456,7 +460,8 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
     branches: any[],
     grid20Branches: any[],
     showToast: (msg: string, type?: string) => void,
-    onComplete: () => Promise<void>
+    onComplete: () => Promise<void>,
+    canImportContractBonuses = false,
   ) => {
 
     try {
@@ -584,6 +589,9 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
       const respBonusIdx = findHeaderIdx(['jobresponsibilitybonus', 'responsibilitybonus', 'retentionbonus', 'مكافأةالمسؤولية', 'بدلمسؤولية']);
       const shiftIncentiveIdx = findHeaderIdx(['longshiftincentive', 'shiftincentive', 'حافزالبصمة', 'حافزالوردية']);
 
+      const contractRetentionIdx = findHeaderIdx(['contractretentionbonus']);
+      const contractBonusIdx = findHeaderIdx(['contractbonus']);
+
       const gosiIdx = findHeaderIdx(['1gosi', 'gosi1pct', 'gosi', 'تأمينات', 'تأمين']);
       const ewaIdx = findHeaderIdx(['ewafees', 'ewa', 'كهرباء', 'كهرباءوماء']);
       const othersDedIdx = findHeaderIdx(['othersdeduction', 'othersded', 'استقطاعاتأخرى', 'خصوماتأخرى']);
@@ -704,6 +712,8 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
         const tSalary = transportIdx !== -1 ? parseAmount(row[transportIdx]) : undefined;
         const rBonus = respBonusIdx !== -1 ? parseAmount(row[respBonusIdx]) : undefined;
         const sIncentive = shiftIncentiveIdx !== -1 ? parseAmount(row[shiftIncentiveIdx]) : undefined;
+        const retentionBonus = canImportContractBonuses && contractRetentionIdx !== -1 ? parseAmount(row[contractRetentionIdx]) : undefined;
+        const bonus = canImportContractBonuses && contractBonusIdx !== -1 ? parseAmount(row[contractBonusIdx]) : undefined;
         const gosiVal = gosiIdx !== -1 ? parseAmount(row[gosiIdx]) : undefined;
         const ewaVal = ewaIdx !== -1 ? parseAmount(row[ewaIdx]) : undefined;
         const othVal = othersDedIdx !== -1 ? parseAmount(row[othersDedIdx]) : undefined;
@@ -716,52 +726,22 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
                (rawName && e.full_name.trim().toLowerCase() === rawName.trim().toLowerCase())
         );
 
-        const currentSm = existingEmp?.salary_matrix || {};
-        const newBasic = bSalary !== undefined ? bSalary : (currentSm.basicSalary || 0);
-        const newHousing = hSalary !== undefined ? hSalary : (currentSm.housing || 0);
-        const newTrans = tSalary !== undefined ? tSalary : (currentSm.transportation || 0);
-        const newTotalFixed = newBasic + newHousing + newTrans;
-
-        const newRespBonus = rBonus !== undefined ? rBonus : (currentSm.jobResponsibilityBonus || 0);
-        const newShiftIncentive = sIncentive !== undefined ? sIncentive : (currentSm.longShiftIncentive || 0);
-        const newTotalVariable = newRespBonus + newShiftIncentive;
-
-        const newGosi = gosiVal !== undefined ? gosiVal : (currentSm.gosi1Pct || 0);
-        const newEwa = ewaVal !== undefined ? ewaVal : (currentSm.ewaFees || 0);
-        const newOth = othVal !== undefined ? othVal : (currentSm.othersDeduction || 0);
-        const newLoan = loanVal !== undefined ? loanVal : (currentSm.payrollDedLoan || 0);
-        const newTotalDeductions = newGosi + newEwa + newOth + newLoan;
-
-        const newTotalSalary = newTotalFixed + newTotalVariable;
-        const newNetSalary = newTotalSalary - newTotalDeductions;
-
-        const salaryMatrixToSave = {
-          company: rawCompany || currentSm.company,
-          cr: rawCr || currentSm.cr,
-          expatCpr: rawCpr || currentSm.expatCpr,
-          expatPp: rawPassport || currentSm.expatPp,
-          expatPpExpiryDate: rawPpExpiry || currentSm.expatPpExpiryDate,
-          ppExpiryDate: rawPpExpiry || currentSm.ppExpiryDate,
-          wpExpiryDate: rawWpExpiry || currentSm.wpExpiryDate,
-          visaExpiryDate: rawWpExpiry || currentSm.visaExpiryDate,
-          gender: gender !== undefined ? gender : (currentSm.gender || existingEmp?.gender),
-          visaType: visaType !== undefined ? visaType : (currentSm.visaType || existingEmp?.visa_type),
-          nationality: nationality || currentSm.nationality || existingEmp?.nationality,
-          iban: rawIban || currentSm.iban,
-          totalSalary: newTotalSalary,
-          basicSalary: newBasic,
-          housing: newHousing,
-          transportation: newTrans,
-          totalFixed: newTotalFixed,
-          jobResponsibilityBonus: newRespBonus,
-          longShiftIncentive: newShiftIncentive,
-          totalVariable: newTotalVariable,
-          gosi1Pct: newGosi,
-          ewaFees: newEwa,
-          othersDeduction: newOth,
-          payrollDedLoan: newLoan,
-          totalDeductions: newTotalDeductions,
-          netSalary: newNetSalary
+        const salaryMatrixToSave: EmployeeSalaryMatrix = {
+          ...(rawCompany ? { company: rawCompany } : {}),
+          ...(rawCr ? { cr: rawCr } : {}),
+          ...(rawCpr ? { expatCpr: rawCpr } : {}),
+          ...(rawIban ? { iban: rawIban } : {}),
+          ...(bSalary !== undefined ? { basicSalary: bSalary } : {}),
+          ...(hSalary !== undefined ? { housing: hSalary } : {}),
+          ...(tSalary !== undefined ? { transportation: tSalary } : {}),
+          ...(rBonus !== undefined ? { jobResponsibilityBonus: rBonus } : {}),
+          ...(sIncentive !== undefined ? { longShiftIncentive: sIncentive } : {}),
+          ...(category === 'Pharmacist' && retentionBonus !== undefined ? { retentionBonus } : {}),
+          ...(category === 'Pharmacist' && bonus !== undefined ? { bonus } : {}),
+          ...(gosiVal !== undefined ? { gosi1Pct: gosiVal } : {}),
+          ...(ewaVal !== undefined ? { ewaFees: ewaVal } : {}),
+          ...(othVal !== undefined ? { othersDeduction: othVal } : {}),
+          ...(loanVal !== undefined ? { payrollDedLoan: loanVal } : {}),
         };
 
         if (existingEmp) {
@@ -773,19 +753,19 @@ export const DEFAULT_FLEET_VEHICLES: DefaultVehicleOption[] = [
               full_name: rawName || existingEmp.full_name,
               category,
               cpr_number: rawCpr || existingEmp.cpr_number,
-              passport_number: rawPassport || existingEmp.passport_number,
-              passport_expiry_date: rawPpExpiry || existingEmp.passport_expiry_date,
-              wp_expiry_date: rawWpExpiry || existingEmp.wp_expiry_date,
+              passport_number: rawPassport || undefined,
+              passport_expiry_date: rawPpExpiry || undefined,
+              wp_expiry_date: rawWpExpiry || undefined,
               phone: rawPhone || existingEmp.phone,
               email: rawEmail || existingEmp.email,
-              gender: gender !== undefined ? gender : existingEmp.gender,
-              visa_type: visaType !== undefined ? visaType : existingEmp.visa_type,
-              nationality: nationality || existingEmp.nationality,
+              gender,
+              visa_type: visaType,
+              nationality: nationality || undefined,
               status,
               notes: rawNotes || existingEmp.notes,
               driver_id: existingEmp.driver_id,
               pharmacist_id: existingEmp.pharmacist_id,
-              assigned_vehicles: parsedVehicles !== undefined ? parsedVehicles : (existingEmp.assigned_vehicles || []),
+              assigned_vehicles: parsedVehicles,
               salary_matrix: salaryMatrixToSave
             },
             finalAssignments

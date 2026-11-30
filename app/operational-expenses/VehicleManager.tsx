@@ -245,7 +245,7 @@ export const VehicleManager: React.FC = () => {
             const updatedVehs = [...currentVehs, vehicleTag];
             emp.assigned_vehicles = updatedVehs;
             try {
-              await workforceService.saveEmployee(emp, emp.assignments || []);
+              await workforceService.saveEmployee({ ...emp, salary_matrix: undefined }, emp.assignments || []);
             } catch (err) {
               console.warn(`Failed to link vehicle ${vehicleTag} to employee ${emp.code}:`, err);
             }
@@ -253,7 +253,7 @@ export const VehicleManager: React.FC = () => {
             const updatedVehs = currentVehs.filter(v => v.trim().toUpperCase() !== vehicleTag);
             emp.assigned_vehicles = updatedVehs;
             try {
-              await workforceService.saveEmployee(emp, emp.assignments || []);
+              await workforceService.saveEmployee({ ...emp, salary_matrix: undefined }, emp.assignments || []);
             } catch (err) {
               console.warn(`Failed to unlink vehicle ${vehicleTag} from employee ${emp.code}:`, err);
             }
@@ -340,7 +340,7 @@ export const VehicleManager: React.FC = () => {
                           (codeNorm && (tUpper === codeNorm || tUpper.includes(codeNorm) || codeNorm.includes(tUpper)));
           return !isMatch;
         });
-        await workforceService.saveEmployee({ ...emp, assigned_vehicles: updatedVehicles }).catch(console.error);
+        await workforceService.saveEmployee({ ...emp, salary_matrix: undefined, assigned_vehicles: updatedVehicles }).catch(console.error);
       }
 
       // 3. Refresh vehicles list directly from DB to guarantee local state matches DB reality
@@ -431,7 +431,7 @@ export const VehicleManager: React.FC = () => {
                               (codeNorm && (tUpper === codeNorm || tUpper.includes(codeNorm) || codeNorm.includes(tUpper)));
               return !isMatch;
             });
-            await workforceService.saveEmployee({ ...emp, assigned_vehicles: updatedVehicles }).catch(console.error);
+            await workforceService.saveEmployee({ ...emp, salary_matrix: undefined, assigned_vehicles: updatedVehicles }).catch(console.error);
           }
         } catch (err) {
           console.error(`Failed to delete vehicle ${v.vehicleCode}:`, err);

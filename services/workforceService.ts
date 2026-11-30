@@ -1,4 +1,5 @@
 import { supabaseClient } from '../lib/supabaseClient';
+import { mergeEmployeeSalaryMatrix } from './employeeSalaryTotals';
 
 export type StaffCategory = 'Pharmacist' | 'Driver' | 'Worker' | 'Management';
 export type StaffStatus = 'Active' | 'Inactive' | 'OnLeave';
@@ -44,9 +45,11 @@ export interface EmployeeSalaryMatrix {
   totalFixed?: number; // basic + housing + transportation
 
   // VARIABLE SALARY
-  jobResponsibilityBonus?: number; // Job responsibility / Retention bonus
+  jobResponsibilityBonus?: number;
+  retentionBonus?: number;
+  bonus?: number;
   longShiftIncentive?: number;
-  totalVariable?: number; // responsibility bonus + long shift incentive
+  totalVariable?: number; // Sum of the four variable salary components
 
   // DEDUCTIONS
   gosi1Pct?: number; // 1% GOSI / SIO deduction
@@ -576,7 +579,7 @@ export const workforceService = {
       pharmacistId = data.id;
     }
 
-    const salaryMatrix: EmployeeSalaryMatrix = { ...existing?.salary_matrix, ...emp.salary_matrix };
+    const salaryMatrix = mergeEmployeeSalaryMatrix(existing?.salary_matrix, emp.salary_matrix);
     const passportExpiry = emp.passport_expiry_date;
     const workPermitExpiry = emp.wp_expiry_date;
     if (emp.passport_number !== undefined) salaryMatrix.expatPp = emp.passport_number;
@@ -610,14 +613,24 @@ export const workforceService = {
       notes: emp.notes || null,
       driver_id: driverId || null,
       pharmacist_id: pharmacistId || null,
-      salary_matrix: salaryMatrix,
+      salary_matrix: existing?.salary_matrix === null && Object.keys(salaryMatrix).length === 0 ? null : salaryMatrix,
       ...(emp.hire_date !== undefined ? { hire_date: emp.hire_date } : {})
     };
     const employees = supabaseClient.from('employees');
-    const write = existing ? employees.update(payload).eq('id', existing.id) : employees.insert(payload);
+    let write;
+    if (existing) {
+      const update = employees.update(payload).eq('id', existing.id);
+      write = existing.salary_matrix == null
+        ? update.is('salary_matrix', null)
+        : update.eq('salary_matrix', JSON.stringify(existing.salary_matrix));
+    } else {
+      write = employees.insert(payload);
+    }
     const { data, error } = await write.select().maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error('Employee save returned no record.');
+    if (!data) throw new Error(existing
+      ? 'Employee save returned no record. The record may have changed or become unavailable. Reload before trying again.'
+      : 'Employee save returned no record.');
 
     const matrix = data.salary_matrix ?? {};
     const saved: Employee = {

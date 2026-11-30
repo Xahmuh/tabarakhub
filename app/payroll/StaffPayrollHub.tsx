@@ -234,6 +234,9 @@ export const StaffPayrollHub: React.FC<{ canEditRules: boolean }> = ({ canEditRu
           if (Number(matrix.jobResponsibilityBonus || 0) !== 0) {
             issues.push(`${emp.code}: legacy responsibility bonus is excluded until approved.`);
           }
+          if (Number(matrix.retentionBonus || 0) !== 0 || Number(matrix.bonus || 0) !== 0) {
+            issues.push(`${emp.code}: contract bonuses are excluded until approved.`);
+          }
           const totalGross = totalFixed + nhraAllowance + responsibilityBonus + nightShiftPay + reliefShiftsPay + overtimePay;
           const totalDeductions = gosiDeduction + unpaidDeduction + attendancePenalty + otherDeductions;
           const rawNet = Math.round((totalGross - totalDeductions) * 1000) / 1000;

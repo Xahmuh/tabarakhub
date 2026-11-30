@@ -150,7 +150,7 @@ export const VehicleCsvImportModal: React.FC<VehicleCsvImportModalProps> = ({
                   const updatedVehs = [...currentVehs, vehicleTag];
                   empMatch.assigned_vehicles = updatedVehs;
                   try {
-                    await workforceService.saveEmployee(empMatch, empMatch.assignments || []);
+                    await workforceService.saveEmployee({ ...empMatch, salary_matrix: undefined }, empMatch.assignments || []);
                   } catch (empErr) {
                     console.warn(`Failed to link vehicle ${vehicleTag} to employee ${staffCode}:`, empErr);
                   }

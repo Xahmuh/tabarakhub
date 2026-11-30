@@ -1,3 +1,4 @@
+import { salaryTotals, variableSalaryKeys } from '../../services/employeeSalaryTotals';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Printer,
@@ -465,9 +466,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   const [housingAllowance, setHousingAllowance] = useState<number>(initialEmployee?.salary_matrix?.housing ?? 0);
   const [transportationAllowance, setTransportationAllowance] = useState<number>(initialEmployee?.salary_matrix?.transportation ?? 0);
   const [incentiveBonus, setIncentiveBonus] = useState<number>(
-    initialEmployee?.salary_matrix?.jobResponsibilityBonus ??
-    initialEmployee?.salary_matrix?.longShiftIncentive ??
-    0
+    salaryTotals(initialEmployee?.salary_matrix ?? {}).totalVariable
   );
   const [isManualTotal, setIsManualTotal] = useState<boolean>(false);
   const [manualTotalSalary, setManualTotalSalary] = useState<number>(0);
@@ -620,8 +619,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
         if (sm.housing !== undefined) setHousingAllowance(sm.housing);
         if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-        if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
-          setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
+        if (variableSalaryKeys.some(key => sm[key] !== undefined)) {
+          setIncentiveBonus(salaryTotals(sm).totalVariable);
         }
         if (sm.totalSalary !== undefined) {
           setIsManualTotal(true);
@@ -853,8 +852,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
       if (sm.housing !== undefined) setHousingAllowance(sm.housing);
       if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-      if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
-        setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
+      if (variableSalaryKeys.some(key => sm[key] !== undefined)) {
+        setIncentiveBonus(salaryTotals(sm).totalVariable);
       }
     }
 
