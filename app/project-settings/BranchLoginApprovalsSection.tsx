@@ -139,7 +139,7 @@ export const BranchLoginApprovalsSection: React.FC<BranchLoginApprovalsSectionPr
   if (isLoading) {
     return (
       <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-brand" />
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-700" />
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Loading branch login approvals...</p>
       </div>
     );
@@ -147,14 +147,14 @@ export const BranchLoginApprovalsSection: React.FC<BranchLoginApprovalsSectionPr
 
   return (
     <div className="space-y-5">
-      <div className={`rounded-lg border p-5 shadow-sm ${approvalRequired ? 'border-brand/20 bg-brand/5' : 'border-slate-200 bg-slate-50'}`}>
+      <div className={`rounded-lg border p-5 shadow-sm ${approvalRequired ? 'border-indigo-200/20 bg-indigo-600/5' : 'border-slate-200 bg-slate-50'}`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${approvalRequired ? 'bg-brand text-white' : 'bg-slate-200 text-slate-600'}`}>
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${approvalRequired ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'}`}>
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Second login layer</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Second login layer</p>
               <h3 className="mt-1 text-xl font-black tracking-tight text-slate-950">
                 Manager approval is {approvalRequired ? 'active' : 'inactive'}
               </h3>
@@ -169,7 +169,7 @@ export const BranchLoginApprovalsSection: React.FC<BranchLoginApprovalsSectionPr
             </div>
           </div>
 
-          <label className={`relative inline-flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 lg:w-auto ${approvalRequired ? 'border-brand/20 bg-white' : 'border-slate-200 bg-white'}`}>
+          <label className={`relative inline-flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 lg:w-auto ${approvalRequired ? 'border-indigo-200/20 bg-white' : 'border-slate-200 bg-white'}`}>
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">
               {approvalRequired ? 'Require approval' : 'Password only'}
             </span>
@@ -180,10 +180,10 @@ export const BranchLoginApprovalsSection: React.FC<BranchLoginApprovalsSectionPr
               disabled={!settings || isSavingSetting}
               onChange={toggleApprovalRequirement}
             />
-            <span className={`flex h-7 w-12 items-center rounded-full p-1 transition ${approvalRequired ? 'bg-brand' : 'bg-slate-300'} ${(!settings || isSavingSetting) ? 'opacity-60' : ''}`}>
+            <span className={`flex h-7 w-12 items-center rounded-full p-1 transition ${approvalRequired ? 'bg-indigo-600' : 'bg-slate-300'} ${(!settings || isSavingSetting) ? 'opacity-60' : ''}`}>
               <span className={`h-5 w-5 rounded-full bg-white shadow transition ${approvalRequired ? 'translate-x-5' : 'translate-x-0'}`} />
             </span>
-            {isSavingSetting && <Loader2 className="h-4 w-4 animate-spin text-brand" />}
+            {isSavingSetting && <Loader2 className="h-4 w-4 animate-spin text-indigo-700" />}
           </label>
         </div>
       </div>
@@ -191,11 +191,11 @@ export const BranchLoginApprovalsSection: React.FC<BranchLoginApprovalsSectionPr
       <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600/10 text-indigo-700">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Branch login approvals</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Branch login approvals</p>
               <h3 className="mt-1 text-xl font-black tracking-tight text-slate-950">Pending branch sign-ins</h3>
               <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-slate-500">
                 New branch login attempts from an untrusted device or IP appear here with the captured network IP and device details.

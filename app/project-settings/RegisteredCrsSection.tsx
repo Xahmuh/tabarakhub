@@ -1,3 +1,4 @@
+import { SettingsStatusDot } from './SettingsStatusDot';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Building2, Plus, Edit2, Trash2, CheckCircle2, ShieldCheck, MapPin, Search, Store, FileText,
@@ -1087,7 +1088,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             let finalBranchId = existing.linked_branch_id;
             let finalBranchName = existing.linked_branch_name;
             if (matchedBranch && matchedBranch.id !== existing.linked_branch_id) {
-              recordChanges.push(`الفرع المربوط: تم الربط بـ <strong class="text-brand bg-brand/10 px-1.5 py-0.5 rounded border border-brand/20">${matchedBranch.name} (${matchedBranch.code})</strong>`);
+              recordChanges.push(`الفرع المربوط: تم الربط بـ <strong class="text-indigo-700 bg-indigo-600/10 px-1.5 py-0.5 rounded border border-indigo-200/20">${matchedBranch.name} (${matchedBranch.code})</strong>`);
               finalBranchId = matchedBranch.id;
               finalBranchName = `${matchedBranch.name} (${matchedBranch.code})`;
               branchesUpdatedCount++;
@@ -1216,29 +1217,29 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           html: `
             <div class="text-right font-sans text-xs space-y-3 pt-1 dir-rtl" dir="rtl">
               <!-- Top Summary Banner -->
-              <div class="p-3.5 bg-slate-900 text-white rounded-2xl space-y-2.5 shadow-md">
+              <div class="p-3.5 bg-white border border-slate-200 text-slate-900 rounded-2xl space-y-2.5">
                 <div class="flex items-center justify-between font-black text-sm">
                   <span class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full ${updatedOperations.length > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}"></span>
+                    <span class="w-2.5 h-2.5 rounded-full ${updatedOperations.length > 0 ? 'bg-slate-100' : 'bg-slate-400'}"></span>
                     <span>نتيجة معالجة الملف ومطابقة السجلات:</span>
                   </span>
-                  <span class="bg-emerald-500 text-slate-950 font-mono font-black px-2.5 py-0.5 rounded-full text-xs">
+                  <span class="bg-slate-100 text-slate-950 font-mono font-black px-2.5 py-0.5 rounded-full text-xs">
                     ${updatedOperations.length} عمليات تم تعديلها
                   </span>
                 </div>
                 
                 <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1">
-                  <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/60">
-                    <span class="text-slate-400 block text-[10px] font-bold">سجلات تم تعديلها</span>
-                    <strong class="text-emerald-400 text-sm font-black font-mono">${updatedOperations.length}</strong>
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span class="text-slate-600 block text-[10px] font-bold">سجلات تم تعديلها</span>
+                    <strong class="text-slate-700 text-sm font-black font-mono">${updatedOperations.length}</strong>
                   </div>
-                  <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/60">
-                    <span class="text-slate-400 block text-[10px] font-bold">سجلات جديدة مضافة</span>
-                    <strong class="text-sky-400 text-sm font-black font-mono">${createdOperations.length}</strong>
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span class="text-slate-600 block text-[10px] font-bold">سجلات جديدة مضافة</span>
+                    <strong class="text-slate-700 text-sm font-black font-mono">${createdOperations.length}</strong>
                   </div>
-                  <div class="bg-slate-800/80 p-2 rounded-xl border border-slate-700/60">
-                    <span class="text-slate-400 block text-[10px] font-bold">إجمالي الحقول المعدلة</span>
-                    <strong class="text-amber-400 text-sm font-black font-mono">${totalFieldsChangedCount}</strong>
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <span class="text-slate-600 block text-[10px] font-bold">إجمالي الحقول المعدلة</span>
+                    <strong class="text-slate-700 text-sm font-black font-mono">${totalFieldsChangedCount}</strong>
                   </div>
                 </div>
               </div>
@@ -1248,7 +1249,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                 <div class="space-y-1.5 pt-1">
                   <div class="flex items-center justify-between text-xs font-black text-slate-800 px-1">
                     <span>العمليات والسجلات التي تم تعديلها بالتفصيل (${updatedOperations.length}):</span>
-                    <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <span class="text-[10px] text-slate-700 font-bold bg-slate-100 px-2 py-0.5 rounded border border-emerald-200">
                       تم التحديث والتخزين السحابي
                     </span>
                   </div>
@@ -1260,7 +1261,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             <span class="bg-slate-100 text-slate-700 font-mono text-[10px] px-1.5 py-0.5 rounded border border-slate-200 font-bold">${op.cr_number}</span>
                             <span>${op.cr_name_ar || op.cr_name}</span>
                           </span>
-                          <span class="text-[10px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
+                          <span class="text-[10px] font-mono text-slate-700 font-bold bg-slate-100 px-2 py-0.5 rounded border border-emerald-100">
                             ${op.changes.length} تعديل
                           </span>
                         </div>
@@ -1330,11 +1331,11 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
   });
 
   const getExpiryStatus = (expiryDateStr?: string) => {
-    if (!expiryDateStr) return { label: 'غير محدد (No Expiry)', tone: 'slate' };
+    if (!expiryDateStr) return { label: 'غير محدد (No Expiry)', tone: 'slate' as const };
     const diffDays = Math.ceil((new Date(expiryDateStr).getTime() - new Date().getTime()) / (1000 * 3600 * 24));
-    if (diffDays < 0) return { label: `منتهي: ${expiryDateStr}`, tone: 'red' };
-    if (diffDays <= 90) return { label: `ينتهي: ${expiryDateStr} (${diffDays}d)`, tone: 'amber' };
-    return { label: `تاريخ الانتهاء: ${expiryDateStr}`, tone: 'emerald' };
+    if (diffDays < 0) return { label: `منتهي: ${expiryDateStr}`, tone: 'red' as const };
+    if (diffDays <= 90) return { label: `ينتهي: ${expiryDateStr} (${diffDays}d)`, tone: 'amber' as const };
+    return { label: `تاريخ الانتهاء: ${expiryDateStr}`, tone: 'emerald' as const };
   };
 
   return (
@@ -1357,12 +1358,12 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           title="عرض جميع السجلات المسجلة (Show All CRs)"
           className={`p-4 rounded-2xl text-left transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden group ${
             filterType === 'all'
-              ? 'bg-gradient-to-br from-slate-900 to-slate-800 text-white ring-2 ring-brand ring-offset-2 shadow-lg scale-[1.02]'
+              ? 'bg-gradient-to-br from-slate-900 to-slate-800 text-white ring-2 ring-indigo-500 ring-offset-2 shadow-lg scale-[1.02]'
               : 'bg-gradient-to-br from-slate-900 to-slate-800 text-white hover:shadow-md'
           }`}
         >
           {filterType === 'all' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-brand text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
+            <div className="absolute top-2 right-2 flex items-center gap-1 bg-indigo-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
               <Check className="w-2.5 h-2.5" />
               <span>الكل</span>
             </div>
@@ -1473,24 +1474,24 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           title="تصفية السجلات المنتهية أو القريبة من الانتهاء (Filter Expiry Alerts)"
           className={`p-4 rounded-2xl text-left transition-all duration-200 cursor-pointer shadow-sm relative overflow-hidden group border col-span-2 md:col-span-1 ${
             filterType === 'alerts'
-              ? 'bg-rose-50/90 border-rose-400 ring-2 ring-rose-500 ring-offset-2 shadow-lg scale-[1.02]'
-              : 'bg-white border-slate-200 hover:border-rose-300 hover:shadow-md'
+              ? 'bg-indigo-50/60 border-indigo-400 ring-2 ring-indigo-500 ring-offset-2 shadow-lg scale-[1.02]'
+              : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-md'
           }`}
         >
           {filterType === 'alerts' && (
-            <div className="absolute top-2 right-2 flex items-center gap-1 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
+            <div className="absolute top-2 right-2 flex items-center gap-1 bg-indigo-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-xs">
               <Check className="w-2.5 h-2.5" />
               <span>مُحدد</span>
             </div>
           )}
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 block mb-0.5">Expiry Alerts</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 block mb-0.5">Expiry Alerts</span>
               <div className="text-2xl font-black text-slate-900">{expiringSoonCount}</div>
               <span className="text-[10px] text-slate-500 font-semibold">تنتهي خلال 90 يوم أو منتهية</span>
             </div>
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${
-              expiringSoonCount > 0 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-slate-100 text-slate-400'
+              expiringSoonCount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-400'
             }`}>
               <AlertTriangle className="w-5 h-5" />
             </div>
@@ -1503,7 +1504,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
         {/* Left Title */}
         <div>
           <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-brand" />
+            <Building2 className="w-5 h-5 text-indigo-700" />
             <span>Registered Commercial Registrations </span>
           </h3>
           <p className="text-xs font-semibold text-slate-500 mt-1">
@@ -1521,7 +1522,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
               placeholder="Search CR name, code or branch..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand/40 focus:bg-white w-52 sm:w-64 transition-all"
+              className="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200/40 focus:bg-white w-52 sm:w-64 transition-all"
             />
           </div>
 
@@ -1564,14 +1565,14 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             <button
               onClick={() => setViewMode('grid')}
               title="Cards Grid View"
-              className={`p-1.5 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-brand text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`p-1.5 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('table')}
               title="Table Grid View"
-              className={`p-1.5 rounded-lg transition-all ${viewMode === 'table' ? 'bg-brand text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`p-1.5 rounded-lg transition-all ${viewMode === 'table' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
             >
               <List className="w-4 h-4" />
             </button>
@@ -1612,7 +1613,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           <button
             onClick={openAddModal}
             title="Register New Commercial Registration"
-            className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md shadow-brand/20 hover:shadow-lg hover:shadow-brand/30 active:scale-98 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all shadow-md shadow-indigo-500/20 hover:shadow-lg hover:shadow-indigo-500/30 active:scale-98 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Register CR</span>
@@ -1632,7 +1633,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
           </p>
           <button
             onClick={openAddModal}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brand text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-brand-dark transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-indigo-700 transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add First CR</span>
@@ -1654,21 +1655,15 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
                         cr.is_master
-                          ? 'bg-brand text-white shadow-2xs'
+                          ? 'bg-indigo-600 text-white shadow-2xs'
                           : 'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}>
                         {cr.is_master ? <Crown className="w-3 h-3 text-amber-300" /> : <Store className="w-3 h-3 text-slate-500" />}
                         <span>{cr.is_master ? 'المقر الرئيسي (Master)' : 'سجل فرعي (Sub-CR)'}</span>
                       </span>
 
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold ${
-                        expStatus.tone === 'red'
-                          ? 'bg-red-50 text-red-700 border border-red-200'
-                          : expStatus.tone === 'amber'
-                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                          : 'bg-slate-100 text-slate-700 border border-slate-200'
-                      }`}>
-                        <Calendar className="w-3 h-3" />
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border border-slate-200 bg-white text-slate-700`}>
+                        <SettingsStatusDot tone={expStatus.tone} />
                         <span>{expStatus.label}</span>
                       </span>
                     </div>
@@ -1678,7 +1673,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         type="button"
                         onClick={(e) => openQuickExpiryModal(cr, e)}
                         title="Quick Compliance & Expiry Editor (محرر الصلاحية والامتثال السريع)"
-                        className="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-xs transition-all cursor-pointer hover:scale-105 active:scale-95 shrink-0"
+                        className="w-7 h-7 rounded-full border border-slate-200 bg-white text-indigo-700 hover:border-indigo-300 hover:bg-slate-50 flex items-center justify-center shadow-xs transition-all cursor-pointer hover:scale-105 active:scale-95 shrink-0"
                       >
                         <CalendarPlus className="w-3.5 h-3.5 text-white" />
                       </button>
@@ -1688,7 +1683,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         title="نسخ رقم السجل"
                         className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                       >
-                        {copiedCrId === cr.id ? <Check className="w-4 h-4 text-brand" /> : <Copy className="w-4 h-4" />}
+                        {copiedCrId === cr.id ? <Check className="w-4 h-4 text-indigo-700" /> : <Copy className="w-4 h-4" />}
                       </button>
                       <button
                         type="button"
@@ -1770,8 +1765,8 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
 
                     return (
                       <div className="grid grid-cols-2 gap-2 text-xs mb-4">
-                        <div className="bg-brand/5 border border-brand/15 rounded-2xl p-2.5">
-                          <span className="text-[10px] font-bold text-brand block mb-1">
+                        <div className="bg-indigo-600/5 border border-indigo-200/15 rounded-2xl p-2.5">
+                          <span className="text-[10px] font-bold text-indigo-700 block mb-1">
                             انتهاء السجل (CR Expiry):
                           </span>
                           <div className="font-mono font-black text-slate-900 text-xs truncate">
@@ -1801,7 +1796,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       title="Renew CR Expiry by +1 Year"
                       className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
-                      <Zap className="w-3.5 h-3.5 text-white fill-white" />
+                      <Zap className="w-3.5 h-3.5 text-indigo-700" />
                       <span>Renew CR (+1Y)</span>
                     </button>
 
@@ -1811,7 +1806,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       title="Renew NHRA License by +3 Years"
                       className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-indigo-700" />
                       <span>Renew NHRA (+3Y)</span>
                     </button>
                   </div>
@@ -1819,13 +1814,13 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                   <div className="pt-2 flex items-center justify-center text-[11px]">
                     {cr.linked_branch_name ? (
                       <span className="text-slate-700 font-bold flex items-center gap-1 truncate max-w-[220px]">
-                        <Store className="w-3.5 h-3.5 text-brand shrink-0" />
+                        <Store className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
                         <span className="truncate">{cr.linked_branch_name}</span>
                       </span>
                     ) : (
                       <button
                         onClick={() => openEditModal(cr)}
-                        className="text-slate-400 hover:text-brand font-bold text-[10px]"
+                        className="text-slate-400 hover:text-indigo-700 font-bold text-[10px]"
                       >
                         + ربط بفرع
                       </button>
@@ -1887,15 +1882,13 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       </td>
                       <td className="py-3 px-4 font-mono font-bold text-slate-900">{cr.cr_number}</td>
                       <td className="py-3 px-4">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase ${
-                          cr.is_master ? 'bg-slate-900 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}>
+                        <span className={`inline-block px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase bg-slate-100 text-slate-600 border border-slate-200`}>
                           {cr.is_master ? 'Main Master' : 'Sub-CR'}
                         </span>
                       </td>
                       <td className="py-3 px-4">
                         {cr.linked_branch_name ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-brand bg-brand/5 px-2.5 py-1 rounded-lg">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-600/5 px-2.5 py-1 rounded-lg">
                             <Store className="w-3.5 h-3.5" />
                             <span>{cr.linked_branch_name}</span>
                           </span>
@@ -1911,22 +1904,16 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                               type="button"
                               onClick={(e) => openQuickExpiryModal(cr, e)}
                               title="انقر لفتح محرر التاريخ السريع (Quick Compliance & Expiry Editor)"
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold cursor-pointer hover:opacity-85 transition-opacity ${
-                                expStatus.tone === 'red'
-                                  ? 'bg-red-50 text-red-700 border border-red-200'
-                                  : expStatus.tone === 'amber'
-                                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                                  : 'text-brand bg-brand/5 border border-brand/20'
-                              }`}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold cursor-pointer hover:opacity-85 transition-opacity border border-slate-200 bg-white text-slate-700`}
                             >
-                              <Calendar className="w-3 h-3 text-brand" />
-                              <span>{cr.expiry_date}</span>
+                              <SettingsStatusDot tone={expStatus.tone} />
+                              <span>{cr.expiry_date} · {expStatus.label}</span>
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={(e) => openQuickExpiryModal(cr, e)}
-                              className="text-slate-400 hover:text-brand text-[11px] font-semibold underline cursor-pointer"
+                              className="text-slate-400 hover:text-indigo-700 text-[11px] font-semibold underline cursor-pointer"
                             >
                               + تعيين تاريخ
                             </button>
@@ -1937,7 +1924,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             title="Renew CR Expiry by +1 Year"
                             className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                           >
-                            <Zap className="w-2.5 h-2.5 text-white fill-white" />
+                            <Zap className="w-2.5 h-2.5 text-indigo-700" />
                             <span>Renew CR (+1Y)</span>
                           </button>
                         </div>
@@ -1963,7 +1950,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                               title="Renew NHRA License by +3 Years"
                               className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                             >
-                              <ShieldCheck className="w-2.5 h-2.5 text-white" />
+                              <ShieldCheck className="w-2.5 h-2.5 text-indigo-700" />
                               <span>Renew NHRA (+3Y)</span>
                             </button>
                           </div>
@@ -1983,7 +1970,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <button
                             onClick={(e) => openQuickExpiryModal(cr, e)}
                             title="Quick Compliance & Expiry Editor (محرر الصلاحية السريع)"
-                            className="p-1.5 rounded-lg text-brand hover:bg-brand/10 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-indigo-700 hover:bg-indigo-600/10 transition-colors cursor-pointer"
                           >
                             <CalendarPlus className="w-4 h-4" />
                           </button>
@@ -1997,7 +1984,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <button
                             onClick={() => handleDelete(cr.id)}
                             title="Delete CR"
-                            className="p-1.5 rounded-lg text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -2017,27 +2004,26 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-fadeIn overflow-y-auto">
           <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
             {/* Executive Unified Premium Modal Header */}
-            <div className="p-6 bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 text-white relative overflow-hidden shrink-0 border-b border-emerald-900/30 shadow-md">
-              {/* Ambient decoration glow */}
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-sky-500/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="p-6 bg-white text-slate-900 relative overflow-hidden shrink-0 border-b border-slate-200">
+
+
 
               {/* Top Row: Title & Close Button */}
               <div className="flex items-center justify-between relative z-10 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shadow-md shadow-emerald-950/50 shrink-0">
-                    <ShieldCheck className="w-5.5 h-5.5 text-emerald-400" />
+                  <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center border border-slate-200  shrink-0">
+                    <ShieldCheck className="w-5.5 h-5.5 text-slate-700" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-black tracking-tight text-white">
+                      <h3 className="text-base font-black tracking-tight text-slate-900">
                         Quick Compliance &amp; Expiry Editor
                       </h3>
-                      <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                         Executive Suite
                       </span>
                     </div>
-                    <p className="text-xs text-slate-300 font-medium mt-0.5">
+                    <p className="text-xs text-slate-600 font-medium mt-0.5">
                       
                     </p>
                   </div>
@@ -2045,16 +2031,16 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                 <button
                   type="button"
                   onClick={() => setQuickExpiryCr(null)}
-                  className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer shrink-0"
+                  className="p-2 rounded-full text-slate-400 hover:text-indigo-700 hover:bg-slate-100 transition-all cursor-pointer shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Integrated CR Hero Info Card */}
-              <div className="relative z-10 bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-inner">
+              <div className="relative z-10 bg-slate-50 border border-slate-200 backdrop-blur-md rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-inner">
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div className="w-14 h-14 rounded-2xl bg-white border-2 border-white/20 p-1.5 flex items-center justify-center shrink-0 shadow-lg ring-2 ring-emerald-500/20">
+                  <div className="w-14 h-14 rounded-2xl bg-white border-2 border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-lg ring-2 ring-slate-200">
                     <img
                       src={quickExpiryCr.logo_url || (quickExpiryCr.is_master ? DEFAULT_GROUP_LOGO : DEFAULT_SUB_LOGO)}
                       alt={quickExpiryCr.cr_name}
@@ -2062,21 +2048,21 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                     />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="font-black text-sm text-white truncate uppercase tracking-tight">
+                    <div className="font-black text-sm text-slate-900 truncate uppercase tracking-tight">
                       {quickExpiryCr.cr_name}
                     </div>
                     {quickExpiryCr.cr_name_ar && (
-                      <div className="text-xs font-bold text-emerald-300 truncate dir-rtl text-right">
+                      <div className="text-xs font-bold text-slate-700 truncate dir-rtl text-right">
                         {quickExpiryCr.cr_name_ar}
                       </div>
                     )}
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-                      <span className="bg-white/10 text-slate-200 border border-white/15 px-2.5 py-0.5 rounded-lg font-mono font-bold">
-                        CR: <strong className="text-white">{quickExpiryCr.cr_number}</strong>
+                      <span className="bg-slate-50 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-lg font-mono font-bold">
+                        CR: <strong className="text-slate-900">{quickExpiryCr.cr_number}</strong>
                       </span>
                       {quickExpiryCr.linked_branch_name && (
-                        <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-lg font-bold flex items-center gap-1.5">
-                          <Store className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-lg font-bold flex items-center gap-1.5">
+                          <Store className="w-3.5 h-3.5 text-slate-700" />
                           <span className="truncate max-w-[200px]">{quickExpiryCr.linked_branch_name}</span>
                         </span>
                       )}
@@ -2084,11 +2070,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                   </div>
                 </div>
 
-                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 shadow-md ${
-                  quickExpiryCr.is_master 
-                    ? 'bg-amber-400 text-slate-950 font-extrabold border border-amber-300' 
-                    : 'bg-emerald-500 text-slate-950 font-extrabold border border-emerald-400'
-                }`}>
+                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 shadow-md border border-slate-200 bg-slate-100 text-slate-700`}>
                   {quickExpiryCr.is_master ? 'Master CR' : 'Sub-CR'}
                 </span>
               </div>
@@ -2108,14 +2090,8 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       {(() => {
                         const st = getExpiryStatus(quickExpiryDate);
                         return (
-                          <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-black ${
-                            st.tone === 'red'
-                              ? 'bg-red-50 text-red-600 border border-red-200'
-                              : st.tone === 'amber'
-                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}>
-                            {st.label}
+                          <span className={`px-2.5 py-0.5 rounded-md inline-flex items-center gap-1.5 text-[10px] font-black border border-slate-200 bg-white text-slate-700`}>
+                            <SettingsStatusDot tone={st.tone} /> {st.label}
                           </span>
                         );
                       })()}
@@ -2144,9 +2120,9 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         <button
                           type="button"
                           onClick={() => applyExpiryPreset(0, 1, false)}
-                          className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                          className="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-indigo-700 hover:border-indigo-300 hover:bg-slate-50 text-xs font-black transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
                         >
-                          <Zap className="w-3.5 h-3.5 text-white fill-white" />
+                          <Zap className="w-3.5 h-3.5 text-indigo-700" />
                           <span>Renew CR (+1Y)</span>
                         </button>
                         <button
@@ -2233,9 +2209,9 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         <button
                           type="button"
                           onClick={() => applyNhraExpiryPreset(3, false)}
-                          className="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                          className="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-indigo-700 hover:border-indigo-300 hover:bg-slate-50 text-xs font-black transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
                         >
-                          <ShieldCheck className="w-3.5 h-3.5 text-white" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-indigo-700" />
                           <span>Renew NHRA (+3Y)</span>
                         </button>
                         <button
@@ -2268,7 +2244,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                   <button
                     type="submit"
                     disabled={quickRenewalLoading}
-                    className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition-all shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/30 flex items-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs transition-all shadow-md shadow-indigo-600/20 hover:shadow-lg hover:shadow-indigo-600/30 flex items-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50"
                   >
                     {quickRenewalLoading ? (
                       <>
@@ -2296,7 +2272,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
             {/* Modal Header */}
             <div className="bg-slate-900 text-white p-5 flex items-center justify-between shrink-0 border-b border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center text-white shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
@@ -2372,7 +2348,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           }
                         }}
                         placeholder="e.g. SANAD 2 PHARMACY WLL"
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand transition-all uppercase"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 transition-all uppercase"
                       />
                     </div>
 
@@ -2392,7 +2368,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           }
                         }}
                         placeholder="مثال: شركة صيدلية سند 2 ذ.م.م"
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand transition-all text-right font-sans"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 transition-all text-right font-sans"
                         dir="rtl"
                       />
                     </div>
@@ -2413,7 +2389,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           }
                         }}
                         placeholder="145842- 04"
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand transition-all"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-200 transition-all"
                       />
                     </div>
                   </div>
@@ -2430,7 +2406,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         id="isMasterModal"
                         checked={isMaster}
                         onChange={e => setIsMaster(e.target.checked)}
-                        className="w-4 h-4 accent-brand rounded cursor-pointer"
+                        className="w-4 h-4 accent-indigo-600 rounded cursor-pointer"
                       />
                       <label htmlFor="isMasterModal" className="text-xs font-bold text-slate-800 cursor-pointer">
                         Is Main Corporate Group CR (سجل رئيسي للمجموعة)
@@ -2447,7 +2423,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           value={parentCrNumber}
                           onChange={e => setParentCrNumber(e.target.value)}
                           placeholder="100234-1"
-                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand transition-all"
+                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-200 transition-all"
                         />
                       </div>
                     )}
@@ -2459,7 +2435,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       <select
                         value={linkedBranchId}
                         onChange={e => setLinkedBranchId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand transition-all"
+                        className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 transition-all"
                       >
                         <option value="">-- Select Branch (Corporate HQs or Branch) --</option>
                         {branches.map(b => (
@@ -2490,7 +2466,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           value={taxNumber}
                           onChange={e => setTaxNumber(e.target.value)}
                           placeholder="Not recorded"
-                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-brand transition-all"
+                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold outline-none focus:border-indigo-200 transition-all"
                         />
                       </div>
 
@@ -2502,7 +2478,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           type="date"
                           value={expiryDate || '2026-12-31'}
                           onChange={e => setExpiryDate(e.target.value)}
-                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-brand transition-all"
+                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-indigo-200 transition-all"
                         />
                       </div>
                     </div>
@@ -2548,7 +2524,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                     {/* CR Logo Upload */}
                     <div className="space-y-2 bg-white p-3.5 border border-slate-200 rounded-xl">
                       <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-brand" />
+                        <Building2 className="w-4 h-4 text-indigo-700" />
                         <span>1️⃣ CR Logo (شعار السجل في هيدر الخطاب):</span>
                       </label>
 
@@ -2566,7 +2542,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             <button
                               type="button"
                               onClick={() => logoInputRef.current?.click()}
-                              className="px-3 py-1.5 bg-slate-900 hover:bg-brand text-white text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                              className="px-3 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
                             >
                               <Upload className="w-3.5 h-3.5" />
                               <span>Upload Logo Image</span>
@@ -2589,7 +2565,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       {/* Official Signature */}
                       <div className="space-y-2 bg-white p-3.5 border border-slate-200 rounded-xl">
                         <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Award className="w-3.5 h-3.5 text-brand" />
+                          <Award className="w-3.5 h-3.5 text-indigo-700" />
                           <span>2️⃣ CEO Signature - Dr. Fathy Saad Amin (التوقيع):</span>
                         </label>
 
@@ -2605,7 +2581,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <button
                             type="button"
                             onClick={() => signatureInputRef.current?.click()}
-                            className="px-2.5 py-1 bg-slate-900 hover:bg-brand text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 bg-slate-900 hover:bg-indigo-600 text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Upload className="w-3 h-3" />
                             <span>Upload Signature</span>
@@ -2649,7 +2625,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <button
                             type="button"
                             onClick={() => stampInputRef.current?.click()}
-                            className="px-2.5 py-1 bg-slate-900 hover:bg-brand text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 bg-slate-900 hover:bg-indigo-600 text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Upload className="w-3 h-3" />
                             <span>Upload File</span>
@@ -2667,7 +2643,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                         <button
                           type="button"
                           onClick={handleDownloadPdf}
-                          className="px-3 py-1.5 bg-slate-900 hover:bg-brand text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                          className="px-3 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white text-[11px] font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
                         >
                           <Printer className="w-3.5 h-3.5 text-amber-400" />
                           <span>Download A4 PDF Preview</span>
@@ -2695,7 +2671,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             )}
                           </div>
                           <div className="text-[10px] font-mono text-slate-600 space-y-0.5 pt-0.5">
-                            <p>CR NO: <span className="text-brand font-bold">{crNumber || '100234-1'}</span> &bull; Contact No: <span className="font-bold text-slate-900">+973 33866650</span></p>
+                            <p>CR NO: <span className="text-indigo-700 font-bold">{crNumber || '100234-1'}</span> &bull; Contact No: <span className="font-bold text-slate-900">+973 33866650</span></p>
                             <p>Email Address: <span className="font-bold text-slate-900">tabarakph.info@gmail.com</span> &bull; Kingdom of Bahrain</p>
                           </div>
                         </div>
@@ -2708,7 +2684,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             <img src={signatureUrl || DEFAULT_SIGNATURE} alt="Signature" className="max-h-full object-contain mix-blend-multiply contrast-125" />
                           </div>
                           <p className="text-[10px] font-black text-slate-950">Dr. Fathy Saad Amin</p>
-                          <p className="text-[9px] font-bold text-brand uppercase">المدير التنفيذي</p>
+                          <p className="text-[9px] font-bold text-indigo-700 uppercase">المدير التنفيذي</p>
                         </div>
 
                         <div className="w-36 border border-slate-300 rounded-xl p-1.5 bg-slate-50 flex flex-col items-center justify-center text-center space-y-1">
@@ -2734,7 +2710,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-brand text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-brand-dark transition-all shadow-md shadow-brand/20 cursor-pointer"
+                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-indigo-700 transition-all shadow-md shadow-indigo-500/20 cursor-pointer"
                 >
                   {editingCr ? 'Save Changes' : 'Create Registered CR'}
                 </button>

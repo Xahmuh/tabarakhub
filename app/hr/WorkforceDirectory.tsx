@@ -4,7 +4,7 @@ import './workforce-directory/directory.css';
 import { authService } from '../../services/authService';
 import { buildPermissionChecker } from '../../lib/access';
 import { supabaseClient } from '../../lib/supabaseClient';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from './workforce-directory/employeeMatrixPatch';
 import { createPortal } from 'react-dom';
 import {
@@ -160,8 +160,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const [selectedVisaType, setSelectedVisaType] = useState<'ALL' | 'Internal' | 'Flexi'>('ALL');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(25);
-  const moreRows = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(1);
   const [deletingEmpTarget, setDeletingEmpTarget] = useState<Employee | null>(null);
 
   // Bulk Selection & Deletion States
@@ -818,21 +817,18 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     };
   }, [employees]);
 
-  // Bulk Selection Derived State & Handlers
+  const pageSize = 25;
+  const pageCount = Math.max(1, Math.ceil(filteredEmployees.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const firstRow = (currentPage - 1) * pageSize;
+
   useEffect(() => {
-    setVisibleCount(25);
+    setPage(1);
   }, [searchTerm, selectedCategory, selectedStatus, selectedGender, selectedVisaType]);
 
   useEffect(() => {
-    if (!moreRows.current || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        setVisibleCount(count => Math.min(count + 25, filteredEmployees.length));
-      }
-    }, { rootMargin: '160px' });
-    observer.observe(moreRows.current);
-    return () => observer.disconnect();
-  }, [loading, filteredEmployees.length, visibleCount]);
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
 
   const selectedEmps = useMemo(() => {
     const idSet = new Set(selectedEmpIds);
@@ -1043,7 +1039,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder={isRtl ? 'بحث بالاسم، الكود، الرقم الشخصي، أو الفرع...' : 'Search name, code, CPR, or branch...'}
-                className={`w-full rounded-xl border border-slate-200/90 bg-slate-50/70 text-xs font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/10 transition-all py-3 ${
+                className={`w-full rounded-xl border border-slate-200/90 bg-slate-50/70 text-xs font-bold text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-200 focus:bg-white focus:ring-3 focus:ring-indigo-500/10 transition-all py-3 ${
                   isRtl ? 'pr-4 pl-20' : 'pl-4 pr-20'
                 }`}
               />
@@ -1234,9 +1230,9 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               onClick={handleSelectAllFiltered}
               className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border select-none ${
                 isAllFilteredSelected
-                  ? 'bg-brand text-white border-brand shadow-xs'
+                  ? 'bg-indigo-600 text-white border-indigo-200 shadow-xs'
                   : isSomeFilteredSelected
-                  ? 'bg-brand/10 text-brand border-brand/30'
+                  ? 'bg-indigo-600/10 text-indigo-700 border-indigo-200/30'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
               }`}
               title={
@@ -1247,9 +1243,9 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
             >
               <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
                 isAllFilteredSelected
-                  ? 'bg-white text-brand border-white'
+                  ? 'bg-white text-indigo-700 border-white'
                   : isSomeFilteredSelected
-                  ? 'bg-brand text-white border-brand'
+                  ? 'bg-indigo-600 text-white border-indigo-200'
                   : 'bg-white border-slate-300'
               }`}>
                 {isAllFilteredSelected && <Check className="w-3 h-3 stroke-[3]" />}
@@ -1279,7 +1275,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               <button
                 type="button"
                 onClick={handleSelectAllTotal}
-                className="text-xs font-bold text-brand hover:underline cursor-pointer py-1"
+                className="text-xs font-bold text-indigo-700 hover:underline cursor-pointer py-1"
               >
                 {isRtl
                   ? `تحديد جميع موظفي الدليل (${employees.length})`
@@ -1321,7 +1317,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       {/* Directory Grid View */}
       {loading ? (
         <div className="py-20 text-center">
-          <RefreshCw className="w-8 h-8 text-brand animate-spin mx-auto mb-3" />
+          <RefreshCw className="w-8 h-8 text-indigo-700 animate-spin mx-auto mb-3" />
           <p className="text-slate-500 text-xs font-bold">{isRtl ? 'جاري تحميل سجل الموظفين...' : 'Loading workforce directory...'}</p>
         </div>
       ) : filteredEmployees.length === 0 ? (
@@ -1340,14 +1336,14 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
                 <tr>
                   {selectionMode && <th scope="col" className="w-10 px-3"><span className="sr-only">{isRtl ? 'تحديد' : 'Select'}</span></th>}
-                  {(isRtl ? ['الكود', 'الاسم', 'الدور', 'الفروع', 'الحالة', 'الإجراءات'] :
-                    ['Code', 'Name', 'Role', 'Branches', 'Status', 'Actions']).map(label => (
+                  {(isRtl ? ['م', 'الكود', 'الاسم', 'الدور', 'الفروع', 'الحالة', 'الإجراءات'] :
+                    ['No.', 'Code', 'Name', 'Role', 'Branches', 'Status', 'Actions']).map(label => (
                     <th key={label} scope="col" className="px-4 py-3 text-start text-xs font-semibold">{label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredEmployees.slice(0, visibleCount).map(emp => {
+                {filteredEmployees.slice(firstRow, firstRow + pageSize).map((emp, index) => {
                   const meta = getCategoryMeta(emp.category);
                   const isSelected = selectedEmpIds.includes(emp.id);
                   const assignments = emp.assignments ?? [];
@@ -1368,6 +1364,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                               className="size-4 accent-indigo-600" />
                           </td>
                         )}
+                        <td className="px-4 py-3 tabular-nums text-xs text-slate-600"><span className="sm:hidden">#</span>{firstRow + index + 1}</td>
                         <td className="workforce-code whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
                         <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">{emp.full_name}</th>
                         <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
@@ -1393,13 +1390,19 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
               </tbody>
             </table>
           </div>
-          {filteredEmployees.length > visibleCount && (
-            <div ref={moreRows} className="border-t border-slate-100 p-3 text-center">
-              <button type="button" onClick={() => setVisibleCount(count => count + 25)}
-                className="rounded px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50">
-                {isRtl ? 'عرض المزيد' : 'Show more'}
+          {pageCount > 1 && (
+            <nav aria-label={isRtl ? 'صفحات دليل الموظفين' : 'Workforce pages'}
+              className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 p-3 text-sm">
+              <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}
+                className="rounded border border-slate-200 px-3 py-2 text-indigo-700 disabled:text-slate-500">
+                {isRtl ? 'السابق' : 'Previous'}
               </button>
-            </div>
+              <span role="status">{isRtl ? `صفحة ${currentPage} من ${pageCount}` : `Page ${currentPage} of ${pageCount}`}</span>
+              <button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}
+                className="rounded border border-slate-200 px-3 py-2 text-indigo-700 disabled:text-slate-500">
+                {isRtl ? 'التالي' : 'Next'}
+              </button>
+            </nav>
           )}
         </div>
       )}

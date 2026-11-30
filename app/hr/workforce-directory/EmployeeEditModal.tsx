@@ -608,7 +608,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     value={formCode}
                     onChange={e => setFormCode(e.target.value)}
                     placeholder="e.g. D001"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold uppercase outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold uppercase outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
 
@@ -622,7 +622,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     value={formName}
                     onChange={e => setFormName(e.target.value)}
                     placeholder={isRtl ? 'اسم الموظف الثلاثي...' : 'Full Name...'}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
 
@@ -633,7 +633,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                   <select
                     value={formStatus}
                     onChange={e => setFormStatus(e.target.value as StaffStatus)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   >
                     <option value="Active">{isRtl ? 'نشط' : 'Active'}</option>
                     <option value="OnLeave">{isRtl ? 'في إجازة' : 'On Leave'}</option>
@@ -650,7 +650,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     value={formEmail}
                     onChange={e => setFormEmail(e.target.value)}
                     placeholder="employee@tabarak.com"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
 
@@ -663,7 +663,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     value={formPhone}
                     onChange={e => setFormPhone(e.target.value)}
                     placeholder="+973 3XXXXXXX"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
               </div>
@@ -672,7 +672,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
               <div className="border-t border-slate-100 pt-3 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-brand" />
+                    <Building2 className="w-3.5 h-3.5 text-indigo-700" />
                     <span>{isRtl ? 'بيانات الموظف والسجل الرئيسي بـ LMRA EMS والبنك' : 'LMRA EMS Sponsor & Financial Data'}</span>
                   </h4>
                   {/* Activation Status Badge */}
@@ -696,7 +696,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     <select
                       value={formGender}
                       onChange={e => setFormGender(e.target.value as 'Male' | 'Female')}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer"
                     >
                       <option value="Male">{isRtl ? 'ذكر (Male)' : 'Male'}</option>
                       <option value="Female">{isRtl ? 'أنثى (Female)' : 'Female'}</option>
@@ -711,7 +711,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     <select
                       value={formVisaType}
                       onChange={e => handleVisaTypeChange(e.target.value as 'Internal' | 'Flexi')}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer"
                     >
                       <option value="Internal">{isRtl ? 'داخلي (كفالة الشركة)' : 'Internal (Company Sponsor)'}</option>
                       <option value="Flexi">{isRtl ? 'فلِكسي (إقامة مرنة)' : 'Flexi (Flexible Visa)'}</option>
@@ -739,7 +739,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                           setFormCr('');
                         }
                       }}
-                      className={`w-full border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer ${
+                      className={`w-full border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer ${
                         formVisaType !== 'Internal' ? 'bg-slate-100 opacity-60 cursor-not-allowed' : 'bg-slate-50'
                       }`}
                     >
@@ -771,7 +771,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       value={formCr}
                       onChange={e => setFormCr(e.target.value)}
                       disabled={formVisaType !== 'Internal' || !formCompany}
-                      className={`w-full border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                      className={`w-full border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                         formVisaType !== 'Internal' ? 'bg-slate-100' : 'bg-slate-50'
                       }`}
                     >
@@ -803,7 +803,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       value={formExpatCpr}
                       onChange={e => setFormExpatCpr(e.target.value)}
                       placeholder="900112233"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white"
                     />
                   </div>
 
@@ -817,7 +817,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       value={formExpatPp}
                       onChange={e => setFormExpatPp(e.target.value)}
                       placeholder="A0912384"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white uppercase"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white uppercase"
                     />
                   </div>
 
@@ -838,7 +838,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       type="date"
                       value={formExpatPpExpiry}
                       onChange={e => setFormExpatPpExpiry(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer"
                     />
                   </div>
 
@@ -859,7 +859,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       type="date"
                       value={formWpExpiry}
                       onChange={e => setFormWpExpiry(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-brand/50 focus:bg-white cursor-pointer"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold outline-none focus:border-indigo-200/50 focus:bg-white cursor-pointer"
                     />
                   </div>
 
@@ -867,7 +867,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                   <div className="sm:col-span-2">
                     <label className="flex items-center justify-between text-[10px] font-bold text-slate-700 mb-1">
                       <span className="flex items-center gap-1">
-                        <Globe2 className="w-3 h-3 text-brand shrink-0" />
+                        <Globe2 className="w-3 h-3 text-indigo-700 shrink-0" />
                         <span>{isRtl ? 'الجنسية (Nationality)' : 'Nationality'}</span>
                       </span>
                       <span className="text-[9px] text-slate-400 font-normal">
@@ -894,7 +894,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                             setFormNationality(e.target.value);
                           }
                         }}
-                        className="w-1/2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 cursor-pointer"
+                        className="w-1/2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 cursor-pointer"
                       >
                         <option value="Egyptian / مصري">Egyptian / مصري</option>
                         <option value="Bahraini / بحريني">Bahraini / بحريني</option>
@@ -914,7 +914,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         value={formNationality}
                         onChange={e => setFormNationality(e.target.value)}
                         placeholder={isRtl ? 'مثال: Egyptian / مصري' : 'e.g. Egyptian / مصري'}
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-brand/50 focus:bg-white"
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-bold outline-none focus:border-indigo-200/50 focus:bg-white"
                       />
                     </div>
                   </div>
@@ -977,7 +977,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       value={formIban}
                       onChange={e => setFormIban(e.target.value)}
                       placeholder="BH29 NBB0 0000 0000 1234 56"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold tracking-wider outline-none focus:border-brand/50 focus:bg-white"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900 font-mono font-bold tracking-wider outline-none focus:border-indigo-200/50 focus:bg-white"
                     />
                   </div>
                 </div>
@@ -1005,17 +1005,17 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                   );
 
                   return (
-                    <div className="p-3 bg-brand/5 border border-brand/20 rounded-2xl space-y-2.5">
+                    <div className="p-3 bg-indigo-600/5 border border-indigo-200/20 rounded-2xl space-y-2.5">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-black uppercase text-slate-900 flex items-center gap-1.5">
-                          <Award className="w-4 h-4 text-brand" />
+                          <Award className="w-4 h-4 text-indigo-700" />
                           <span>
                             {isRtl
                               ? `قوالب العقود وسلالم الرواتب المعتمدة في التحكم الإداري (${formCategory})`
                               : `Admin Contract Templates & Salary Matrix (${formCategory})`}
                           </span>
                         </span>
-                        <span className="text-[9px] font-bold text-brand bg-white px-2.5 py-0.5 rounded-lg border border-brand/20 shadow-2xs">
+                        <span className="text-[9px] font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-200/20 shadow-2xs">
                           Synced with Admin Control ⚡
                         </span>
                       </div>
@@ -1042,14 +1042,14 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                                   setFormLongShiftIncentive(String(shiftInc));
                                   setFormGosi1Pct((basic * 0.01).toFixed(3));
                                 }}
-                                className="p-2.5 bg-white hover:bg-brand/10 border border-slate-200 hover:border-brand rounded-xl text-right transition-all shadow-2xs cursor-pointer flex flex-col justify-between gap-1.5 group"
+                                className="p-2.5 bg-white hover:bg-indigo-600/10 border border-slate-200 hover:border-indigo-200 rounded-xl text-right transition-all shadow-2xs cursor-pointer flex flex-col justify-between gap-1.5 group"
                                 title={`Basic ${basic} + Housing ${housing} + Transport ${trans} + Resp ${resp} + Shift Inc ${shiftInc} = Total ${total} BHD`}
                               >
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="font-black text-slate-900 group-hover:text-brand truncate text-xs">
+                                  <span className="font-black text-slate-900 group-hover:text-indigo-700 truncate text-xs">
                                     {cnt.contract_title}
                                   </span>
-                                  <span className="text-[9px] font-mono font-black bg-brand/10 text-brand px-1.5 py-0.5 rounded-md shrink-0">
+                                  <span className="text-[9px] font-mono font-black bg-indigo-600/10 text-indigo-700 px-1.5 py-0.5 rounded-md shrink-0">
                                     {cnt.shift_hours}h
                                   </span>
                                 </div>
@@ -1085,7 +1085,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formBasicSalary}
                         onChange={e => updateBasicSalary(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1096,7 +1096,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formHousing}
                         onChange={e => setFormHousing(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1107,7 +1107,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formTransportation}
                         onChange={e => setFormTransportation(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1131,7 +1131,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formJobResponsibilityBonus}
                         onChange={e => setFormJobResponsibilityBonus(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1142,7 +1142,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formLongShiftIncentive}
                         onChange={e => setFormLongShiftIncentive(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1163,14 +1163,14 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                       <div>
                         <div className="flex items-center justify-between">
                           <label className="block text-[9px] font-bold text-slate-500 uppercase">1% GOSI</label>
-                          <span className="text-[8px] font-black text-brand uppercase">AUTO 1%</span>
+                          <span className="text-[8px] font-black text-indigo-700 uppercase">AUTO 1%</span>
                         </div>
                         <input
                           type="number"
                           step="0.001"
                           value={formGosi1Pct}
                           onChange={e => setFormGosi1Pct(e.target.value)}
-                          className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                          className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                         />
                       </div>
 
@@ -1181,7 +1181,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                           step="0.001"
                           value={formEwaFees}
                           onChange={e => setFormEwaFees(e.target.value)}
-                          className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                          className="w-full bg-white border border-slate-200 rounded px-1.5 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                         />
                       </div>
                     </div>
@@ -1193,7 +1193,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formPayrollDedLoan}
                         onChange={e => setFormPayrollDedLoan(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1204,7 +1204,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         step="0.001"
                         value={formOthersDeduction}
                         onChange={e => setFormOthersDeduction(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-brand"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold font-mono outline-none focus:border-indigo-200"
                       />
                     </div>
 
@@ -1226,7 +1226,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                     <button
                       type="button"
                       onClick={handleSelectAllBranches}
-                      className="text-[10px] font-bold text-brand hover:underline bg-brand/5 hover:bg-brand/10 px-2 py-0.5 rounded border border-brand/20 transition-all cursor-pointer"
+                      className="text-[10px] font-bold text-indigo-700 hover:underline bg-indigo-600/5 hover:bg-indigo-600/10 px-2 py-0.5 rounded border border-indigo-200/20 transition-all cursor-pointer"
                     >
                       {formAssignments.length === grid20Branches.length
                         ? isRtl ? 'إلغاء تحديد الكل' : 'Deselect All'
@@ -1470,7 +1470,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                           <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           <span className="font-black text-slate-900">{asg.branch_name || asg.branch_id}</span>
                           {asg.is_primary && (
-                            <span className="bg-brand/10 text-brand text-[9px] px-1.5 py-0.5 rounded font-black border border-brand/20">
+                            <span className="bg-indigo-600/10 text-indigo-700 text-[9px] px-1.5 py-0.5 rounded font-black border border-indigo-200/20">
                               {isRtl ? 'رئيسي' : 'Primary'}
                             </span>
                           )}
@@ -1482,7 +1482,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                             <select
                               value={asg.geofence_radius_meters}
                               onChange={e => updateAssignmentRadius(asg.branch_id, parseInt(e.target.value, 10))}
-                              className="bg-slate-50 text-slate-900 font-mono text-[10px] font-bold border border-slate-200 rounded px-1 py-0.5 focus:border-brand"
+                              className="bg-slate-50 text-slate-900 font-mono text-[10px] font-bold border border-slate-200 rounded px-1 py-0.5 focus:border-indigo-200"
                             >
                               <option value="30">30m</option>
                               <option value="50">50m</option>
@@ -1496,7 +1496,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                             <button
                               type="button"
                               onClick={() => setPrimaryBranch(asg.branch_id)}
-                              className="text-brand font-bold hover:underline"
+                              className="text-indigo-700 font-bold hover:underline"
                             >
                               {isRtl ? 'تعيين كرئيسي' : 'Set Primary'}
                             </button>
@@ -1518,7 +1518,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                   value={formNotes}
                   onChange={e => setFormNotes(e.target.value)}
                   placeholder={isRtl ? 'أدخل ملاحظات...' : 'Notes...'}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-medium outline-none focus:border-brand/50 focus:bg-white focus:ring-2 focus:ring-brand/10"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-medium outline-none focus:border-indigo-200/50 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                 />
               </div>
 

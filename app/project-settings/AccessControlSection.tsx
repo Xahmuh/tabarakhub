@@ -23,7 +23,7 @@ const accessBadgeClass = (level: 'none' | 'read' | 'edit') =>
 
 const roleBadgeClass = (role: Role) =>
     role === 'admin' || role === 'manager'
-        ? 'border-brand/15 bg-brand/5 text-brand'
+        ? 'border-indigo-200/15 bg-indigo-600/5 text-indigo-700'
         : role === 'owner'
             ? 'border-violet-200 bg-violet-50 text-violet-700'
             : role === 'supervisor'
@@ -1019,10 +1019,10 @@ export const AccessControlSection: React.FC<{
                     <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-2.5 shadow-sm">
                       <div class="flex items-center justify-between">
                         <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                          <svg class="w-3.5 h-3.5 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                          <svg class="w-3.5 h-3.5 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                           Quick Access Presets
                         </span>
-                        <button type="button" id="btn-preset-save-custom" class="inline-flex items-center gap-1 text-[10px] font-black uppercase text-brand hover:text-brand/80 transition-colors">
+                        <button type="button" id="btn-preset-save-custom" class="inline-flex items-center gap-1 text-[10px] font-black uppercase text-indigo-700 hover:text-indigo-700/80 transition-colors">
                           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
                           Save Current as My Preset
                         </button>
@@ -1065,7 +1065,7 @@ export const AccessControlSection: React.FC<{
                           <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
                             <div class="flex items-center justify-between gap-3">
                               <span class="text-sm font-black text-slate-900">${escapeHtml(feature.label)}</span>
-                              <select id="swal-user-perm-${escapeHtml(feature.id)}" class="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-black uppercase text-slate-700 focus:border-brand">
+                              <select id="swal-user-perm-${escapeHtml(feature.id)}" class="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-black uppercase text-slate-700 focus:border-indigo-200">
                                 <option value="" ${parentSelected === '' ? 'selected' : ''}>Role default</option>
                                 <option value="none" ${parentSelected === 'none' ? 'selected' : ''}>None</option>
                                 <option value="read" ${parentSelected === 'read' ? 'selected' : ''}>Read</option>
@@ -1460,7 +1460,7 @@ export const AccessControlSection: React.FC<{
     if (isLoading) {
         return (
             <div className="flex min-h-[420px] flex-col items-center justify-center space-y-3">
-                <Loader2 className="h-8 w-8 animate-spin text-brand" />
+                <Loader2 className="h-8 w-8 animate-spin text-indigo-700" />
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Loading access control…</p>
             </div>
         );
@@ -1472,37 +1472,37 @@ export const AccessControlSection: React.FC<{
                 <div className="flex bg-slate-100/60 p-1 rounded-lg border border-slate-200/50">
                     <button
                         onClick={() => setView('users')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'users' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'users' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <UserCog className="h-3.5 w-3.5" /> Users & Roles
                     </button>
                     <button
                         onClick={() => setView('zones')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'zones' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'zones' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <Users className="h-3.5 w-3.5" /> Zones
                     </button>
                     <button
                         onClick={() => setView('staff')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'staff' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'staff' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <Building2 className="h-3.5 w-3.5" /> Branch Staff
                     </button>
                     <button
                         onClick={() => setView('matrix')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'matrix' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'matrix' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <Shield className="h-3.5 w-3.5" /> Role Permissions
                     </button>
                     <button
                         onClick={() => setView('simulator')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'simulator' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'simulator' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <Eye className="h-3.5 w-3.5" /> Live Simulator
                     </button>
                     <button
                         onClick={() => setView('branch_overrides')}
-                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'branch_overrides' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                        className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 ${view === 'branch_overrides' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                         <GitFork className="h-3.5 w-3.5" /> Branch Overrides
                     </button>
@@ -1512,7 +1512,7 @@ export const AccessControlSection: React.FC<{
                         onClick={handleCreateCustomRole}
                         className="btn-secondary text-[10px] uppercase tracking-widest text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
                     >
-                        <Plus className="h-3.5 w-3.5 text-brand" /> Add Role
+                        <Plus className="h-3.5 w-3.5 text-indigo-700" /> Add Role
                     </button>
                     <button
                         onClick={handleCreateUser}
@@ -1533,11 +1533,11 @@ export const AccessControlSection: React.FC<{
                     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                             <div className="flex min-w-0 items-start gap-3">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brand/10 bg-brand/5 text-brand">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-200/10 bg-indigo-600/5 text-indigo-700">
                                     <UserCog className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Workspace access</p>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Workspace access</p>
                                     <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">Users & Roles</h3>
                                     <p className="mt-1 max-w-3xl text-sm font-semibold leading-6 text-slate-500">
                                         Assign login roles, connect branch users to one branch, and keep supervisor zone scopes visible without hunting through a dense table.
@@ -1548,7 +1548,7 @@ export const AccessControlSection: React.FC<{
                                 {[
                                     { label: 'Users', value: users.length, tone: 'text-slate-900' },
                                     { label: 'Active', value: activeUserCount, tone: 'text-emerald-700' },
-                                    { label: 'Branch', value: branchLoginCount, tone: 'text-brand' },
+                                    { label: 'Branch', value: branchLoginCount, tone: 'text-indigo-700' },
                                     { label: 'Supervisors', value: supervisorLoginCount, tone: 'text-blue-700' },
                                     { label: 'Drivers', value: driverLoginCount, tone: 'text-cyan-700' }
                                 ].map(stat => (
@@ -1589,14 +1589,14 @@ export const AccessControlSection: React.FC<{
                                 placeholder="Search users by email or branch name..."
                                 value={userSearchTerm}
                                 onChange={e => setUserSearchTerm(e.target.value)}
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs font-bold text-slate-800 outline-none transition-all focus:border-brand focus:bg-white"
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs font-bold text-slate-800 outline-none transition-all focus:border-indigo-200 focus:bg-white"
                             />
                         </div>
                         <div className="flex items-center gap-2">
                             <select
                                 value={userRoleFilter}
                                 onChange={e => setUserRoleFilter(e.target.value)}
-                                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand"
+                                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200"
                             >
                                 <option value="all">All Roles</option>
                                 {ASSIGNABLE_ROLES.map(role => (
@@ -1606,7 +1606,7 @@ export const AccessControlSection: React.FC<{
                             <select
                                 value={userBranchFilter}
                                 onChange={e => setUserBranchFilter(e.target.value)}
-                                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-brand"
+                                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-indigo-200"
                             >
                                 <option value="all">All Branches</option>
                                 {branchOptions.map(b => (
@@ -1662,11 +1662,11 @@ export const AccessControlSection: React.FC<{
                                     const roleLocked = isSelf || isSaving || isProtectedAdmin;
 
                                     return (
-                                        <article key={`roster-${user.userId}`} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-brand/30 hover:shadow-md hover:shadow-brand/5">
+                                        <article key={`roster-${user.userId}`} className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-indigo-200/30 hover:shadow-md hover:shadow-indigo-500/5">
                                             <div className="border-b border-slate-100 bg-slate-50/80 p-3 sm:p-4">
                                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                                     <div className="flex min-w-0 flex-1 items-start gap-3">
-                                                        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand/10 bg-white text-sm font-black uppercase text-brand shadow-sm sm:h-11 sm:w-11">
+                                                        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/10 bg-white text-sm font-black uppercase text-indigo-700 shadow-sm sm:h-11 sm:w-11">
                                                             {user.email.slice(0, 2)}
                                                             {user.isActive && (
                                                                 <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
@@ -1693,14 +1693,14 @@ export const AccessControlSection: React.FC<{
                                                                     </span>
                                                                 )}
                                                                 {isSelf && (
-                                                                    <span className="rounded-full border border-brand/10 bg-brand/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-brand">
+                                                                    <span className="rounded-full border border-indigo-200/10 bg-indigo-600/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">
                                                                         Current user
                                                                     </span>
                                                                 )}
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    {(isSaving || isPermissionsSaving) && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand" />}
+                                                    {(isSaving || isPermissionsSaving) && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-indigo-700" />}
                                                 </div>
                                             </div>
 
@@ -1714,7 +1714,7 @@ export const AccessControlSection: React.FC<{
                                                             value={user.role}
                                                             disabled={roleLocked}
                                                             onChange={event => handleRoleChange(user, event.target.value as Role)}
-                                                            className="min-h-[46px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-800 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                                                            className="min-h-[46px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-800 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                                                         >
                                                             {ASSIGNABLE_ROLES.map(role => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
                                                             {!ASSIGNABLE_ROLES.includes(user.role) && <option value={user.role}>{ROLE_LABELS[user.role] || user.role}</option>}
@@ -1729,13 +1729,13 @@ export const AccessControlSection: React.FC<{
                                                                 onClick={() => handleSupervisorZones(user)}
                                                                 disabled={isSaving}
                                                                 title={assignedZones.map(zone => `${zone.name} (${zone.branchIds.length} branches)`).join(', ')}
-                                                                className="flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-all hover:border-brand/30 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
+                                                                className="flex min-h-[46px] w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-all hover:border-indigo-200/30 hover:bg-indigo-600/5 disabled:cursor-not-allowed disabled:opacity-60"
                                                             >
                                                                 <span className="min-w-0">
                                                                     <span className="block truncate text-sm font-black text-slate-800">{scopeSummary}</span>
                                                                     <span className="block truncate text-[10px] font-bold uppercase tracking-widest text-slate-400">{scopeDetail}</span>
                                                                 </span>
-                                                                <Users className="h-4 w-4 shrink-0 text-brand" />
+                                                                <Users className="h-4 w-4 shrink-0 text-indigo-700" />
                                                             </button>
                                                         ) : (
                                                             <div className="min-h-[46px] rounded-lg border border-slate-200 bg-white px-3 py-2">
@@ -1750,7 +1750,7 @@ export const AccessControlSection: React.FC<{
                                                     <button
                                                         onClick={() => handleActiveToggle(user)}
                                                         disabled={isSelf || isSaving || isProtectedAdmin}
-                                                        className={`inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-40 sm:px-3 ${user.isActive ? 'border-slate-200 bg-white text-slate-500 hover:border-brand/30 hover:text-brand' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
+                                                        className={`inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-40 sm:px-3 ${user.isActive ? 'border-slate-200 bg-white text-slate-500 hover:border-indigo-200/30 hover:text-indigo-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
                                                     >
                                                         {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : user.isActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                                         {user.isActive ? 'Suspend' : 'Activate'}
@@ -1758,7 +1758,7 @@ export const AccessControlSection: React.FC<{
                                                     <button
                                                         onClick={() => handleUserPermissions(user)}
                                                         disabled={isSelf || isSaving || isProtectedAdmin || isPermissionsSaving}
-                                                        className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-brand/30 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+                                                        className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-indigo-200/30 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
                                                     >
                                                         {isPermissionsSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
                                                         Permissions
@@ -1767,7 +1767,7 @@ export const AccessControlSection: React.FC<{
                                                         <button
                                                             onClick={() => handleResetPassword(user)}
                                                             disabled={isSelf || isSaving}
-                                                            className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-brand/30 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+                                                            className="inline-flex min-h-[38px] min-w-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-indigo-200/30 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
                                                         >
                                                             <KeyRound className="h-3.5 w-3.5" />
                                                             Password
@@ -1811,7 +1811,7 @@ export const AccessControlSection: React.FC<{
                                         <tr key={user.userId} className="bg-white">
                                             <td className="px-4 py-3">
                                                 <p className="font-bold text-slate-900">{user.email}</p>
-                                                {isSelf && <p className="text-[10px] font-bold text-brand">You — role locked</p>}
+                                                {isSelf && <p className="text-[10px] font-bold text-indigo-700">You — role locked</p>}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <select
@@ -1820,7 +1820,7 @@ export const AccessControlSection: React.FC<{
                                                     aria-label="Login role"
                                                     disabled={isSelf || isSaving || isProtectedAdmin}
                                                     onChange={e => handleRoleChange(user, e.target.value as Role)}
-                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-brand/40 disabled:opacity-50"
+                                                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold outline-none focus:border-indigo-200/40 disabled:opacity-50"
                                                 >
                                                     {ASSIGNABLE_ROLES.map(r => (
                                                         <option key={r} value={r}>{ROLE_LABELS[r]}</option>
@@ -1837,7 +1837,7 @@ export const AccessControlSection: React.FC<{
                                                     <button
                                                         onClick={() => handleSupervisorZones(user)}
                                                         disabled={isSaving}
-                                                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-brand/30 hover:text-brand"
+                                                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-indigo-200/30 hover:text-indigo-700"
                                                     >
                                                         <Users className="mr-1 inline h-3.5 w-3.5" />
                                                         {(supervisorAssignments[user.userId] || []).length} zones
@@ -1857,14 +1857,14 @@ export const AccessControlSection: React.FC<{
                                                 <button
                                                         onClick={() => handleActiveToggle(user)}
                                                         disabled={isSelf || isSaving || isProtectedAdmin}
-                                                    className={`text-xs font-bold ${user.isActive ? 'text-slate-400 hover:text-brand' : 'text-emerald-600 hover:text-emerald-700'} disabled:opacity-40`}
+                                                    className={`text-xs font-bold ${user.isActive ? 'text-slate-400 hover:text-indigo-700' : 'text-emerald-600 hover:text-emerald-700'} disabled:opacity-40`}
                                                 >
                                                     {isSaving ? '...' : user.isActive ? 'Suspend' : 'Activate'}
                                                 </button>
                                                 <button
                                                     onClick={() => handleUserPermissions(user)}
                                                     disabled={isSelf || isSaving || isProtectedAdmin}
-                                                    className="ml-3 text-xs font-bold text-slate-400 transition hover:text-brand disabled:opacity-40"
+                                                    className="ml-3 text-xs font-bold text-slate-400 transition hover:text-indigo-700 disabled:opacity-40"
                                                 >
                                                     Permissions
                                                 </button>
@@ -1872,7 +1872,7 @@ export const AccessControlSection: React.FC<{
                                                     <button
                                                         onClick={() => handleResetPassword(user)}
                                                         disabled={isSelf || isSaving}
-                                                        className="ml-3 inline-flex items-center gap-1 text-xs font-bold text-slate-400 transition hover:text-brand disabled:opacity-40"
+                                                        className="ml-3 inline-flex items-center gap-1 text-xs font-bold text-slate-400 transition hover:text-indigo-700 disabled:opacity-40"
                                                     >
                                                         <KeyRound className="h-3.5 w-3.5" /> Set Password
                                                     </button>
@@ -1918,7 +1918,7 @@ export const AccessControlSection: React.FC<{
                                         ? 'Linked to a delivery driver profile.'
                                         : 'Cross-branch visibility follows this role.';
                             return (
-                                <div key={user.userId} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-brand/25 hover:shadow-md hover:shadow-brand/5">
+                                <div key={user.userId} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:border-indigo-200/25 hover:shadow-md hover:shadow-indigo-500/5">
                                     <div className="border-b border-slate-100 bg-slate-50/70 p-4">
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                             <div className="min-w-0">
@@ -1931,13 +1931,13 @@ export const AccessControlSection: React.FC<{
                                                         {user.isActive ? 'Active' : 'Disabled'}
                                                     </span>
                                                     {isSelf && (
-                                                        <span className="rounded-full border border-brand/10 bg-brand/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-brand">
+                                                        <span className="rounded-full border border-indigo-200/10 bg-indigo-600/5 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-indigo-700">
                                                             You
                                                         </span>
                                                     )}
                                                 </div>
                                             </div>
-                                            {(isSaving || isPermissionsSaving) && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand" />}
+                                            {(isSaving || isPermissionsSaving) && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-indigo-700" />}
                                         </div>
                                     </div>
                                     <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.7)]">
@@ -1950,7 +1950,7 @@ export const AccessControlSection: React.FC<{
                                                     value={user.role}
                                                     disabled={isSelf || isSaving || isProtectedAdmin}
                                                     onChange={e => handleRoleChange(user, e.target.value as Role)}
-                                                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-800 outline-none transition-all focus:border-brand/40 focus:ring-2 focus:ring-brand/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                                                    className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-800 outline-none transition-all focus:border-indigo-200/40 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                                                 >
                                                     {ASSIGNABLE_ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                                                     {!ASSIGNABLE_ROLES.includes(user.role) && <option value={user.role}>{ROLE_LABELS[user.role] || user.role}</option>}
@@ -1963,13 +1963,13 @@ export const AccessControlSection: React.FC<{
                                                     <button
                                                         onClick={() => handleSupervisorZones(user)}
                                                         disabled={isSaving}
-                                                        className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-all hover:border-brand/30 hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-60"
+                                                        className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-all hover:border-indigo-200/30 hover:bg-indigo-600/5 disabled:cursor-not-allowed disabled:opacity-60"
                                                     >
                                                         <span className="min-w-0">
                                                             <span className="block truncate text-sm font-black text-slate-800">{scopeSummary}</span>
                                                             <span className="block truncate text-[10px] font-bold uppercase tracking-widest text-slate-400">{scopeDetail}</span>
                                                         </span>
-                                                        <Users className="h-4 w-4 shrink-0 text-brand" />
+                                                        <Users className="h-4 w-4 shrink-0 text-indigo-700" />
                                                     </button>
                                                 ) : (
                                                     <div className="min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 py-2">
@@ -1984,7 +1984,7 @@ export const AccessControlSection: React.FC<{
                                         <button
                                             onClick={() => handleActiveToggle(user)}
                                             disabled={isSelf || isSaving || isProtectedAdmin}
-                                            className={`inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-40 ${user.isActive ? 'border-slate-200 bg-white text-slate-500 hover:border-brand/30 hover:text-brand' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
+                                            className={`inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed disabled:opacity-40 ${user.isActive ? 'border-slate-200 bg-white text-slate-500 hover:border-indigo-200/30 hover:text-indigo-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}`}
                                         >
                                             {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : user.isActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                             {user.isActive ? 'Suspend' : 'Activate'}
@@ -2001,7 +2001,7 @@ export const AccessControlSection: React.FC<{
                                             <button
                                                 onClick={() => handleResetPassword(user)}
                                                 disabled={isSelf || isSaving}
-                                                className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-brand/30 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+                                                className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-indigo-200/30 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
                                             >
                                                 <KeyRound className="h-3.5 w-3.5" />
                                                 Password
@@ -2010,7 +2010,7 @@ export const AccessControlSection: React.FC<{
                                         <button
                                             onClick={() => handleUserPermissions(user)}
                                             disabled={isSelf || isSaving || isProtectedAdmin}
-                                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-brand/30 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+                                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:border-indigo-200/30 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
                                             {isPermissionsSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
                                             Permissions
@@ -2027,7 +2027,7 @@ export const AccessControlSection: React.FC<{
                     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                             <div className="min-w-0">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Supervisor zones</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Supervisor zones</p>
                                 <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">Branch Zones</h3>
                                 <p className="mt-1 max-w-3xl text-sm font-semibold leading-6 text-slate-500">
                                     Create Zone 1, Zone 2, assign branches to each zone, then link each zone to one supervisor login.
@@ -2075,7 +2075,7 @@ export const AccessControlSection: React.FC<{
                                     <button
                                         onClick={() => handleZoneEditor(zone)}
                                         disabled={savingKey === zone.id}
-                                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition hover:border-brand/30 hover:text-brand disabled:opacity-50"
+                                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition hover:border-indigo-200/30 hover:text-indigo-700 disabled:opacity-50"
                                     >
                                         {savingKey === zone.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Users className="h-3.5 w-3.5" />}
                                         Edit Zone
@@ -2097,7 +2097,7 @@ export const AccessControlSection: React.FC<{
                     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                             <div className="min-w-0">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Branch staff</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Branch staff</p>
                                 <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">Pharmacists & Drivers</h3>
                                 <p className="mt-1 max-w-3xl text-sm font-semibold leading-6 text-slate-500">
                                     Assign active pharmacists and delivery drivers to each operational branch. Delivery Recording uses these branch-scoped lists.
@@ -2110,7 +2110,7 @@ export const AccessControlSection: React.FC<{
                                 </div>
                                 <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5">
                                     <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Pharmacists</p>
-                                    <p className="mt-1 text-xl font-black tabular-nums text-brand">{pharmacistOptions.length}</p>
+                                    <p className="mt-1 text-xl font-black tabular-nums text-indigo-700">{pharmacistOptions.length}</p>
                                 </div>
                                 <div className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5">
                                     <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Drivers</p>
@@ -2133,14 +2133,14 @@ export const AccessControlSection: React.FC<{
                                             <p className="break-words text-base font-black text-slate-950">{branch.name}</p>
                                             <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{branch.code || 'No branch code'}</p>
                                         </div>
-                                        <Building2 className="h-5 w-5 shrink-0 text-brand" />
+                                        <Building2 className="h-5 w-5 shrink-0 text-indigo-700" />
                                     </div>
 
                                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
                                         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                                             <div className="flex items-center justify-between gap-3">
                                                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pharmacists</p>
-                                                <Users className="h-4 w-4 text-brand" />
+                                                <Users className="h-4 w-4 text-indigo-700" />
                                             </div>
                                             <p className="mt-1 text-lg font-black text-slate-900 tabular-nums">{assignedPharmacists.length}</p>
                                             <p className="mt-1 line-clamp-2 text-[10px] font-bold leading-5 text-slate-400" title={assignedPharmacists.map(pharmacist => pharmacist.code ? `${pharmacist.code} - ${pharmacist.name}` : pharmacist.name).join(', ')}>
@@ -2167,7 +2167,7 @@ export const AccessControlSection: React.FC<{
                                     <button
                                         onClick={() => handleBranchStaffEditor(branch)}
                                         disabled={isSaving}
-                                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition hover:border-brand/30 hover:text-brand disabled:opacity-50"
+                                        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition hover:border-indigo-200/30 hover:text-indigo-700 disabled:opacity-50"
                                     >
                                         {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Users className="h-3.5 w-3.5" />}
                                         Assign Staff
@@ -2189,13 +2189,13 @@ export const AccessControlSection: React.FC<{
                     <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 p-5 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-5 mb-5">
                             <div className="flex items-start gap-3.5">
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-brand/5 text-brand ring-1 ring-brand/10 shadow-sm">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600/10 to-indigo-600/5 text-indigo-700 ring-1 ring-indigo-500/10 shadow-sm">
                                     <LayoutGrid className="h-6 w-6" />
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
                                         <h3 className="text-base font-black tracking-tight text-slate-950 uppercase">Module Layout per Role</h3>
-                                        <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-brand">Live Simulator</span>
+                                        <span className="rounded-full bg-indigo-600/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-indigo-700">Live Simulator</span>
                                     </div>
                                     <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500 max-w-2xl">
                                         Simulate what each role sees in their Operations Launcher grid. Module sequence follows Module Layout; visibility respects global flags and role access levels.
@@ -2223,7 +2223,7 @@ export const AccessControlSection: React.FC<{
                                         onClick={() => setPreviewRoleFilter(r)}
                                         className={`rounded-lg px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all ${
                                             previewRoleFilter === r
-                                                ? 'bg-brand text-white shadow-sm'
+                                                ? 'bg-indigo-600 text-white shadow-sm'
                                                 : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
                                         }`}
                                     >
@@ -2274,10 +2274,10 @@ export const AccessControlSection: React.FC<{
                                                         {roleLayout.visible.map((module, index) => (
                                                             <div
                                                                 key={module.key}
-                                                                className="group relative flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm transition-all hover:border-brand/40 hover:shadow-md hover:-translate-y-0.5"
+                                                                className="group relative flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm transition-all hover:border-indigo-200/40 hover:shadow-md hover:-translate-y-0.5"
                                                             >
                                                                 <div className="flex items-start justify-between gap-1.5">
-                                                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] font-black text-slate-500 group-hover:bg-brand group-hover:text-white transition-colors">
+                                                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] font-black text-slate-500 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                                                                         {index + 1}
                                                                     </span>
                                                                     <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[8px] font-black uppercase tracking-widest ${accessBadgeClass(module.access || 'none')}`}>
@@ -2286,7 +2286,7 @@ export const AccessControlSection: React.FC<{
                                                                 </div>
 
                                                                 <div className="mt-3 min-w-0">
-                                                                    <p className="break-words text-xs font-black leading-snug text-slate-800 group-hover:text-brand transition-colors">
+                                                                    <p className="break-words text-xs font-black leading-snug text-slate-800 group-hover:text-indigo-700 transition-colors">
                                                                         {module.title}
                                                                     </p>
                                                                     <p className="mt-1 truncate text-[8px] font-mono font-bold uppercase tracking-wider text-slate-400">
@@ -2310,7 +2310,7 @@ export const AccessControlSection: React.FC<{
                                                         <EyeOff className="h-3.5 w-3.5 text-slate-400" />
                                                         Hidden ({roleLayout.hidden.length})
                                                     </span>
-                                                    <span className="text-[9px] font-black uppercase text-brand">
+                                                    <span className="text-[9px] font-black uppercase text-indigo-700">
                                                         {isExpanded ? 'Collapse ▲' : 'Expand ▼'}
                                                     </span>
                                                 </button>
@@ -2340,13 +2340,13 @@ export const AccessControlSection: React.FC<{
                     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div className="flex items-start gap-3.5">
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-brand/5 text-brand ring-1 ring-brand/10 shadow-sm">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600/10 to-indigo-600/5 text-indigo-700 ring-1 ring-indigo-500/10 shadow-sm">
                                     <Shield className="h-6 w-6" />
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
                                         <h3 className="text-base font-black tracking-tight text-slate-950 uppercase">Role Access Permissions Matrix</h3>
-                                        <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-brand">Hierarchical Control</span>
+                                        <span className="rounded-full bg-indigo-600/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-indigo-700">Hierarchical Control</span>
                                     </div>
                                     <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500 max-w-2xl">
                                         Configure default permissions (None, Read, Edit) for system roles across main modules and sub-tools.
@@ -2365,7 +2365,7 @@ export const AccessControlSection: React.FC<{
                                 placeholder="Search modules, sub-tools or tabs..."
                                 value={matrixSearchTerm}
                                 onChange={e => setMatrixSearchTerm(e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-xs font-bold text-slate-800 outline-none transition-all focus:border-brand focus:bg-white"
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-2.5 text-xs font-bold text-slate-800 outline-none transition-all focus:border-indigo-200 focus:bg-white"
                             />
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -2380,7 +2380,7 @@ export const AccessControlSection: React.FC<{
                                 }}
                                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
                             >
-                                <LayoutGrid className="h-3.5 w-3.5 text-brand" />
+                                <LayoutGrid className="h-3.5 w-3.5 text-indigo-700" />
                                 {getEnabledAccessFeatures().every(f => expandedMatrixModules[f.id]) ? 'Collapse All' : 'Expand All'}
                             </button>
                             <button
@@ -2389,7 +2389,7 @@ export const AccessControlSection: React.FC<{
                                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs"
                                 title="Clone all permissions from one role to another"
                             >
-                                <Copy className="h-3.5 w-3.5 text-brand" /> Clone Role
+                                <Copy className="h-3.5 w-3.5 text-indigo-700" /> Clone Role
                             </button>
                             <button
                                 type="button"
@@ -2516,7 +2516,7 @@ export const AccessControlSection: React.FC<{
                                                 </tr>
                                                 {/* Sub-Features Rows (Rendered if Expanded) */}
                                                 {hasSubs && isExpanded && filteredSubs.map(sub => (
-                                                    <tr key={sub.id} className="bg-white hover:bg-slate-50/70 transition-colors border-l-4 border-l-brand/30">
+                                                    <tr key={sub.id} className="bg-white hover:bg-slate-50/70 transition-colors border-l-4 border-l-indigo-600/30">
                                                         <td className="pl-9 pr-4 py-2.5 text-xs">
                                                             <span className="font-bold text-slate-700">↳ {sub.label}</span>
                                                         </td>
@@ -2561,7 +2561,7 @@ export const AccessControlSection: React.FC<{
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600/10 text-indigo-700">
                                     <Building2 className="h-6 w-6" />
                                 </div>
                                 <div>
@@ -2580,7 +2580,7 @@ export const AccessControlSection: React.FC<{
                                         setSelectedOverrideBranchId(id);
                                         loadBranchOverrides(id);
                                     }}
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-brand"
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-200"
                                 >
                                     <option value="">-- Select a Branch --</option>
                                     {branchOptions.map(b => (
@@ -2609,7 +2609,7 @@ export const AccessControlSection: React.FC<{
 
                             {isLoadingBranchOverrides ? (
                                 <div className="p-8 text-center">
-                                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand" />
+                                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-700" />
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2622,10 +2622,10 @@ export const AccessControlSection: React.FC<{
                                             <div
                                                 key={feature.id}
                                                 onClick={() => !isSaving && handleBranchOverrideToggle(selectedOverrideBranchId, feature.id, currentLevel)}
-                                                className="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-brand/40 transition-all cursor-pointer shadow-2xs group"
+                                                className="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-indigo-200/40 transition-all cursor-pointer shadow-2xs group"
                                             >
                                                 <div className="min-w-0 pr-2">
-                                                    <p className="text-xs font-black text-slate-800 group-hover:text-brand transition-colors truncate">
+                                                    <p className="text-xs font-black text-slate-800 group-hover:text-indigo-700 transition-colors truncate">
                                                         {feature.label}
                                                     </p>
                                                     <p className="text-[9px] font-mono text-slate-400 uppercase font-bold truncate">
@@ -2634,7 +2634,7 @@ export const AccessControlSection: React.FC<{
                                                 </div>
                                                 <div className="flex items-center gap-2 shrink-0">
                                                     {isSaving ? (
-                                                        <Loader2 className="h-4 w-4 animate-spin text-brand" />
+                                                        <Loader2 className="h-4 w-4 animate-spin text-indigo-700" />
                                                     ) : (
                                                         <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all border ${
                                                             currentLevel === 'edit'

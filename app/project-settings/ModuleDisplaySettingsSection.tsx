@@ -167,7 +167,7 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
       <div className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all md:p-6 lg:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-brand/5 text-brand ring-1 ring-brand/10">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600/10 to-indigo-600/5 text-indigo-700 ring-1 ring-indigo-500/10">
               <Tags size={24} />
             </div>
             <div>
@@ -204,11 +204,11 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
       <section className="rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] backdrop-blur-xl transition-all md:p-6 lg:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand/10 to-brand/5 text-brand ring-1 ring-brand/10">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600/10 to-indigo-600/5 text-indigo-700 ring-1 ring-indigo-500/10">
               <LayoutGrid size={24} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">Operations Modules grid</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-700">Operations Modules grid</p>
               <h3 className="mt-1 text-lg font-black tracking-tight text-slate-950">Cards per row</h3>
               <p className="mt-1 max-w-2xl text-sm font-medium leading-relaxed text-slate-500">
                 Pick how wide the module launcher feels on desktop. Mobile and tablet still collapse automatically.
@@ -226,12 +226,12 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                   onClick={() => setDraftGridColumns(columns)}
                   className={`group relative flex flex-col items-center justify-center rounded-xl p-4 transition-all duration-300 ${
                     isSelected
-                      ? 'bg-gradient-to-br from-brand to-brand-dark text-white shadow-md shadow-brand/20 ring-1 ring-brand/50'
+                      ? 'bg-gradient-to-br from-indigo-600 to-indigo-600 text-white shadow-md shadow-indigo-500/20 ring-1 ring-indigo-500/50'
                       : 'bg-white text-slate-500 shadow-sm hover:bg-slate-50 hover:text-slate-900 hover:shadow border border-slate-200/60'
                   }`}
                 >
                   <span className="block text-xl font-black">{columns} <span className="opacity-60 font-bold">x</span> {columns}</span>
-                  <span className={`mt-1.5 block text-[10px] font-black uppercase tracking-[0.15em] ${isSelected ? 'text-white/80' : 'text-slate-400 group-hover:text-brand'}`}>
+                  <span className={`mt-1.5 block text-[10px] font-black uppercase tracking-[0.15em] ${isSelected ? 'text-white/80' : 'text-slate-400 group-hover:text-indigo-700'}`}>
                     {columns === 4 ? 'Compact' : 'Wider cards'}
                   </span>
                 </button>
@@ -255,10 +255,10 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                 onDragOver={event => handleDragOver(event, item.key)}
                 onDrop={event => handleDrop(event, item.key)}
                 onDragEnd={resetDragState}
-                className={`relative rounded-2xl border bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 ${isDragging ? 'scale-[0.99] border-brand/40 opacity-70 ring-4 ring-brand/10' : isDropTarget ? 'border-brand/60 bg-brand/5 shadow-md shadow-brand/10' : 'border-slate-200/80 hover:border-slate-300'}`}
+                className={`relative rounded-2xl border bg-white/80 p-5 shadow-sm backdrop-blur-xl transition-all duration-300 ${isDragging ? 'scale-[0.99] border-indigo-200/40 opacity-70 ring-4 ring-indigo-500/10' : isDropTarget ? 'border-indigo-200/60 bg-indigo-600/5 shadow-md shadow-indigo-500/10' : 'border-slate-200/80 hover:border-slate-300'}`}
               >
                 {isDropTarget && (
-                  <div className={`pointer-events-none absolute left-4 right-4 z-10 h-1.5 rounded-full bg-brand shadow-sm shadow-brand/30 ${dragOverPosition === 'before' ? '-top-2' : '-bottom-2'}`} />
+                  <div className={`pointer-events-none absolute left-4 right-4 z-10 h-1.5 rounded-full bg-indigo-600 shadow-sm shadow-indigo-500/30 ${dragOverPosition === 'before' ? '-top-2' : '-bottom-2'}`} />
                 )}
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                   <div className="flex min-w-0 flex-1 items-center gap-4 pr-4">
@@ -267,18 +267,18 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                       draggable
                       onDragStart={event => handleDragStart(event, item.key)}
                       onDragEnd={resetDragState}
-                      className="group flex h-14 w-14 shrink-0 cursor-grab flex-col items-center justify-center rounded-xl border border-slate-200/60 bg-slate-50 text-slate-400 shadow-inner transition-colors hover:border-brand/30 hover:bg-brand/5 hover:text-brand active:cursor-grabbing focus-ring"
+                      className="group flex h-14 w-14 shrink-0 cursor-grab flex-col items-center justify-center rounded-xl border border-slate-200/60 bg-slate-50 text-slate-400 shadow-inner transition-colors hover:border-indigo-200/30 hover:bg-indigo-600/5 hover:text-indigo-700 active:cursor-grabbing focus-ring"
                       title="Drag to reorder"
                       aria-label={`Drag ${MODULE_DISPLAY_LABELS[item.key] || item.key} to reorder`}
                     >
-                      <span className="text-[11px] font-black text-slate-300 transition-colors group-hover:text-brand/50">{index + 1}</span>
+                      <span className="text-[11px] font-black text-slate-300 transition-colors group-hover:text-indigo-700/50">{index + 1}</span>
                       <GripVertical size={16} className="-mt-1 opacity-50 transition-opacity group-hover:opacity-100" />
                     </button>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="text-base font-black leading-tight tracking-tight text-slate-950 whitespace-normal break-words">{MODULE_DISPLAY_LABELS[item.key] || item.key}</h4>
                         {visibleBadge && (
-                          <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-dark px-3.5 py-1 text-center text-[10px] font-black uppercase leading-4 tracking-widest text-white shadow-sm ring-1 ring-brand/20">
+                          <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-indigo-600 px-3.5 py-1 text-center text-[10px] font-black uppercase leading-4 tracking-widest text-white shadow-sm ring-1 ring-indigo-500/20">
                             {badgeText}
                           </span>
                         )}
@@ -297,7 +297,7 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                           onChange={event => updateItem(item.key, { badge: event.target.value.slice(0, MODULE_BADGE_MAX_LENGTH) })}
                           maxLength={MODULE_BADGE_MAX_LENGTH}
                           placeholder="e.g. New, Daily"
-                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-medium focus:border-brand/50 focus:bg-white focus:ring-4 focus:ring-brand/10"
+                          className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-900 shadow-sm outline-none transition-all placeholder:text-slate-400 placeholder:font-medium focus:border-indigo-200/50 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
                         />
                       </label>
                       <label className="flex h-[46px] w-full sm:w-auto shrink-0 cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 shadow-sm transition-all hover:bg-slate-50">
@@ -305,7 +305,7 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                           type="checkbox"
                           checked={item.badgeStyle === 'red'}
                           onChange={event => updateItem(item.key, { badgeStyle: event.target.checked ? 'red' : 'hidden' })}
-                          className="h-5 w-5 rounded border-slate-300 text-brand focus:ring-brand/20 transition-all cursor-pointer"
+                          className="h-5 w-5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-500/20 transition-all cursor-pointer"
                         />
                         <span className="text-[11px] font-black uppercase tracking-widest text-slate-600">Active</span>
                       </label>
@@ -316,7 +316,7 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                         type="button"
                         onClick={() => setDraftItems(current => reorderItems(current, index, -1))}
                         disabled={index === 0}
-                        className="flex h-[46px] flex-1 sm:flex-none w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-brand/30 hover:bg-brand/5 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
+                        className="flex h-[46px] flex-1 sm:flex-none w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-indigo-200/30 hover:bg-indigo-600/5 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
                         title="Move up"
                       >
                         <ArrowUp size={18} />
@@ -325,7 +325,7 @@ export const ModuleDisplaySettingsSection: React.FC<ModuleDisplaySettingsSection
                         type="button"
                         onClick={() => setDraftItems(current => reorderItems(current, index, 1))}
                         disabled={index === draftItems.length - 1}
-                        className="flex h-[46px] flex-1 sm:flex-none w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-brand/30 hover:bg-brand/5 hover:text-brand disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
+                        className="flex h-[46px] flex-1 sm:flex-none w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-indigo-200/30 hover:bg-indigo-600/5 hover:text-indigo-700 disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
                         title="Move down"
                       >
                         <ArrowDown size={18} />
