@@ -48,3 +48,18 @@
     min-height: 44px;
   }
 }
+
+.workforce-profile section[id] {
+  scroll-margin-top: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .workforce-profile-nav {
+    position: sticky;
+    top: 5rem;
+  }
+
+  .workforce-profile section[id] {
+    scroll-margin-top: 5rem;
+  }
+}

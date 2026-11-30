@@ -1,3 +1,4 @@
+import { EmployeeContractRecord } from './EmployeeContractRecord';
 import { buildEmployeeMatrixPatch, employeeMatrixInput } from './employeeMatrixPatch';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -51,6 +52,7 @@ import {
 export interface EmployeeEditFormProps {
   inline?: boolean;
   canEditSalary: boolean;
+  canReadSalary?: boolean;
   editingEmp: Partial<Employee> | null;
   isRtl: boolean;
   existingEmployees: Employee[];
@@ -80,6 +82,7 @@ export interface EmployeeEditFormProps {
 export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
   inline = false,
   canEditSalary,
+  canReadSalary = false,
   editingEmp,
   isRtl,
   existingEmployees,
@@ -1138,7 +1141,7 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
       {inline && (
         <section className="space-y-2 border-t border-slate-200 pt-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">{isRtl ? 'العقد' : 'Contract'}</h3>
-          <p className="text-sm text-slate-600">{isRtl ? 'غير مسجل' : 'Not recorded'}</p>
+          <EmployeeContractRecord employeeId={editingEmp?.id ?? ''} canReadContract={canReadSalary} isRtl={isRtl} />
         </section>
       )}
       {/* Multi-Branch Assignment & Geofencing */}

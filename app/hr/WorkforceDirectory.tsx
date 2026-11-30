@@ -969,23 +969,18 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           {profileEditing && profileEmployee ? (
             <>
               <h2 className="text-xl font-semibold text-slate-900">{profileEmployee.full_name} · {profileEmployee.code}</h2>
-              <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} editingEmp={profileEmployee} isRtl={isRtl}
+              <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} canReadSalary={canReadSalary} editingEmp={profileEmployee} isRtl={isRtl}
                 existingEmployees={employees} branches={branches} grid20Branches={grid20Branches}
                 availableFleetList={availableFleetList} onClose={() => setProfileEditing(false)}
                 onSaved={loadData} showToast={showToast} />
             </>
           ) : loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
-            <>
-              <div className="flex flex-wrap gap-3 text-sm">
-                <button type="button" onClick={() => openHrLetterModal(profileEmployee)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
-                <button type="button" onClick={() => setProfileEditing(true)}>{isRtl ? 'تعديل' : 'Edit'}</button>
-                <button type="button" onClick={() => handleDelete(profileEmployee)}>{isRtl ? 'حذف' : 'Delete'}</button>
-              </div>
-              <EmployeeRecord employee={profileEmployee} pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
-                canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
-                copied={copiedCprId === profileEmployee.id}
-                onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
-            </>
+            <EmployeeRecord key={profileEmployee.id} employee={profileEmployee}
+              pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
+              canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
+              onEdit={() => setProfileEditing(true)} onHrLetter={() => openHrLetterModal(profileEmployee)}
+              onDelete={() => handleDelete(profileEmployee)} copied={copiedCprId === profileEmployee.id}
+              onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
           ) : <p role="status">{isRtl ? 'الموظف غير متاح' : 'Employee unavailable.'}</p>}
         </section>
       ) : <>
@@ -1403,15 +1398,18 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         <td className="px-4 py-3 tabular-nums text-xs text-slate-600"><span className="sm:hidden">#</span>{firstRow + index + 1}</td>
                         <td className="workforce-code whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{emp.code}</td>
                         <th scope="row" className="workforce-name px-4 py-3 text-start font-semibold text-slate-900">
-                          {emp.full_name}
-                          {emp.pharmacist_id && (
-                            <details className="mt-1 font-normal">
-                              <summary className="cursor-pointer text-xs text-indigo-700">{isRtl ? 'المستندات' : 'Documents'}</summary>
-                              <div className="mt-2 min-w-48">
+                          {emp.pharmacist_id ? (
+                            <details>
+                              <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-2 rounded hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-indigo-600 [&::-webkit-details-marker]:hidden">
+                                <span>{emp.full_name}</span>
+                                <FileText aria-hidden="true" className="size-4 shrink-0 text-indigo-700" />
+                                <span className="sr-only">{isRtl ? 'عرض المستندات' : 'View documents'}</span>
+                              </summary>
+                              <div className="mt-2 min-w-48 font-normal">
                                 <EmployeeDocuments employee={emp} pharmacist={pharmacistDocuments[emp.pharmacist_id]} isRtl={isRtl} />
                               </div>
                             </details>
-                          )}
+                          ) : emp.full_name}
                         </th>
                         <td className="whitespace-nowrap px-4 py-3 text-slate-600">{isRtl ? meta.labelAr : meta.labelEn}</td>
                         <td className="px-4 py-3 text-slate-600">
