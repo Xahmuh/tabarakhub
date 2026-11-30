@@ -1,3 +1,4 @@
+import { EmployeeContractRecord } from './EmployeeContractRecord';
 import { EmployeeDocuments } from './EmployeeDocuments';
 import type { PharmacistDocuments } from './employeeDocuments';
 import React, { useState } from 'react';
@@ -127,7 +128,7 @@ export function EmployeeRecord({ employee, pharmacistDocuments, branches, isRtl,
         </div>
       )}
       <h4 className="border-t border-slate-200 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-700">{text('Contract', 'العقد')}</h4>
-      {fields([['Contract template', 'قالب العقد', undefined], ['Shift hours', 'ساعات الوردية', undefined]])}
+      <EmployeeContractRecord employeeId={employee.id} canReadContract={canReadSalary} isRtl={isRtl} />
       <div className="space-y-2 border-t border-slate-100 pt-4">
         <h4 className="text-sm font-semibold">{text('Assigned branches and geofence', 'الفروع المسندة والنطاق الجغرافي')}</h4>
         {employee.assignments?.length ? (
