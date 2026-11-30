@@ -971,7 +971,7 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           {profileEditing && profileEmployee ? (
             <>
               <h2 className="text-xl font-semibold text-slate-900">{profileEmployee.full_name} · {profileEmployee.code}</h2>
-              <EmployeeEditForm inline canEditSalary={canEditSalary} editingEmp={profileEmployee} isRtl={isRtl}
+              <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} editingEmp={profileEmployee} isRtl={isRtl}
                 existingEmployees={employees} branches={branches} grid20Branches={grid20Branches}
                 availableFleetList={availableFleetList} onClose={() => setProfileEditing(false)}
                 onSaved={loadData} showToast={showToast} />

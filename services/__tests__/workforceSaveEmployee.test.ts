@@ -272,3 +272,44 @@ test('the Workforce profile never substitutes a generated NHRA number or expiry 
   const directory = readFileSync(new URL('../../app/hr/WorkforceDirectory.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(directory, /NHRA-PH-\$\{emp\.code\}|nhraExpiryDate\s*\|\|\s*['"]2026-12-31/);
 });
+
+test('switching profiles gives the edit form a new identity and saves against the new baseline', async t => {
+  // Evaluate the real inline JSX key against consecutive route selections.
+  const directory = ts.createSourceFile('WorkforceDirectory.tsx',
+    readFileSync(new URL('../../app/hr/WorkforceDirectory.tsx', import.meta.url), 'utf8'),
+    ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let keyExpression: ts.Expression | undefined;
+  function visit(node: ts.Node) {
+    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(directory) === 'EmployeeEditForm') {
+      const key = node.attributes.properties.find(prop => ts.isJsxAttribute(prop) && prop.name.getText(directory) === 'key');
+      if (key && ts.isJsxAttribute(key) && key.initializer && ts.isJsxExpression(key.initializer)) {
+        keyExpression = key.initializer.expression;
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(directory);
+  assert.ok(keyExpression, 'the inline form must be keyed to the routed employee');
+  const keyFor = new Function('profileEmployee', `return (${keyExpression.getText(directory)});`);
+  const first = { ...pharmacist, salary_matrix: { nhraLicenseNo: 'FIXTURE-A' } };
+  const second = {
+    ...pharmacist, id: '00000000-0000-4000-8000-000000000003', code: 'TEST-SECOND',
+    full_name: 'Second fixture', phone: '00000000', salary_matrix: { nhraLicenseNo: 'FIXTURE-B' },
+  };
+  assert.equal(keyFor(first), first.id);
+  assert.equal(keyFor(second), second.id);
+  assert.notEqual(keyFor(first), keyFor(second), 'a new key forces React to discard the previous editor');
+
+  const oldDraft = { ...employeeMatrixInput(first), nhraLicenseNo: 'UNSAVED-FIXTURE' };
+  const newBaseline = employeeMatrixInput(second);
+  assert.notEqual(oldDraft.nhraLicenseNo, newBaseline.nhraLicenseNo);
+  const patch = buildEmployeeMatrixPatch(newBaseline, newBaseline);
+  assert.deepEqual(patch, {});
+
+  const db = mockClient(t, [first, second]);
+  await workforceService.saveEmployee({ ...second, phone: '11111111', salary_matrix: patch });
+  assert.equal(db.writes().length, 1);
+  assert.deepEqual(db.writes()[0].filter, ['id', second.id]);
+  assert.equal(db.writes()[0].payload?.full_name, second.full_name);
+  assert.deepEqual(db.writes()[0].payload?.salary_matrix, second.salary_matrix);
+});
