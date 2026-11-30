@@ -219,7 +219,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'master' | 'sub' | 'linked' | 'unlinked' | 'alerts'>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('table');
   const [copiedCrId, setCopiedCrId] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -1795,7 +1795,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       type="button"
                       onClick={(e) => handleQuickAddOneYear(e, cr)}
                       title="Renew CR Expiry by +1 Year"
-                      className="w-full py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                      className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
                       <Zap className="w-3.5 h-3.5 text-white fill-white" />
                       <span>Renew CR (+1Y)</span>
@@ -1805,7 +1805,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                       type="button"
                       onClick={(e) => handleQuickAddThreeYearsNhra(e, cr)}
                       title="Renew NHRA License by +3 Years"
-                      className="w-full py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-[11px] transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 active:scale-98"
+                      className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-white" />
                       <span>Renew NHRA (+3Y)</span>
@@ -1931,7 +1931,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                             type="button"
                             onClick={(e) => handleQuickAddOneYear(e, cr)}
                             title="Renew CR Expiry by +1 Year"
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                            className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                           >
                             <Zap className="w-2.5 h-2.5 text-white fill-white" />
                             <span>Renew CR (+1Y)</span>
@@ -1957,7 +1957,7 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                               type="button"
                               onClick={(e) => handleQuickAddThreeYearsNhra(e, cr)}
                               title="Renew NHRA License by +3 Years"
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[9px] font-mono font-black transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                              className="inline-flex items-center justify-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-slate-50"
                             >
                               <ShieldCheck className="w-2.5 h-2.5 text-white" />
                               <span>Renew NHRA (+3Y)</span>

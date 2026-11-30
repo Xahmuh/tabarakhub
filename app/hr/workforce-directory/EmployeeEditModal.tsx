@@ -1,3 +1,4 @@
+import { buildEmployeeMatrixPatch, employeeMatrixInput } from './employeeMatrixPatch';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -289,31 +290,28 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
       setFleetSearchTerm('');
       setIsFleetDropdownOpen(false);
 
-      const sm = emp.salary_matrix || {};
-      setFormGender((sm.gender || emp.gender || 'Male') as 'Male' | 'Female');
-      setFormVisaType((sm.visaType || emp.visa_type || 'Internal') as 'Internal' | 'Flexi');
-      setFormNationality(emp.nationality || sm.nationality || 'Egyptian / مصري');
-      setFormCompany(sm.company || '');
-      setFormCr(sm.cr || '');
-      setFormExpatCpr(sm.expatCpr || emp.cpr_number || '');
-      setFormExpatPp(sm.expatPp || emp.passport_number || '');
-      setFormExpatPpExpiry(sm.expatPpExpiryDate || sm.ppExpiryDate || emp.passport_expiry_date || '');
-      setFormWpExpiry(sm.wpExpiryDate || sm.visaExpiryDate || emp.wp_expiry_date || '');
-      setFormIban(sm.iban || '');
-      setFormNhraLicenseNo(sm.nhraLicenseNo ?? '');
-      setFormNhraExpiryDate(sm.nhraExpiryDate ?? '');
-      setFormBasicSalary(sm.basicSalary !== undefined ? String(sm.basicSalary) : '0');
-      setFormHousing(sm.housing !== undefined ? String(sm.housing) : '0');
-      setFormTransportation(sm.transportation !== undefined ? String(sm.transportation) : '0');
-      setFormJobResponsibilityBonus(sm.jobResponsibilityBonus !== undefined ? String(sm.jobResponsibilityBonus) : '0');
-      setFormLongShiftIncentive(sm.longShiftIncentive !== undefined ? String(sm.longShiftIncentive) : '0');
-
-      const defaultGosi = sm.basicSalary ? (sm.basicSalary * 0.01).toFixed(3) : '0';
-      setFormGosi1Pct(sm.gosi1Pct !== undefined ? String(sm.gosi1Pct) : defaultGosi);
-
-      setFormEwaFees(sm.ewaFees !== undefined ? String(sm.ewaFees) : '0');
-      setFormOthersDeduction(sm.othersDeduction !== undefined ? String(sm.othersDeduction) : '0');
-      setFormPayrollDedLoan(sm.payrollDedLoan !== undefined ? String(sm.payrollDedLoan) : '0');
+      const input = employeeMatrixInput(emp);
+      setFormGender(input.gender);
+      setFormVisaType(input.visaType);
+      setFormNationality(input.nationality);
+      setFormCompany(input.company);
+      setFormCr(input.cr);
+      setFormExpatCpr(input.expatCpr);
+      setFormExpatPp(input.expatPp);
+      setFormExpatPpExpiry(input.expatPpExpiryDate);
+      setFormWpExpiry(input.wpExpiryDate);
+      setFormIban(input.iban);
+      setFormNhraLicenseNo(input.nhraLicenseNo);
+      setFormNhraExpiryDate(input.nhraExpiryDate);
+      setFormBasicSalary(input.basicSalary);
+      setFormHousing(input.housing);
+      setFormTransportation(input.transportation);
+      setFormJobResponsibilityBonus(input.jobResponsibilityBonus);
+      setFormLongShiftIncentive(input.longShiftIncentive);
+      setFormGosi1Pct(input.gosi1Pct);
+      setFormEwaFees(input.ewaFees);
+      setFormOthersDeduction(input.othersDeduction);
+      setFormPayrollDedLoan(input.payrollDedLoan);
       setModalPos({ x: 0, y: 0 });
     } else {
       const defaultCat: StaffCategory = 'Driver';
@@ -345,15 +343,15 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
       setFormIban('');
       setFormNhraLicenseNo('');
       setFormNhraExpiryDate('');
-      setFormBasicSalary('0');
-      setFormHousing('0');
-      setFormTransportation('0');
-      setFormJobResponsibilityBonus('0');
-      setFormLongShiftIncentive('0');
-      setFormGosi1Pct('0');
-      setFormEwaFees('0');
-      setFormOthersDeduction('0');
-      setFormPayrollDedLoan('0');
+      setFormBasicSalary('');
+      setFormHousing('');
+      setFormTransportation('');
+      setFormJobResponsibilityBonus('');
+      setFormLongShiftIncentive('');
+      setFormGosi1Pct('');
+      setFormEwaFees('');
+      setFormOthersDeduction('');
+      setFormPayrollDedLoan('');
       setModalPos({ x: 0, y: 0 });
     }
   }, [isOpen, editingEmp, existingEmployees]);
@@ -414,59 +412,44 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
     }
 
     try {
-      await workforceService.saveEmployee(
-        {
-          id: editingEmp?.id,
-          code: formCode.trim().toUpperCase(),
-          full_name: formName.trim(),
-          category: formCategory,
-          cpr_number: formExpatCpr.trim() || formCpr.trim() || undefined,
-          passport_number: formExpatPp.trim() || undefined,
-          passport_expiry_date: formExpatPpExpiry.trim() || undefined,
-          wp_expiry_date: formWpExpiry.trim() || undefined,
-          phone: formPhone.trim() || undefined,
-          email: formEmail.trim() || undefined,
-          gender: formGender,
-          visa_type: formVisaType,
-          nationality: formNationality.trim() || undefined,
-          status: formStatus,
-          notes: formNotes.trim() || undefined,
-          driver_id: editingEmp?.driver_id,
-          pharmacist_id: editingEmp?.pharmacist_id,
-          assigned_vehicles: formVehicles,
-          salary_matrix: {
-            company: formCompany.trim() || undefined,
-            cr: formCr.trim() || undefined,
-            expatCpr: formExpatCpr.trim() || formCpr.trim() || undefined,
-            expatPp: formExpatPp.trim() || undefined,
-            expatPpExpiryDate: formExpatPpExpiry.trim() || undefined,
-            ppExpiryDate: formExpatPpExpiry.trim() || undefined,
-            wpExpiryDate: formWpExpiry.trim() || undefined,
-            visaExpiryDate: formWpExpiry.trim() || undefined,
-            gender: formGender,
-            visaType: formVisaType,
-            nationality: formNationality.trim() || undefined,
-            iban: formIban.trim() || undefined,
-            nhraLicenseNo: formNhraLicenseNo.trim(),
-            nhraExpiryDate: formNhraExpiryDate.trim(),
-            totalSalary: computedTotalSalary,
-            basicSalary: parseFloat(formBasicSalary) || 0,
-            housing: parseFloat(formHousing) || 0,
-            transportation: parseFloat(formTransportation) || 0,
-            totalFixed: computedTotalFixed,
-            jobResponsibilityBonus: parseFloat(formJobResponsibilityBonus) || 0,
-            longShiftIncentive: parseFloat(formLongShiftIncentive) || 0,
-            totalVariable: computedTotalVariable,
-            gosi1Pct: parseFloat(formGosi1Pct) || 0,
-            ewaFees: parseFloat(formEwaFees) || 0,
-            othersDeduction: parseFloat(formOthersDeduction) || 0,
-            payrollDedLoan: parseFloat(formPayrollDedLoan) || 0,
-            totalDeductions: computedTotalDeductions,
-            netSalary: computedNetSalary
-          }
-        },
-        formAssignments
-      );
+      const matrixPatch = buildEmployeeMatrixPatch(employeeMatrixInput(editingEmp), {
+        gender: formGender,
+        visaType: formVisaType,
+        nationality: formNationality,
+        company: formCompany,
+        cr: formCr,
+        expatCpr: formExpatCpr,
+        expatPp: formExpatPp,
+        expatPpExpiryDate: formExpatPpExpiry,
+        wpExpiryDate: formWpExpiry,
+        iban: formIban,
+        nhraLicenseNo: formNhraLicenseNo,
+        nhraExpiryDate: formNhraExpiryDate,
+        basicSalary: formBasicSalary,
+        housing: formHousing,
+        transportation: formTransportation,
+        jobResponsibilityBonus: formJobResponsibilityBonus,
+        longShiftIncentive: formLongShiftIncentive,
+        gosi1Pct: formGosi1Pct,
+        ewaFees: formEwaFees,
+        othersDeduction: formOthersDeduction,
+        payrollDedLoan: formPayrollDedLoan,
+        assigned_vehicles: formVehicles
+      });
+      await workforceService.saveEmployee({
+        id: editingEmp?.id,
+        code: formCode.trim().toUpperCase(),
+        full_name: formName.trim(),
+        category: formCategory,
+        cpr_number: formExpatCpr.trim() || formCpr.trim() || undefined,
+        phone: formPhone.trim() || undefined,
+        email: formEmail.trim() || undefined,
+        status: formStatus,
+        notes: formNotes.trim() || undefined,
+        driver_id: editingEmp?.driver_id,
+        pharmacist_id: editingEmp?.pharmacist_id,
+        salary_matrix: matrixPatch
+      }, formAssignments);
 
       showToast(
         isRtl
@@ -547,7 +530,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 pointer-events-none bg-slate-950/30 backdrop-blur-xs">
           <div
             style={{ transform: `translate(${modalPos.x}px, ${modalPos.y}px)` }}
-            className="relative w-full max-w-5xl bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 sm:p-7 text-slate-900 pointer-events-auto max-h-[92vh] overflow-y-auto space-y-4 custom-scrollbar"
+            className="relative w-full max-w-5xl bg-white border border-slate-200 rounded-xl shadow-xl p-4 sm:p-6 text-slate-900 pointer-events-auto max-h-[92vh] overflow-y-auto space-y-4 custom-scrollbar"
           >
             {/* Modal Header (Draggable) */}
             <div
@@ -555,7 +538,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
               className="flex items-center justify-between pb-3 border-b border-slate-100 cursor-grab active:cursor-grabbing select-none"
             >
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-brand/10 text-brand rounded-lg">
+                <div className="p-2 bg-slate-100 text-slate-600 rounded-lg">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <div>
@@ -590,7 +573,7 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                 <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5">
                   {isRtl ? 'فئة الكادر والكود الموحد' : 'Staff Category & Prefix Code'}
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {(['Driver', 'Worker', 'Management', 'Pharmacist'] as StaffCategory[]).map(cat => {
                     const meta = getCategoryMeta(cat);
                     const isSelected = formCategory === cat;
@@ -601,19 +584,10 @@ export const EmployeeEditModal: React.FC<EmployeeEditModalProps> = ({
                         onClick={() => handleCategoryChange(cat)}
                         className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-brand/5 border-brand text-brand shadow-sm font-bold ring-2 ring-brand/20'
+                            ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 font-medium'
                         }`}
                       >
-                        <div className={`w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center shadow-2xs border ${
-                          cat === 'Driver' ? 'bg-red-500/10 border-red-200' : 'bg-white border-slate-200'
-                        }`}>
-                          {cat === 'Driver' ? (
-                            <VectorDriver className="w-5 h-5 text-red-600" />
-                          ) : (
-                            <img src="/logo.jpg" alt={cat} className="w-full h-full object-cover" />
-                          )}
-                        </div>
                         <span className="font-mono text-[10px] font-black">{meta.prefix}</span>
                         <span className="text-[10px] font-bold">{isRtl ? meta.labelAr : meta.labelEn}</span>
                       </button>
