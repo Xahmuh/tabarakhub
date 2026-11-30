@@ -1183,13 +1183,13 @@ export const EmployeeEditForm: React.FC<EmployeeEditFormProps> = ({
                   {text('Retention bonus', 'مكافأة الاحتفاظ')}
                   <input type="number" min="0" step="0.001" value={formRetentionBonus}
                     readOnly={!contractTemplate} onChange={event => setFormRetentionBonus(event.target.value)}
-                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-mono focus:border-indigo-400" />
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold font-mono focus:border-indigo-400" />
                 </label>
                 <label className="block text-[9px] font-bold uppercase text-slate-500">
                   {text('Bonus', 'المكافأة')}
                   <input type="number" min="0" step="0.001" value={formBonus}
                     readOnly={!contractTemplate} onChange={event => setFormBonus(event.target.value)}
-                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-mono focus:border-indigo-400" />
+                    className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold font-mono focus:border-indigo-400" />
                 </label>
               </>
             )}
