@@ -522,7 +522,7 @@ export const workforceService = {
 
     const findEmployee = async (column: string, value: string) => {
       const { data, error } = await supabaseClient.from('employees')
-        .select('id,code,category,driver_id,pharmacist_id,salary_matrix')
+        .select('id,code,category,status,driver_id,pharmacist_id,salary_matrix')
         .eq(column, value).maybeSingle();
       if (error) throw error;
       return data;
@@ -577,10 +577,8 @@ export const workforceService = {
     }
 
     const salaryMatrix: EmployeeSalaryMatrix = { ...existing?.salary_matrix, ...emp.salary_matrix };
-    const passportExpiry = emp.passport_expiry_date ?? emp.salary_matrix?.expatPpExpiryDate ??
-      emp.salary_matrix?.ppExpiryDate;
-    const workPermitExpiry = emp.wp_expiry_date ?? emp.salary_matrix?.wpExpiryDate ??
-      emp.salary_matrix?.visaExpiryDate;
+    const passportExpiry = emp.passport_expiry_date;
+    const workPermitExpiry = emp.wp_expiry_date;
     if (emp.passport_number !== undefined) salaryMatrix.expatPp = emp.passport_number;
     if (passportExpiry !== undefined) {
       salaryMatrix.expatPpExpiryDate = passportExpiry;
@@ -593,9 +591,13 @@ export const workforceService = {
     if (emp.gender !== undefined) salaryMatrix.gender = emp.gender;
     if (emp.visa_type !== undefined) salaryMatrix.visaType = emp.visa_type;
     if (emp.nationality !== undefined) salaryMatrix.nationality = emp.nationality;
-    salaryMatrix.assigned_vehicles = status === 'Active'
-      ? emp.assigned_vehicles ?? salaryMatrix.assigned_vehicles ?? []
-      : [];
+    if (status !== 'Active' && (existing?.status === 'Active' || emp.assigned_vehicles !== undefined ||
+      emp.salary_matrix?.assigned_vehicles !== undefined) &&
+      (salaryMatrix.assigned_vehicles !== undefined || emp.assigned_vehicles !== undefined)) {
+      salaryMatrix.assigned_vehicles = [];
+    } else if (emp.assigned_vehicles !== undefined) {
+      salaryMatrix.assigned_vehicles = emp.assigned_vehicles;
+    }
 
     const payload = {
       code,

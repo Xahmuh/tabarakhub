@@ -1,3 +1,4 @@
+import { buildEmployeeMatrixPatch, employeeMatrixInput } from './workforce-directory/employeeMatrixPatch';
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -274,26 +275,26 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     if (!quickComplianceEmp) return;
     setQuickComplianceLoading(true);
     try {
-      const updatedSalaryMatrix = {
-        ...(quickComplianceEmp.salary_matrix || {}),
-        expatPp: quickPassport.trim(),
-        expatPpExpiryDate: quickPpExpiry.trim(),
-        ppExpiryDate: quickPpExpiry.trim(),
-        wpExpiryDate: quickWpExpiry.trim(),
-        visaExpiryDate: quickWpExpiry.trim(),
-        ...(quickComplianceEmp.category === 'Pharmacist' ? {
-          nhraLicenseNo: quickNhraLicense.trim(),
-          nhraExpiryDate: quickNhraExpiry.trim()
-        } : {})
-      };
-
+      const before = employeeMatrixInput(quickComplianceEmp);
       const updatedEmp: Employee = {
         ...quickComplianceEmp,
-        passport_number: quickPassport.trim(),
-        passport_expiry_date: quickPpExpiry.trim(),
-        wp_expiry_date: quickWpExpiry.trim(),
-        salary_matrix: updatedSalaryMatrix,
-        updated_at: new Date().toISOString()
+        passport_number: undefined,
+        passport_expiry_date: undefined,
+        wp_expiry_date: undefined,
+        gender: undefined,
+        visa_type: undefined,
+        nationality: undefined,
+        assigned_vehicles: undefined,
+        salary_matrix: buildEmployeeMatrixPatch(before, {
+          ...before,
+          expatPp: quickPassport,
+          expatPpExpiryDate: quickPpExpiry,
+          wpExpiryDate: quickWpExpiry,
+          ...(quickComplianceEmp.category === 'Pharmacist' ? {
+            nhraLicenseNo: quickNhraLicense,
+            nhraExpiryDate: quickNhraExpiry
+          } : {})
+        })
       };
 
       const saved = await workforceService.saveEmployee(updatedEmp, updatedEmp.assignments);
@@ -1685,8 +1686,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
 
                         {/* 4. NHRA License & Expiry Badge (Pharmacist only) */}
                         {emp.category === 'Pharmacist' && (() => {
-                          const nhraLicense = emp.salary_matrix?.nhraLicenseNo || `NHRA-PH-${emp.code}`;
-                          const nhraExp = emp.salary_matrix?.nhraExpiryDate || '2026-12-31';
+                          const nhraLicense = emp.salary_matrix?.nhraLicenseNo;
+                          const nhraExp = emp.salary_matrix?.nhraExpiryDate;
                           const st = getExpiryStatus(nhraExp, 60);
                           return (
                             <div
@@ -1710,10 +1711,10 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                               </div>
                               <div className="mt-1 space-y-0.5">
                                 <span className="font-mono font-black text-purple-950 text-[11px] block truncate" title={nhraLicense}>
-                                  {nhraLicense}
+                                  {nhraLicense || (isRtl ? "غير مسجل" : "Not recorded")}
                                 </span>
                                 <div className="flex items-center justify-between gap-1 flex-wrap">
-                                  <span className="font-mono font-bold text-purple-900 text-[9.5px] block truncate">{nhraExp}</span>
+                                  <span className="font-mono font-bold text-purple-900 text-[9.5px] block truncate">{nhraExp || (isRtl ? "غير مسجل" : "Not recorded")}</span>
                                   {st && (
                                     <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[7.5px] font-black border leading-tight ${st.color}`}>
                                       {isRtl ? st.badgeTextAr : st.badgeText}
