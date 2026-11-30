@@ -9,7 +9,7 @@ import {
   DeliveryNotification,
   MaintenanceSettings
 } from './types';
-import { isManagerRole } from './lib/access';
+import { canUseDocumentTools, isManagerRole } from './lib/access';
 
 import { BackToModulesButton } from './app/shared/BackToModulesButton';
 
@@ -24,7 +24,8 @@ const HRPortalPage = lazy(() => import('./app/hr').then(m => ({ default: m.HRPor
 const WorkforceDirectory = lazy(() => import('./app/hr').then(m => ({ default: m.WorkforceDirectory })));
 const WorkforcePage = lazy(() => import('./app/workforce').then(m => ({ default: m.WorkforcePage })));
 const OfficialHrLetterGenerator = lazy(() => import('./app/hr-letter-generator/OfficialHrLetterGenerator').then(m => ({ default: m.OfficialHrLetterGenerator })));
-const LetterheadFooterGenerator = lazy(() => import('./app/hr-letter-generator/LetterheadFooterGenerator').then(m => ({ default: m.LetterheadFooterGenerator })));
+const LetterHeadGenerator = lazy(() => import('./app/hr-letter-generator/LetterHeadGenerator').then(m => ({ default: m.LetterHeadGenerator })));
+const SqueezeLmraFiles = lazy(() => import('./app/lmra-squeeze/SqueezeLmraFiles').then(m => ({ default: m.SqueezeLmraFiles })));
 const CashFlowPlanner = lazy(() => import('./app/cash-flow').then(m => ({ default: m.CashFlowPlanner })));
 const BranchCashTrackerPage = lazy(() => import('./app/cash-flow').then(m => ({ default: m.BranchCashTrackerPage })));
 const CorporateCodex = lazy(() => import('./app/corporate-codex').then(m => ({ default: m.CorporateCodex })));
@@ -55,7 +56,8 @@ export type AppTab =
   | 'hr-manager'
   | 'hr-directory'
   | 'hr-letter'
-  | 'letterhead-footer'
+  | 'letter-head'
+  | 'lmra-squeeze'
   | 'workforce'
   | 'cash-flow'
   | 'cash-tracker'
@@ -178,8 +180,10 @@ export const AppRouter: React.FC<AppRouterProps> = ({
           }}
           standalone={true}
         />
-      ) : activeTab === 'letterhead-footer' ? (
-        <LetterheadFooterGenerator logoUrl={pharmacyLogoUrl} onBack={() => onTabChange('selector')} />
+      ) : activeTab === 'letter-head' && canUseDocumentTools(authState.user?.role) ? (
+        <LetterHeadGenerator onBack={() => onTabChange('selector')} />
+      ) : activeTab === 'lmra-squeeze' && canUseDocumentTools(authState.user?.role) ? (
+        <SqueezeLmraFiles onBack={() => onTabChange('selector')} />
       ) : activeTab === 'workforce' ? (
         <WorkforcePage onBack={() => onTabChange('selector')} />
       ) : activeTab === 'cash-flow' ? (

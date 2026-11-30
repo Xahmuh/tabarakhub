@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 import { Bike, Building2, Clock, Copy, Download, Eye, EyeOff, Filter, GitFork, KeyRound, LayoutGrid, Loader2, Plus, RefreshCcw, Search, Shield, Sparkles, Trash2, Upload, UserCog, UserPlus, Users, Zap } from 'lucide-react';
 import { permissionService, branchService, deliveryService, pharmacistService } from '../../services';
 import { AppUser, Branch, BranchStaffAssignment, BranchZone, DeliveryDriver, FeaturePermission, MaintenanceSettings, Pharmacist, Role, RolePermission, SupervisorScopeMode } from '../../types';
-import { ROLE_LABELS } from '../../lib/access';
+import { canUseDocumentTools, ROLE_LABELS } from '../../lib/access';
 import { getAllRoleDefinitions, getCustomRoles, saveCustomRoles, CustomRoleDefinition } from '../../lib/roleRegistry';
 import { getEnabledAccessFeatures } from '../../lib/moduleRegistry';
 import { MODULE_DISPLAY_LABELS, normalizeModuleDisplaySettings } from '../../lib/moduleDisplay';
@@ -1286,11 +1286,18 @@ export const AccessControlSection: React.FC<{
                     reason: 'Needs HR Requests access to generate official letters.'
                 },
                 {
-                    key: 'letterhead-footer',
-                    title: MODULE_DISPLAY_LABELS['letterhead-footer'],
-                    visible: canUseHr && (isManager || hasAccess(role, 'hr_requests')),
-                    access: isManager ? 'edit' : getDefault(role, 'hr_requests'),
-                    reason: 'Needs HR Requests access to generate company stationery.'
+                    key: 'letter-head',
+                    title: MODULE_DISPLAY_LABELS['letter-head'],
+                    visible: canUseHr && canUseDocumentTools(role),
+                    access: canUseDocumentTools(role) ? 'edit' : 'none',
+                    reason: 'Available to Admin and Owner.'
+                },
+                {
+                    key: 'lmra-squeeze',
+                    title: MODULE_DISPLAY_LABELS['lmra-squeeze'],
+                    visible: canUseHr && canUseDocumentTools(role),
+                    access: canUseDocumentTools(role) ? 'edit' : 'none',
+                    reason: 'Available to Admin and Owner.'
                 },
                 {
                     key: 'dashboard-branch',

@@ -11,7 +11,8 @@ export const DEFAULT_MODULE_DISPLAY_ITEMS: ModuleDisplayItemSetting[] = [
   { key: 'hr-manager', order: 40, badge: 'Admin', badgeStyle: 'hidden' },
   { key: 'hr-directory', order: 45, badge: 'Directory', badgeStyle: 'red' },
   { key: 'hr-letter', order: 46, badge: 'Corporate Letters', badgeStyle: 'red' },
-  { key: 'letterhead-footer', order: 47, badge: '', badgeStyle: 'hidden' },
+  { key: 'letter-head', order: 47, badge: '', badgeStyle: 'hidden' },
+  { key: 'lmra-squeeze', order: 47.5, badge: '', badgeStyle: 'hidden' },
   { key: 'driver-payroll', order: 48, badge: 'Payroll', badgeStyle: 'red' },
   { key: 'dashboard-branch', order: 50, badge: 'Analytics', badgeStyle: 'hidden' },
   { key: 'workforce', order: 60, badge: 'Planning', badgeStyle: 'hidden' },
@@ -44,7 +45,8 @@ export const MODULE_DISPLAY_LABELS: Record<string, string> = {
   'hr-manager': 'HR Requests Admin',
   'hr-directory': 'HR Workforce Directory',
   'hr-letter': 'Official HR Letter Generator',
-  'letterhead-footer': 'Letterhead & Footer Generator',
+  'letter-head': 'Letter Head Generation',
+  'lmra-squeeze': 'SQUEEZE LMRA FILES',
   'driver-payroll': 'Driver Payroll & Incentives',
   'dashboard-branch': 'Performance Dashboard - Branch',
   workforce: 'Workforce Analytics',
@@ -83,6 +85,8 @@ export const normalizeModuleDisplaySettings = (value: unknown): ModuleDisplaySet
     ? (value as ModuleDisplaySettings).items
     : [];
   const inputByKey = new Map(inputItems.map(item => [String(item?.key || ''), item]));
+  const replacedItem = inputByKey.get('letterhead-footer');
+  if (replacedItem && !inputByKey.has('letter-head')) inputByKey.set('letter-head', replacedItem);
 
   const items = DEFAULT_MODULE_DISPLAY_ITEMS.map(defaultItem => {
     const input = inputByKey.get(defaultItem.key);
@@ -102,7 +106,8 @@ export const normalizeModuleDisplaySettings = (value: unknown): ModuleDisplaySet
     items.splice(items.findIndex(item => item.key === anchor) + 1, 0, item);
   };
   placeUnsavedItemAfter('hr-letter', 'hr-directory');
-  placeUnsavedItemAfter('letterhead-footer', 'hr-letter');
+  placeUnsavedItemAfter('letter-head', 'hr-letter');
+  placeUnsavedItemAfter('lmra-squeeze', 'letter-head');
 
   return {
     gridColumns,
