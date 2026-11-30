@@ -67,3 +67,26 @@
 .admin-settings-panel :where(button, a)[aria-pressed='true'] {
   box-shadow: inset 0 -2px var(--admin-accent);
 }
+
+/* Neutralize decorative tints in settings without recoloring warning or danger states. */
+.admin-settings-panel :is(
+  [class*="bg-sky-50"], [class*="bg-cyan-50"], [class*="bg-blue-50"],
+  [class*="bg-violet-50"], [class*="bg-purple-50"], [class*="bg-fuchsia-50"],
+  [class*="bg-teal-50"]
+):not([class*="text-red-"], [class*="text-amber-"]) {
+  background-color: var(--admin-muted-surface);
+  border-color: var(--admin-line);
+  color: #475569;
+}
+
+.admin-settings-panel :where(article, fieldset, [role="group"]) {
+  background-image: none;
+}
+
+.admin-settings-panel :where(tbody tr):hover {
+  background-color: var(--admin-muted-surface);
+}
+
+.admin-settings-panel .admin-contract-matrix :where(th, td) {
+  color: #334155;
+}

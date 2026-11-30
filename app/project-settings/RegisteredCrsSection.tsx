@@ -1745,6 +1745,12 @@ export const RegisteredCrsSection: React.FC<{ branches: Branch[] }> = ({ branche
                           <span className="text-[11px]">الرقم الضريبي (VAT Tax ID):</span>
                           <span className="font-mono font-bold text-slate-900">{cr.tax_number || 'Not recorded'}</span>
                         </div>
+                        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-slate-600">
+                          <dt>Phone</dt>
+                          <dd className="break-words text-end text-slate-900">{cr.phone || 'Not recorded'}</dd>
+                          <dt>Email</dt>
+                          <dd className="break-all text-end text-slate-900">{cr.email || 'Not recorded'}</dd>
+                        </dl>
 
                         <div className="flex items-center justify-between text-slate-600 font-medium pt-2 border-t border-slate-200/80">
                           <span className="text-[11px]">ترخيص الهيئة (NHRA No):</span>
