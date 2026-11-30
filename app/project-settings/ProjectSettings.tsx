@@ -1080,8 +1080,8 @@ export const ProjectSettings: React.FC<{
     }).length;
 
     return (
-        <div className="admin-settings min-h-screen bg-slate-50 p-3 sm:p-6">
-            <div className="mx-auto w-full max-w-screen-2xl space-y-4">
+        <div className="admin-settings min-h-screen w-full min-w-0 bg-slate-50 p-2 sm:p-6">
+            <div className="w-full min-w-0 space-y-4">
                 <header className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight text-slate-950">{modeMeta.title}</h1>
@@ -1179,7 +1179,7 @@ export const ProjectSettings: React.FC<{
                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Loading settings...</span>
                         </div>
                     ) : (
-                        <div className="p-5 md:p-6">
+                        <div className="min-w-0 p-2 sm:p-5 md:p-6">
                             {activeTab === 'registered-crs' && (
                                 <RegisteredCrsSection branches={branches} />
                             )}
