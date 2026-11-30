@@ -969,23 +969,18 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
           {profileEditing && profileEmployee ? (
             <>
               <h2 className="text-xl font-semibold text-slate-900">{profileEmployee.full_name} · {profileEmployee.code}</h2>
-              <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} editingEmp={profileEmployee} isRtl={isRtl}
+              <EmployeeEditForm key={profileEmployee.id} inline canEditSalary={canEditSalary} canReadSalary={canReadSalary} editingEmp={profileEmployee} isRtl={isRtl}
                 existingEmployees={employees} branches={branches} grid20Branches={grid20Branches}
                 availableFleetList={availableFleetList} onClose={() => setProfileEditing(false)}
                 onSaved={loadData} showToast={showToast} />
             </>
           ) : loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
-            <>
-              <div className="flex flex-wrap gap-3 text-sm">
-                <button type="button" onClick={() => openHrLetterModal(profileEmployee)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
-                <button type="button" onClick={() => setProfileEditing(true)}>{isRtl ? 'تعديل' : 'Edit'}</button>
-                <button type="button" onClick={() => handleDelete(profileEmployee)}>{isRtl ? 'حذف' : 'Delete'}</button>
-              </div>
-              <EmployeeRecord employee={profileEmployee} pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
-                canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
-                copied={copiedCprId === profileEmployee.id}
-                onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
-            </>
+            <EmployeeRecord key={profileEmployee.id} employee={profileEmployee}
+              pharmacistDocuments={pharmacistDocuments[profileEmployee.pharmacist_id ?? '']} branches={branches} isRtl={isRtl}
+              canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
+              onEdit={() => setProfileEditing(true)} onHrLetter={() => openHrLetterModal(profileEmployee)}
+              onDelete={() => handleDelete(profileEmployee)} copied={copiedCprId === profileEmployee.id}
+              onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
           ) : <p role="status">{isRtl ? 'الموظف غير متاح' : 'Employee unavailable.'}</p>}
         </section>
       ) : <>
