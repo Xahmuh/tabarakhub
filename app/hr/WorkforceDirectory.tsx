@@ -1,3 +1,4 @@
+import { workforceDirectoryPath, workforceProfilePath } from '../../lib/workforceRoute';
 import { EmployeeRecord } from './workforce-directory/EmployeeRecord';
 import './workforce-directory/directory.css';
 import { authService } from '../../services/authService';
@@ -83,6 +84,7 @@ import {
 interface WorkforceDirectoryProps {
   lang?: 'ar' | 'en';
   onBack?: () => void;
+  profilePathSegment?: string;
 }
 
 const DEFAULT_BRANCHES: Partial<Branch>[] = [
@@ -111,7 +113,7 @@ import {
 } from './workforce-directory/workforceHelpers';
 import { getAdminRegisteredCrs } from '../../lib/crEntities';
 
-export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = 'ar', onBack }) => {
+export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = 'ar', onBack, profilePathSegment }) => {
   const isRtl = lang === 'ar';
 
   const [canReadSalary, setCanReadSalary] = useState(false);
@@ -160,7 +162,6 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
   const [selectionMode, setSelectionMode] = useState(false);
   const [visibleCount, setVisibleCount] = useState(25);
   const moreRows = useRef<HTMLDivElement>(null);
-  const [expandedEmployeeIds, setExpandedEmployeeIds] = useState<string[]>([]);
   const [deletingEmpTarget, setDeletingEmpTarget] = useState<Employee | null>(null);
 
   // Bulk Selection & Deletion States
@@ -916,8 +917,12 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
     }
   };
 
+  const profileEmployee = profilePathSegment
+    ? employees.find(employee => encodeURIComponent(employee.id) === profilePathSegment)
+    : undefined;
+
   return (
-    <div className={`space-y-6 page-enter ${isRtl ? 'dir-rtl' : ''}`}>
+    <div className={`space-y-3 sm:space-y-6 page-enter ${isRtl ? 'dir-rtl' : ''}`}>
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -932,9 +937,29 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
         </div>
       )}
 
+      {profilePathSegment ? (
+        <section className="space-y-3">
+          <a href={workforceDirectoryPath} className="inline-block rounded px-2 py-2 text-sm font-medium text-indigo-700">
+            {isRtl ? 'العودة إلى الدليل' : 'Back to Workforce directory'}
+          </a>
+          {loading ? <p role="status">{isRtl ? 'جاري التحميل…' : 'Loading…'}</p> : profileEmployee ? (
+            <>
+              <div className="flex flex-wrap gap-3 text-sm">
+                <button type="button" onClick={() => openHrLetterModal(profileEmployee)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
+                <button type="button" onClick={() => openEditModal(profileEmployee)}>{isRtl ? 'تعديل' : 'Edit'}</button>
+                <button type="button" onClick={() => handleDelete(profileEmployee)}>{isRtl ? 'حذف' : 'Delete'}</button>
+              </div>
+              <EmployeeRecord employee={profileEmployee} branches={branches} isRtl={isRtl}
+                canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(profileEmployee)}
+                copied={copiedCprId === profileEmployee.id}
+                onCopyCpr={event => handleCopyCpr(event, profileEmployee.cpr_number, profileEmployee.id)} />
+            </>
+          ) : <p role="status">{isRtl ? 'الموظف غير متاح' : 'Employee unavailable.'}</p>}
+        </section>
+      ) : <>
       {/* Directory header */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 shadow-xs">
+        <div className="relative z-10 flex flex-col gap-2 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
           {/* Main Title Block */}
           <div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
@@ -1006,9 +1031,9 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
       </div>
 
       {/* Premium Search & Multi-Filter Control Console */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-3 sm:p-5 shadow-xs space-y-2 sm:space-y-4">
         {/* Row 1: Search Input & Primary Category Filter Tabs */}
-        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5">
+        <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2 sm:gap-3.5">
           {/* Main Search Box with Flat Vector Badge */}
           <div className="relative flex-1 min-w-0">
             <div className="relative flex items-center">
@@ -1323,7 +1348,6 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                 {filteredEmployees.slice(0, visibleCount).map(emp => {
                   const meta = getCategoryMeta(emp.category);
                   const isSelected = selectedEmpIds.includes(emp.id);
-                  const expanded = expandedEmployeeIds.includes(emp.id);
                   const assignments = emp.assignments ?? [];
                   const primary = assignments.find(assignment => assignment.is_primary) ?? assignments[0];
                   const primaryBranch = branches.find(branch => branch.id === primary?.branch_id);
@@ -1354,25 +1378,13 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
                         </td>
                         <td className="whitespace-nowrap px-3 py-2">
                           <div className="flex flex-wrap items-center gap-0.5">
-                            <button type="button" className={actionClass} aria-expanded={expanded} onClick={() =>
-                              setExpandedEmployeeIds(ids => expanded ? ids.filter(id => id !== emp.id) : [...ids, emp.id])
-                            }>{isRtl ? 'الملف' : 'Profile'}</button>
+                            <a className={actionClass} href={workforceProfilePath(emp.id)}>{isRtl ? 'الملف' : 'Profile'}</a>
                             <button type="button" className={actionClass} onClick={() => openHrLetterModal(emp)}>{isRtl ? 'خطاب HR' : 'HR Letter'}</button>
                             <button type="button" className={actionClass} onClick={() => openEditModal(emp)}>{isRtl ? 'تعديل' : 'Edit'}</button>
                             <button type="button" className={actionClass} onClick={() => handleDelete(emp)}>{isRtl ? 'حذف' : 'Delete'}</button>
                           </div>
                         </td>
                       </tr>
-                      {expanded && (
-                        <tr className="workforce-profile-row">
-                          <td colSpan={selectionMode ? 7 : 6} className="bg-slate-50 px-4 py-4">
-                            <EmployeeRecord employee={emp} branches={branches} isRtl={isRtl}
-                              canReadSalary={canReadSalary} onQuickEdit={() => openQuickComplianceModal(emp)}
-                              copied={copiedCprId === emp.id}
-                              onCopyCpr={event => handleCopyCpr(event, emp.cpr_number, emp.id)} />
-                          </td>
-                        </tr>
-                      )}
                     </React.Fragment>
                   );
                 })}
@@ -1390,6 +1402,8 @@ export const WorkforceDirectory: React.FC<WorkforceDirectoryProps> = ({ lang = '
         </div>
       )}
 
+
+      </>}
 
       {/* Add / Edit Employee Modal */}
       <EmployeeEditModal

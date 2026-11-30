@@ -125,7 +125,7 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
           </ul>
         ) : <p className="text-sm text-slate-500">{missing}</p>}
       </div>
-      {(employee.category === 'Driver' || employee.category === 'Worker') && (
+      {employee.category === 'Driver' && (
         <div className="space-y-2 border-t border-slate-100 pt-4">
           <h4 className="text-sm font-semibold">{text('Delivery Fleet vehicles', 'مركبات أسطول التوصيل')}</h4>
           <div className="flex flex-wrap gap-2 text-sm text-slate-600">
@@ -133,7 +133,7 @@ export function EmployeeRecord({ employee, branches, isRtl, canReadSalary, onQui
               <BahrainLicensePlate key={plate} plateNumber={plate} size="xs" />
             )) : missing}
           </div>
-          {employee.category === 'Driver' && employee.driver_id && (
+          {employee.driver_id && (
             <>
               <button type="button" onClick={loadFleet} disabled={loadingFleet} className="text-sm font-medium text-indigo-700 underline underline-offset-2">
                 {loadingFleet ? text('Loading…', 'جاري التحميل…') : text('View linked driver record', 'عرض سجل السائق المرتبط')}

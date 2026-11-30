@@ -1,3 +1,4 @@
+import { matchWorkforceRoute } from './lib/workforceRoute';
 import React, { lazy, useCallback, useEffect, useState, useTransition } from 'react';
 
 // --- Core Imports ---
@@ -315,11 +316,16 @@ const App: React.FC = () => {
   };
 
   const getRestorableActiveTab = (state: AuthState): AppTab => {
-    const savedTab = getStoredActiveTab();
+    const savedTab = matchWorkforceRoute(window.location.pathname)
+      ? 'hr-directory'
+      : getStoredActiveTab();
     return savedTab && isTabEnabled(savedTab, state.user?.role, state) ? savedTab : 'selector';
   };
 
   const handleTabChange = (tab: AppTab | null) => {
+    if (tab !== 'hr-directory' && matchWorkforceRoute(window.location.pathname)) {
+      window.history.replaceState(null, '', '/');
+    }
     if (!isTabEnabled(tab)) {
       setActiveTab('selector');
       storeActiveTab('selector');

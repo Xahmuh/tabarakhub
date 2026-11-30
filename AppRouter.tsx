@@ -1,3 +1,4 @@
+import { matchWorkforceRoute } from './lib/workforceRoute';
 import React, { Suspense, lazy } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
@@ -163,7 +164,8 @@ export const AppRouter: React.FC<AppRouterProps> = ({
           />
         </div>
       ) : activeTab === 'hr-directory' ? (
-        <WorkforceDirectory lang="en" onBack={() => onTabChange('selector')} />
+        <WorkforceDirectory lang="en" profilePathSegment={matchWorkforceRoute(window.location.pathname)?.[1]}
+          onBack={() => onTabChange('selector')} />
       ) : activeTab === 'hr-letter' ? (
         <OfficialHrLetterGenerator
           initialEmployee={hrLetterInitialData}
