@@ -120,7 +120,7 @@ export const DeliveryProfitability: React.FC<{ canEdit: boolean }> = ({ canEdit 
 
   const loadReference = async () => {
     const [driverList, settingList, paymentTypeRows] = await Promise.all([
-      deliveryService.drivers.list(),
+      deliveryService.drivers.list(true),
       deliveryService.costSettings.list(),
       deliveryService.paymentTypes.list(true)
     ]);
@@ -141,10 +141,14 @@ export const DeliveryProfitability: React.FC<{ canEdit: boolean }> = ({ canEdit 
     return () => { cancelled = true; };
   }, [range.from, range.to]);
 
+  const activeDrivers = useMemo(() => drivers.filter(driver => driver.isActive), [drivers]);
+
   const efficiency = useMemo(() => {
-    const rows = drivers.map(driver =>
-      classifyDriver(orders, driver, settings.find(s => s.driverId === driver.id), periodDays)
-    );
+    const driversWithOrders = new Set(orders
+      .filter(order => order.orderKind !== 'internal_transfer')
+      .map(order => order.driverId));
+    const rows = drivers.filter(driver => driver.isActive || driversWithOrders.has(driver.id))
+      .map(driver => classifyDriver(orders, driver, settings.find(s => s.driverId === driver.id), periodDays));
     const rank = (r: DriverEfficiency) =>
       r.estimatedNet !== null ? r.estimatedNet : r.ordersPerDay * 1000 - (r.classification === 'no_cost_data' ? 1e9 : 0);
     return rows.sort((a, b) => rank(b) - rank(a));
@@ -231,7 +235,7 @@ export const DeliveryProfitability: React.FC<{ canEdit: boolean }> = ({ canEdit 
             Cost per driver/head drives the efficiency model. Margin % is optional — without it, ranking uses productivity vs target only.
           </p>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {drivers.map(driver => {
+            {activeDrivers.map(driver => {
               const setting = settings.find(s => s.driverId === driver.id);
               return (
                 <button
@@ -254,7 +258,7 @@ export const DeliveryProfitability: React.FC<{ canEdit: boolean }> = ({ canEdit 
                 </button>
               );
             })}
-            {drivers.length === 0 && <p className="text-xs font-bold text-slate-400">No active drivers yet — add drivers in Delivery Settings.</p>}
+            {activeDrivers.length === 0 && <p className="text-xs font-bold text-slate-400">No active drivers yet — add drivers in Delivery Settings.</p>}
           </div>
         </section>
       )}
@@ -331,7 +335,7 @@ export const DeliveryProfitability: React.FC<{ canEdit: boolean }> = ({ canEdit 
                 );
               })}
             </div>
-            {efficiency.length === 0 && <p className="py-8 text-center text-xs font-bold text-slate-400">No active drivers.</p>}
+            {efficiency.length === 0 && <p className="py-8 text-center text-xs font-bold text-slate-400">No driver results for this period.</p>}
           </section>
 
           <section className="operational-panel p-4 md:p-5">

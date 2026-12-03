@@ -11,6 +11,7 @@ export interface SelectOption {
 interface SearchableSelectProps {
   options: SelectOption[];
   value: string | null;
+  currentOption?: SelectOption;
   onChange: (value: string | null) => void;
   placeholder: string;
   disabled?: boolean;
@@ -26,6 +27,7 @@ interface SearchableSelectProps {
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   options,
   value,
+  currentOption,
   onChange,
   placeholder,
   disabled,
@@ -42,7 +44,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const isRtl = dir === 'rtl';
 
-  const selected = options.find(o => o.value === value) || null;
+  const selected = options.find(o => o.value === value)
+    || (currentOption?.value === value ? currentOption : null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

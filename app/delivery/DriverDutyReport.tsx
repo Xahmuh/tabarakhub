@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, Clock3, FileDown, Printer, Route, Table, Truck, AlertTriangle, Edit3, X } from 'lucide-react';
 import { deliveryService } from '../../services/deliveryService';
 import { DeliveryDriver, DeliveryDriverDutyReportRow } from '../../types';
+import { activeDeliveryDrivers } from '../../lib/activeDeliveryDrivers';
 import { SearchableSelect } from './components/SearchableSelect';
 import { toDateKey } from './utils';
 import { exportDriverDutyToExcel, printDriverDutyReport } from './exports';
@@ -146,6 +147,7 @@ export const DriverDutyReport: React.FC<DriverDutyReportProps> = ({ selfOnly = f
   const [editNotes, setEditNotes] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+  const activeDrivers = useMemo(() => activeDeliveryDrivers(drivers), [drivers]);
   const range = useMemo(() => getDutyRange(preset, customFrom, customTo), [customFrom, customTo, preset]);
   const label = useMemo(() => dutyPeriodLabel(preset, range.from, range.to), [preset, range.from, range.to]);
   const selectedDriver = useMemo(
@@ -376,10 +378,9 @@ export const DriverDutyReport: React.FC<DriverDutyReportProps> = ({ selfOnly = f
             {!selfOnly && (
               <div className="min-w-[240px]">
                 <SearchableSelect
-                  options={drivers.map(driver => ({
+                  options={activeDrivers.map(driver => ({
                     value: driver.id,
-                    label: driver.driverCode ? `${driver.driverCode} - ${driver.name}` : driver.name,
-                    hint: driver.isActive ? 'Active' : 'Inactive'
+                    label: driver.driverCode ? `${driver.driverCode} - ${driver.name}` : driver.name
                   }))}
                   value={driverFilter}
                   onChange={setDriverFilter}

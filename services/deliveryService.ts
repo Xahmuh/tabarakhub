@@ -329,7 +329,7 @@ const toOrder = (row: any): DeliveryOrder => ({
   pharmacistName: row.pharmacist_name || row.pharmacist?.name || null,
   driverId: row.driver_id,
   driverCode: row.driver?.driver_code || null,
-  driverName: row.driver?.name || null,
+  driverName: row.driver?.name || (row.driver_id ? row.driver_name : null) || null,
   recordedDriverId: row.recorded_driver_id || null,
   recordedDriverCode: row.recorded_driver?.driver_code || null,
   recordedDriverName: row.recorded_driver?.name || null,

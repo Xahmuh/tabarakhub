@@ -32,6 +32,7 @@ import { formatTimeInput24, PaginationControls, TIME_24H_PATTERN, TimeInput24 } 
 import { supabaseClient } from '../../lib/supabaseClient';
 import { deliveryLockKey, deliveryPaymentOrderLabel, deliverySourceLabel } from '../../lib/deliveryRecording';
 import { asciiPhoneDigits, BAHRAIN_CALLING_CODE, customerPhoneLimit, formatCustomerPhone, parseCustomerPhoneInput } from '../../lib/deliveryCustomerPhone';
+import { activeDeliveryDrivers } from '../../lib/activeDeliveryDrivers';
 import { generateUUID } from '../../utils/uuid';
 import { BlockGeometryDataset, calculateDistanceKm, getBlockCentroid, loadBahrainBlockGeometry } from './bahrainBlockGeometry';
 
@@ -653,8 +654,18 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
     && (!maxDate || orderDate <= maxDate);
   const hasValidRecordingValue = Number.isFinite(orderValueNumber) && orderValueNumber > 0;
   const hasValidPharmacist = Boolean(pharmacistId && pharmacists.some(pharmacist => pharmacist.id === pharmacistId));
-  const hasRequiredDriver = isBlockExemptPayment
-    || Boolean(driverId && drivers.some(driver => driver.id === driverId && driver.isActive));
+  const activeDrivers = useMemo(() => activeDeliveryDrivers(drivers), [drivers]);
+  const selectedActiveDriver = activeDrivers.find(driver => driver.id === driverId);
+  const originalDriverId = editingOrder?.dispatchMode === 'log_only' ? editingOrder.recordedDriverId : editingOrder?.driverId;
+  const keepingCurrentDriver = Boolean(driverId && driverId === originalDriverId);
+  const currentDriverOption = originalDriverId ? {
+    value: originalDriverId,
+    label: editingOrder?.dispatchMode === 'log_only'
+      ? editingOrder.recordedDriverName || editingOrder.recordedDriverCode || 'Current recorded driver'
+      : editingOrder?.driverName || editingOrder?.driverCode || 'Current assigned driver'
+  } : undefined;
+  const canReassignDriver = activeDrivers.some(driver => driver.id === reassignDriverId);
+  const hasRequiredDriver = isBlockExemptPayment || keepingCurrentDriver || Boolean(selectedActiveDriver);
   const hasRequiredBlock = !requiresBlock
     || Boolean(selectedBlock && selectedBlock.blockNumber === blockInput.trim());
   const hasRequiredBenefitPayTime = !shouldCaptureBenefitPayTime || TIME_24H_PATTERN.test(benefitPayReceivedTime);
@@ -1116,7 +1127,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       setIsDriverLocked(false);
       return;
     }
-    if (!driverId) {
+    if (!selectedActiveDriver) {
       Swal.fire('Select driver first', 'Choose a driver before locking this field.', 'warning');
       return;
     }
@@ -1169,11 +1180,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
 
   const handleReassignClick = (order: DeliveryOrder) => {
     setReassigningOrder(order);
-    setReassignDriverId(order.driverId || null);
+    setReassignDriverId(activeDrivers.some(driver => driver.id === order.driverId) ? order.driverId : null);
   };
 
   const confirmReassignment = async () => {
-    if (!reassigningOrder || !reassignDriverId) return;
+    if (!reassigningOrder || !reassignDriverId || !canReassignDriver) return;
     setIsReassigning(true);
     try {
       await deliveryService.orders.update(reassigningOrder.id, { driverId: reassignDriverId });
@@ -1316,13 +1327,12 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       Swal.fire('Pharmacist required', 'Select the pharmacist before saving this delivery order.', 'warning');
       return;
     }
-    if (!isBlockExemptPayment) {
-      const selectedDriver = drivers.find(driver => driver.id === driverId && driver.isActive);
-      if (!selectedDriver) {
+    if (!isBlockExemptPayment && !keepingCurrentDriver) {
+      if (!selectedActiveDriver) {
         Swal.fire('Driver required', 'Select an active driver before saving this delivery order.', 'warning');
         return;
       }
-      if (recordingV1 && selectedDispatchMode === 'system' && !selectedDriver.authUserId) {
+      if (recordingV1 && selectedDispatchMode === 'system' && !selectedActiveDriver.authUserId) {
         Swal.fire('Driver app account required', 'Select a driver linked to the Driver App. Offline drivers can still receive assignments.', 'warning');
         return;
       }
@@ -1363,7 +1373,9 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       driverPaymentNote: isBlockExemptPayment ? null : driverPaymentNote.trim() || null,
       pharmacistId,
       pharmacistName: pharmacists.find(p => p.id === pharmacistId)?.name || null,
-      driverId: isBlockExemptPayment || selectedDispatchMode === 'log_only' ? null : driverId,
+      driverId: keepingCurrentDriver && !isBlockExemptPayment
+        ? undefined
+        : isBlockExemptPayment || selectedDispatchMode === 'log_only' ? null : driverId,
       recordedDriverId: !isBlockExemptPayment && selectedDispatchMode === 'log_only' ? driverId : null,
       blockNumber: requiresBlock ? selectedBlock?.blockNumber || null : null
     };
@@ -2228,11 +2240,12 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                 Assigned driver {!isBlockExemptPayment && <RequiredMark />} {isBlockExemptPayment ? '(disabled for this payment)' : ''}
               </label>
               <SearchableSelect
-                options={drivers.map(d => ({
+                options={activeDrivers.map(d => ({
                   value: d.id,
                   label: d.driverCode ? `${d.driverCode} - ${d.name}` : d.name,
                   hint: d.driverCode
                 }))}
+                currentOption={currentDriverOption}
                 value={isBlockExemptPayment ? null : driverId}
                 onChange={setDriverId}
                 onOpen={refreshDriverDutyStatus}
@@ -2246,9 +2259,9 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                 <p className="mt-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-orange-700">
                   Internal driver off
                 </p>
-              ) : !referenceDataLoaded ? null : drivers.length === 0 ? (
+              ) : !referenceDataLoaded ? null : activeDrivers.length === 0 ? (
                 <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-700">
-                  No drivers are assigned to this branch yet. Ask a manager to assign a driver before recording an order.
+                  No active drivers are available for this branch.
                 </p>
               ) : (
                 <button
@@ -2997,7 +3010,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                   Select New Driver
                 </label>
                 <SearchableSelect
-                  options={drivers.filter(d => d.isActive).map(d => ({
+                  options={activeDrivers.map(d => ({
                     value: d.id,
                     label: d.driverCode ? `${d.driverCode} - ${d.name}` : d.name,
                     hint: d.driverCode
@@ -3024,7 +3037,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
               <button
                 type="button"
                 onClick={confirmReassignment}
-                disabled={!reassignDriverId || isReassigning}
+                disabled={!canReassignDriver || isReassigning}
                 className="btn-primary min-h-9 px-5 text-xs font-black uppercase tracking-widest disabled:opacity-50"
               >
                 {isReassigning ? 'Assigning...' : 'Assign & Reopen'}

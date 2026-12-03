@@ -15,8 +15,9 @@
     "test:payroll-export": "npx tsx services/__tests__/payrollExportService.test.ts",
     "test:delivery-clean-export": "tsx services/__tests__/deliveryCleanExport.test.ts",
     "test:tqph-data": "npx tsx app/tqph/__tests__/supabaseTqphService.test.ts",
+    "test:active-delivery-drivers": "tsx app/delivery/components/__tests__/activeDeliveryDrivers.test.tsx",
     "generate:payroll-templates": "npx tsx scripts/generate-payroll-templates.ts",
-    "test": "npm run test:attendance && npm run test:demand && npm run test:no-orders && npm run test:money && npm run test:access && npm run test:payroll-export && npm run test:delivery-clean-export && npm run test:tqph-data",
+    "test": "npm run test:attendance && npm run test:demand && npm run test:no-orders && npm run test:money && npm run test:access && npm run test:payroll-export && npm run test:delivery-clean-export && npm run test:tqph-data && npm run test:active-delivery-drivers",
     "preview": "vite preview"
   },
   "dependencies": {

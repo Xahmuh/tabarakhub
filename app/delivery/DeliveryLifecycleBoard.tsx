@@ -15,6 +15,7 @@ import Swal from 'sweetalert2';
 import { deliveryService } from '../../services/deliveryService';
 import { Branch, DeliveryDriver, DeliveryLifecycleStatus, DeliveryOrder, DeliveryOrderEvent, DeliveryPaymentCollectionStatus, DeliveryPaymentTypeConfig } from '../../types';
 import { isDeliveryPaymentBlockExempt, isTalabatDeliveryPayment } from '../../lib/deliveryPaymentTypes';
+import { activeDeliveryDrivers } from '../../lib/activeDeliveryDrivers';
 import { PeriodFilter } from './components/PeriodFilter';
 import { PeriodPreset, formatBhd, getPresetRange, periodLabel, todayKey, yesterdayKey } from './utils';
 
@@ -574,7 +575,7 @@ export const DeliveryLifecycleBoard: React.FC<DeliveryLifecycleBoardProps> = ({
       return null;
     }
 
-    const options = branchDrivers.reduce<Record<string, string>>((driverOptions, driver) => {
+    const options = activeDeliveryDrivers(branchDrivers).reduce<Record<string, string>>((driverOptions, driver) => {
       driverOptions[driver.id] = `${driver.driverCode ? `${driver.driverCode} - ` : ''}${driver.name}`;
       return driverOptions;
     }, {});
