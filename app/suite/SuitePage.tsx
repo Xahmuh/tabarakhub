@@ -5,7 +5,7 @@ import {
 import { AuthState, MaintenanceSettings } from '../../types';
 import { Footer } from '../shared';
 import { clientConfig, isModuleEnabled } from '../../config/clientConfig';
-import { ROLE_LABELS } from '../../lib/access';
+import { canUseDocumentTools, ROLE_LABELS } from '../../lib/access';
 import { MODULE_DISPLAY_LABELS, normalizeModuleDisplaySettings } from '../../lib/moduleDisplay';
 
 interface SuitePageProps {
@@ -214,6 +214,7 @@ export const SuitePage: React.FC<SuitePageProps> = ({
   );
   const canUseSales = isModuleEnabled('sales');
   const canUseHr = isModuleEnabled('hr');
+  const canOpenDocumentTools = canUseHr && canUseDocumentTools(role);
   const canUseWorkforce = canUseHr && isModuleEnabled('workforce');
   const canOpenDashboard = isModuleEnabled('reports') && (
     isWarehouse
@@ -319,12 +320,22 @@ export const SuitePage: React.FC<SuitePageProps> = ({
       tone: 'feature'
     },
     {
-      key: 'letterhead-footer',
-      visible: canUseHr && (isManager || checkPermission('hr_requests')),
-      title: MODULE_DISPLAY_LABELS['letterhead-footer'],
-      description: 'Create and print an A4 letterhead with your company details and footer.',
+      key: 'letter-head',
+      visible: canOpenDocumentTools,
+      title: MODULE_DISPLAY_LABELS['letter-head'],
+      description: 'Create corporate letters from typed text, Word, or PDF, and choose where to apply the signature and seal.',
       icon: <FileText className="h-5 w-5" />,
-      onClick: () => handleTabChange('letterhead-footer'),
+      onClick: () => handleTabChange('letter-head'),
+      isPending,
+      tone: 'feature'
+    },
+    {
+      key: 'lmra-squeeze',
+      visible: canOpenDocumentTools,
+      title: MODULE_DISPLAY_LABELS['lmra-squeeze'],
+      description: 'Convert PDFs and images to separate JPG files up to 150 KB each.',
+      icon: <ClipboardList className="h-5 w-5" />,
+      onClick: () => handleTabChange('lmra-squeeze'),
       isPending,
       tone: 'feature'
     },
@@ -637,13 +648,13 @@ export const SuitePage: React.FC<SuitePageProps> = ({
         <div className={`grid ${moduleGridClass} gap-4 page-enter`}>
           {visibleCards.map((card, index) => {
             const pairedCard = visibleCards[index + 1];
-            if (card.key === 'hr-letter' && pairedCard?.key === 'letterhead-footer') {
+            if (card.key === 'hr-letter' && pairedCard?.key === 'letter-head') {
               return <div key={card.key} className="grid min-w-0 grid-cols-1 gap-4 md:col-span-2 md:grid-cols-2">
                 {renderCard(card)}
                 {renderCard(pairedCard)}
               </div>;
             }
-            if (card.key === 'letterhead-footer' && visibleCards[index - 1]?.key === 'hr-letter') return null;
+            if (card.key === 'letter-head' && visibleCards[index - 1]?.key === 'hr-letter') return null;
             return renderCard(card);
           })}
         </div>

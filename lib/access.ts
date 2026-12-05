@@ -31,6 +31,9 @@ export const isAdminRole = (role?: Role | string | null): boolean =>
 /** Backward-compatible name for older modules. */
 export const isManagerRole = isAdminRole;
 
+export const canUseDocumentTools = (role?: Role | string | null): boolean =>
+  role === 'admin' || role === 'owner';
+
 /** Roles that may read data across all branches. */
 export const isCrossBranchRole = (role?: Role | string | null): boolean =>
   isAdminRole(role) || role === 'owner' || role === 'warehouse';

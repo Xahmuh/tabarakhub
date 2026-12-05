@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildPermissionChecker, resolveAccessLevel } from '../access';
+import { buildPermissionChecker, canUseDocumentTools, resolveAccessLevel } from '../access';
+
+test('restored document tools preserve the original Admin and Owner gate', () => {
+  for (const role of ['admin', 'owner']) assert.equal(canUseDocumentTools(role), true);
+  for (const role of ['manager', 'supervisor', 'branch', 'employee', undefined]) {
+    assert.equal(canUseDocumentTools(role), false);
+  }
+});
 import type { FeaturePermission, RolePermission } from '../../types';
 
 const branchOverrides: FeaturePermission[] = [

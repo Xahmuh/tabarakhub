@@ -13,7 +13,7 @@ import {
 } from './types';
 import { supabase } from './lib/supabase';
 import { AUTH_SESSION_EXPIRED_EVENT } from './lib/authSessionEvents';
-import { buildPermissionChecker, isManagerRole } from './lib/access';
+import { buildPermissionChecker, canUseDocumentTools, isManagerRole } from './lib/access';
 import { clientConfig, isModuleEnabled } from './config/clientConfig';
 import { spinWinService } from './services/spinWin';
 import { branchLoginApprovalService } from './services/branchLoginApprovalService';
@@ -59,7 +59,8 @@ const APP_TABS: AppTab[] = [
   'hr-manager',
   'hr-directory',
   'hr-letter',
-  'letterhead-footer',
+  'letter-head',
+  'lmra-squeeze',
   'workforce',
   'cash-flow',
   'cash-tracker',
@@ -96,6 +97,7 @@ const isAppTab = (value: string | null): value is AppTab =>
 const getStoredActiveTab = (): AppTab | null => {
   try {
     const savedTab = sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+    if (savedTab === 'letterhead-footer') return 'letter-head';
     return isAppTab(savedTab) ? savedTab : null;
   } catch {
     return null;
@@ -267,8 +269,10 @@ const App: React.FC = () => {
         return isModuleEnabled('hr') && canUseFeature('hr_requests', 'read', role, permissionState);
       case 'hr-directory':
       case 'hr-letter':
-      case 'letterhead-footer':
         return isModuleEnabled('hr') && (isManagerRole(role) || canUseFeature('hr_requests', 'read', role, permissionState));
+      case 'letter-head':
+      case 'lmra-squeeze':
+        return isModuleEnabled('hr') && canUseDocumentTools(role);
       case 'workforce':
         return isModuleEnabled('hr') && isModuleEnabled('workforce') && canUseFeature('workforce', 'read', role, permissionState);
       case 'cash-flow':
