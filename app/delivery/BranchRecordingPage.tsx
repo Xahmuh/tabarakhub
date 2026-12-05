@@ -152,12 +152,12 @@ const deliveryBlockAreaLabel = (order: DeliveryOrder, paymentTypes?: DeliveryPay
 const talabatChannelLabel = 'by Talabat';
 const talabatChannelBadgeClass = 'inline-flex min-h-[22px] items-center justify-center whitespace-nowrap rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[10px] font-black uppercase leading-4 text-orange-700';
 
-const firstDriverName = (name?: string | null) => name?.trim().split(/\s+/)[0] || '-';
+const fullDriverName = (name?: string | null) => name?.trim() || '-';
 
 const driverDisplayName = (order: DeliveryOrder, paymentTypes?: DeliveryPaymentTypeConfig[]) =>
   isDeliveryPaymentBlockExempt(order.paymentType, paymentTypes)
     ? '-'
-    : firstDriverName(order.dispatchMode === 'log_only' ? order.recordedDriverName || order.driverName : order.driverName);
+    : fullDriverName(order.dispatchMode === 'log_only' ? order.recordedDriverName || order.driverName : order.driverName);
 
 const TalabatChannelBadge: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span className={`${talabatChannelBadgeClass} ${className}`.trim()} title={talabatChannelLabel}>
@@ -568,6 +568,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   const [driverId, setDriverId] = useState<string | null>(null);
   const [isPharmacistLocked, setIsPharmacistLocked] = useState(false);
   const [isDriverLocked, setIsDriverLocked] = useState(false);
+  const recordingSelectionsBeforeEdit = useRef<{
+    storageKey: string;
+    pharmacistId: string | null;
+    driverId: string | null;
+  } | null>(null);
   const [locksHydrated, setLocksHydrated] = useState(false);
   const [blockInput, setBlockInput] = useState('');
   const [resolvedBlock, setResolvedBlock] = useState<DeliveryBlock | null>(null);
@@ -899,7 +904,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   }, [lockStorageKey, operatorId]);
 
   useEffect(() => {
-    if (!locksHydrated || !operatorId || hydratedLockKey !== lockStorageKey) return;
+    if (editingOrder || !locksHydrated || !operatorId || hydratedLockKey !== lockStorageKey) return;
     const hasLockedValue = (isPharmacistLocked && pharmacistId) || (isDriverLocked && driverId);
     if (!hasLockedValue) {
       localStorage.removeItem(lockStorageKey);
@@ -911,17 +916,17 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       isDriverLocked,
       driverId: isDriverLocked ? driverId : null
     }));
-  }, [lockStorageKey, locksHydrated, hydratedLockKey, operatorId, isPharmacistLocked, pharmacistId, isDriverLocked, driverId]);
+  }, [editingOrder, lockStorageKey, locksHydrated, hydratedLockKey, operatorId, isPharmacistLocked, pharmacistId, isDriverLocked, driverId]);
 
   useEffect(() => {
     if (!isBlockExemptPayment) return;
-    if (!recordingV1) { setDriverId(null); setIsDriverLocked(false); }
+    if (!recordingV1 && !editingOrder) { setDriverId(null); setIsDriverLocked(false); }
     setPaymentCollectionStatus('paid');
     setAmountReceived('');
     setCashHandedToDriver('');
     setBenefitPayReceivedTime('');
     setDriverPaymentNote('');
-  }, [isBlockExemptPayment, recordingV1]);
+  }, [editingOrder, isBlockExemptPayment, recordingV1]);
 
   // Resolve block -> area as the user types.
   useEffect(() => {
@@ -1080,6 +1085,8 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   };
 
   const resetForm = (preserveBatchContext = true) => {
+    const previousSelections = recordingSelectionsBeforeEdit.current;
+    recordingSelectionsBeforeEdit.current = null;
     setLocationUrl(''); setCustomerAddress(''); setCustomerPhone('');
     setCustomerCallingCode(BAHRAIN_CALLING_CODE);
     setCustomerPhoneInputError(false);
@@ -1102,11 +1109,12 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       setOrderDate(todayKey());
       setPaymentType(defaultPaymentType);
     }
-    if (!isPharmacistLocked) {
-      setPharmacistId(null);
-    }
-    if (!isDriverLocked) {
-      setDriverId(null);
+    if (editingOrder && previousSelections?.storageKey === lockStorageKey) {
+      setPharmacistId(isPharmacistLocked ? previousSelections.pharmacistId : null);
+      setDriverId(isDriverLocked ? previousSelections.driverId : null);
+    } else {
+      if (!isPharmacistLocked) setPharmacistId(null);
+      if (!isDriverLocked) setDriverId(null);
     }
   };
 
@@ -1135,6 +1143,9 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   };
 
   const handleEdit = (order: DeliveryOrder) => {
+    if (!editingOrder || recordingSelectionsBeforeEdit.current?.storageKey !== lockStorageKey) {
+      recordingSelectionsBeforeEdit.current = { storageKey: lockStorageKey, pharmacistId, driverId };
+    }
     const nextPaymentCollectionStatus = isDeliveryPaymentBlockExempt(order.paymentType, paymentTypes)
       ? 'paid'
       : order.paymentCollectionStatus || 'paid';
@@ -1282,9 +1293,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
     }
   };
   const submitRecording = async (dispatchModeOverride?: 'system' | 'log_only') => {
-    const selectedDispatchMode = recordingV1
-      ? isTalabatDeliveryPayment(paymentType) ? 'log_only' : dispatchModeOverride || dispatchMode
-      : dispatchMode;
+    const selectedDispatchMode = editingOrder
+      ? editingOrder.dispatchMode || 'system'
+      : recordingV1
+        ? isTalabatDeliveryPayment(paymentType) ? 'log_only' : dispatchModeOverride || dispatchMode
+        : dispatchMode;
     if (!operatorId || !locksHydrated || hydratedLockKey !== lockStorageKey) {
       void Swal.fire('Please wait', 'Confirming your recording identity and saved selections.', 'info');
       return;
@@ -1373,9 +1386,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       driverPaymentNote: isBlockExemptPayment ? null : driverPaymentNote.trim() || null,
       pharmacistId,
       pharmacistName: pharmacists.find(p => p.id === pharmacistId)?.name || null,
-      driverId: keepingCurrentDriver && !isBlockExemptPayment
-        ? undefined
-        : isBlockExemptPayment || selectedDispatchMode === 'log_only' ? null : driverId,
+      driverId: isBlockExemptPayment || selectedDispatchMode === 'log_only' ? null : driverId,
       recordedDriverId: !isBlockExemptPayment && selectedDispatchMode === 'log_only' ? driverId : null,
       blockNumber: requiresBlock ? selectedBlock?.blockNumber || null : null
     };
@@ -1383,7 +1394,22 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
     setIsSubmitting(true);
     try {
       if (editingOrder) {
-        const updated = await deliveryService.orders.update(editingOrder.id, input);
+        const { recordedDriverId, driverId: assignedDriverId, ...editedFields } = input;
+        const isLogOnly = selectedDispatchMode === 'log_only';
+        const nextDriverId = isLogOnly ? recordedDriverId : assignedDriverId;
+        const driverChanged = nextDriverId !== (originalDriverId ?? null);
+        const updated = await deliveryService.orders.update(editingOrder.id, {
+          ...editedFields,
+          ...(driverChanged ? (isLogOnly ? { recordedDriverId } : { driverId: assignedDriverId }) : {})
+        });
+        const savedDriverId = (isLogOnly ? updated.recordedDriverId : updated.driverId) ?? null;
+        if (driverChanged && savedDriverId !== nextDriverId) {
+          throw new Error('The driver change was not saved. Refresh the order and try again.');
+        }
+        if (driverChanged && selectedActiveDriver?.id === savedDriverId) {
+          if (isLogOnly) updated.recordedDriverName ||= selectedActiveDriver.name;
+          else updated.driverName ||= selectedActiveDriver.name;
+        }
         setHistoryOrders(prev => {
           const withoutCurrent = prev.filter(order => order.id !== updated.id);
           return isOrderInsideHistoryRange(updated)
@@ -2251,8 +2277,8 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                 onOpen={refreshDriverDutyStatus}
                 renderOption={renderDriverOption}
                 renderSelected={renderDriverOption}
-                disabled={isBlockExemptPayment || isDriverLocked}
-                allowClear={!isBlockExemptPayment && !isDriverLocked}
+                disabled={isBlockExemptPayment || (!editingOrder && isDriverLocked)}
+                allowClear={!isBlockExemptPayment && !editingOrder && !isDriverLocked}
                 placeholder={isBlockExemptPayment ? 'by Talabat' : 'Select driver'}
               />
               {isBlockExemptPayment ? (
@@ -2263,7 +2289,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                 <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold leading-5 text-amber-700">
                   No active drivers are available for this branch.
                 </p>
-              ) : (
+              ) : !editingOrder && (
                 <button
                   type="button"
                   onClick={toggleDriverLock}

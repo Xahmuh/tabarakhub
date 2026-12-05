@@ -42,7 +42,7 @@ import {
 } from './exports';
 
 type LedgerTab = 'record' | 'dashboard';
-type BenefitPaySourceFilter = 'all' | 'manual' | 'delivery' | 'delivery_active' | 'delivery_cancelled';
+type BenefitPaySourceFilter = 'all' | 'manual' | 'delivery';
 const LEDGER_PAGE_SIZE = 20;
 
 interface BenefitPayLedgerProps {
@@ -84,23 +84,27 @@ const transferTypeClass = (type: BenefitPayTransferType) => {
 };
 
 const isCancelledDeliveryTransfer = (row: BenefitPayTransfer) =>
-  row.source === 'delivery' && row.deliveryOrderStatus === 'cancelled';
+  row.source === 'delivery' && (
+    row.deliveryOrderStatus === 'cancelled' ||
+    (!row.deliveryOrderStatus && /^Auto from delivery order .+ \(cancelled delivery\)$/i.test(row.notes?.trim() || ''))
+  );
 
-const canModifyTransfer = (row: BenefitPayTransfer) => row.source === 'manual';
+const TRANSFER_EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+const canModifyTransfer = (row: BenefitPayTransfer, now = Date.now()) =>
+  row.source === 'manual' &&
+  Date.parse(`${row.transferDate}T${row.transferTime}+03:00`) > now - TRANSFER_EDIT_WINDOW_MS;
+
+const showTransferLocked = () =>
+  Swal.fire('Transfer locked', 'In-store transfers lock 48 hours after the transfer time.', 'info');
 
 const sourceBadgeClass = (row: BenefitPayTransfer) =>
-  isCancelledDeliveryTransfer(row)
-    ? 'border-red-200 bg-red-50 text-red-700'
-    : row.source === 'delivery'
+  row.source === 'delivery'
     ? 'border-brand/10 bg-brand/5 text-brand'
     : 'border-slate-200 bg-slate-50 text-slate-600';
 
 const sourceLabel = (row: BenefitPayTransfer) =>
-  isCancelledDeliveryTransfer(row)
-    ? `Cancelled Delivery ${row.deliveryOrderNumber || ''}`.trim()
-    : row.source === 'delivery'
-      ? `Delivery ${row.deliveryOrderNumber || ''}`.trim()
-      : 'In-store';
+  row.source === 'delivery' ? `Delivery ${row.deliveryOrderNumber || ''}`.trim() : 'In-store';
 
 type KpiTone = 'brand' | 'blue' | 'violet' | 'emerald' | 'slate';
 
@@ -164,12 +168,23 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
   const canRead = checkPermission('benefit_pay_ledger', 'read');
   const canRecord = checkPermission('benefit_pay_ledger', 'edit') && isBranch;
   const canManageRows = canRecord;
+  const [lockClock, setLockClock] = useState(Date.now);
+  useEffect(() => {
+    if (!canManageRows) return;
+    const refresh = () => setLockClock(Date.now());
+    const interval = window.setInterval(refresh, 30_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [canManageRows]);
   const [activeTab, setActiveTab] = useState<LedgerTab>(canRecord ? 'record' : 'dashboard');
   const [branches, setBranches] = useState<Branch[]>(isBranch ? [user] : []);
   const [recordBranchId, setRecordBranchId] = useState(isBranch ? user.id : '');
   const [dashboardBranchId, setDashboardBranchId] = useState(isBranch ? user.id : 'all');
   const [pharmacists, setPharmacists] = useState<Pharmacist[]>([]);
-  const [transfers, setTransfers] = useState<BenefitPayTransfer[]>([]);
+  const [transferRows, setTransfers] = useState<BenefitPayTransfer[]>([]);
   const [recordsPage, setRecordsPage] = useState(1);
   const [highlightedDeliveryOrderId, setHighlightedDeliveryOrderId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -228,41 +243,29 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
   const range = getPresetRange(preset, customFrom, customTo);
   const activeBranchFilter = activeTab === 'record' ? recordBranchId : dashboardBranchId;
   const lockStorageKey = recordBranchId ? `benefit-pay-entry-locks:${recordBranchId}` : null;
+  const transfers = useMemo(
+    () => transferRows.filter(row => !isCancelledDeliveryTransfer(row)),
+    [transferRows]
+  );
 
   const totals = useMemo(() => transfers.reduce((acc, row) => {
-    const isCancelled = isCancelledDeliveryTransfer(row);
-    if (isCancelled) {
-      acc.cancelledTotal += row.valueBhd;
-      acc.cancelledCount += 1;
+    acc.total += row.valueBhd;
+    acc.count += 1;
+    if (row.source === 'delivery') {
+      acc.delivery += row.valueBhd;
+      acc.deliveryCount += 1;
     } else {
-      acc.total += row.valueBhd;
-      acc.count += 1;
-      acc[row.transferType] += row.valueBhd;
-      if (row.source === 'delivery') {
-        acc.delivery += row.valueBhd;
-        acc.deliveryCount += 1;
-      } else {
-        acc.manual += row.valueBhd;
-        acc.manualCount += 1;
-      }
+      acc.manual += row.valueBhd;
+      acc.manualCount += 1;
     }
-    acc.allTotal += row.valueBhd;
-    acc.allCount += 1;
     return acc;
   }, {
-    AFS: 0,
-    CREDIMAX: 0,
-    IBAN: 0,
     manual: 0,
     delivery: 0,
     manualCount: 0,
     deliveryCount: 0,
     total: 0,
-    count: 0,
-    cancelledTotal: 0,
-    cancelledCount: 0,
-    allTotal: 0,
-    allCount: 0
+    count: 0
   }), [transfers]);
   const sortedTransfers = useMemo(() => {
     const compare = (a: BenefitPayTransfer, b: BenefitPayTransfer) => {
@@ -350,28 +353,15 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
     }
     setIsLoading(true);
     try {
-      const sourceFilter = activeTab === 'dashboard' ? dashboardSource : undefined;
-      const dbSource = (sourceFilter === 'delivery_active' || sourceFilter === 'delivery_cancelled' || sourceFilter === 'delivery')
-        ? 'delivery'
-        : (sourceFilter === 'manual' ? 'manual' : undefined);
-
       const rows = await benefitPayService.transfers.list({
         branchId: activeBranchFilter || 'all',
         dateFrom: range.from,
         dateTo: range.to,
         transferType: activeTab === 'dashboard' ? dashboardTransferType : undefined,
-        source: dbSource
+        source: activeTab === 'dashboard' ? dashboardSource : undefined
       });
 
-      let filteredRows = rows;
-      if (activeTab === 'dashboard') {
-        if (sourceFilter === 'delivery_active') {
-          filteredRows = rows.filter(r => r.source === 'delivery' && r.deliveryOrderStatus !== 'cancelled');
-        } else if (sourceFilter === 'delivery_cancelled') {
-          filteredRows = rows.filter(r => r.source === 'delivery' && r.deliveryOrderStatus === 'cancelled');
-        }
-      }
-      setTransfers(filteredRows);
+      setTransfers(rows);
     } catch (error) {
       console.error('Benefit Pay Ledger load failed', error);
       setTransfers([]);
@@ -469,6 +459,10 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (editingTransfer && !canModifyTransfer(editingTransfer)) {
+      void showTransferLocked();
+      return;
+    }
     if (!recordBranchId) {
       Swal.fire('Branch required', 'Select the branch before saving the Benefit Pay transfer.', 'warning');
       return;
@@ -514,6 +508,10 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
   };
 
   const handleEdit = (row: BenefitPayTransfer) => {
+    if (!canModifyTransfer(row)) {
+      void showTransferLocked();
+      return;
+    }
     setActiveTab('record');
     setEditingTransfer(row);
     setRecordBranchId(row.branchId);
@@ -535,6 +533,10 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
       confirmButtonColor: '#B91c1c'
     });
     if (!confirm.isConfirmed) return;
+    if (!canModifyTransfer(row)) {
+      void showTransferLocked();
+      return;
+    }
     try {
       await benefitPayService.transfers.delete(row.id);
       setTransfers(prev => prev.filter(item => item.id !== row.id));
@@ -848,10 +850,6 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                     ? 'All sources'
                     : dashboardSource === 'manual'
                     ? 'In-store'
-                    : dashboardSource === 'delivery_active'
-                    ? 'Active Delivery'
-                    : dashboardSource === 'delivery_cancelled'
-                    ? 'Cancelled Delivery'
                     : 'Delivery'
                 }
               </p>
@@ -881,12 +879,11 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
 
             <div>
               <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Source</p>
-              <div className="grid grid-cols-4 gap-1 rounded-lg border border-slate-200/60 bg-slate-100/70 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200/60 bg-slate-100/70 p-1">
                 {([
                   { value: 'all', label: 'All' },
                   { value: 'manual', label: 'In-store' },
-                  { value: 'delivery_active', label: 'Active Del' },
-                  { value: 'delivery_cancelled', label: 'Cancelled Del' }
+                  { value: 'delivery', label: 'Delivery' }
                 ] as Array<{ value: BenefitPaySourceFilter; label: string }>).map(option => (
                   <button
                     key={option.value}
@@ -959,14 +956,14 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
           <KpiCard
             label="Active transfers"
             value={String(totals.count)}
-            sub={totals.cancelledCount > 0 ? `All: ${totals.allCount} (${totals.cancelledCount} cancelled)` : periodLabel(preset, range.from, range.to)}
+            sub={periodLabel(preset, range.from, range.to)}
             icon={<ReceiptText className="h-4 w-4" />}
             tone="slate"
           />
           <KpiCard
             label="Active total value"
             value={`${formatBhd(totals.total)} BHD`}
-            sub={totals.cancelledTotal > 0 ? `Cancelled: ${formatBhd(totals.cancelledTotal)} BHD` : periodLabel(preset, range.from, range.to)}
+            sub={periodLabel(preset, range.from, range.to)}
             icon={<Banknote className="h-4 w-4" />}
             tone="brand"
           />
@@ -999,9 +996,7 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
             <p className="mt-0.5 text-xs font-bold text-slate-400">{recordsScopeMeta}</p>
           </div>
           <p className="text-xs font-bold text-slate-400">
-            {totals.cancelledCount > 0
-              ? `${totals.count} active (${totals.cancelledCount} cancelled) / ${formatBhd(totals.total)} BHD`
-              : `${totals.count} transfers / ${formatBhd(totals.total)} BHD`}
+            {`${totals.count} transfers / ${formatBhd(totals.total)} BHD`}
           </p>
         </div>
 
@@ -1105,7 +1100,7 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                       </td>
                       {canManageRows && (
                         <td className="py-2 text-right">
-                          {canModifyTransfer(row) ? (
+                          {canModifyTransfer(row, lockClock) ? (
                             <div className="inline-flex items-center justify-end gap-1">
                               <button
                                 type="button"
@@ -1127,8 +1122,8 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                               </button>
                             </div>
                           ) : (
-                            <span className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-2 text-[10px] font-bold text-slate-400" title="Auto-synced from delivery order. Must edit in delivery order.">
-                              <Lock className="h-3 w-3" /> Auto-synced
+                            <span className="inline-flex h-7 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-2 text-[10px] font-bold text-slate-400" title={row.source === 'manual' ? 'Locked 48 hours after the transfer time' : 'Auto-synced from delivery order. Must edit in delivery order.'}>
+                              <Lock className="h-3 w-3" /> {row.source === 'manual' ? 'Locked' : 'Auto-synced'}
                             </span>
                           )}
                         </td>
@@ -1184,7 +1179,7 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                     )}
                     {canManageRows && (
                       <div className="inline-flex items-center gap-1">
-                        {canModifyTransfer(row) ? (
+                        {canModifyTransfer(row, lockClock) ? (
                           <>
                             <button
                               type="button"
@@ -1204,8 +1199,8 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                             </button>
                           </>
                         ) : (
-                          <span className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-2 text-[10px] font-bold text-slate-400" title="Auto-synced from delivery order. Must edit in delivery order.">
-                            <Lock className="h-3 w-3" /> Auto-synced
+                          <span className="inline-flex h-8 items-center gap-1 rounded-md border border-slate-100 bg-slate-50 px-2 text-[10px] font-bold text-slate-400" title={row.source === 'manual' ? 'Locked 48 hours after the transfer time' : 'Auto-synced from delivery order. Must edit in delivery order.'}>
+                            <Lock className="h-3 w-3" /> {row.source === 'manual' ? 'Locked' : 'Auto-synced'}
                           </span>
                         )}
                       </div>
