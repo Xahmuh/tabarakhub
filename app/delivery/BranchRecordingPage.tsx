@@ -12,6 +12,7 @@ import {
 import { SearchableSelect, SelectOption } from './components/SearchableSelect';
 import { CustomerAddressPicker } from './components/CustomerAddressPicker';
 import { formatBhd, todayKey, yesterdayKey } from './utils';
+import { deliveryPaymentRowStyle } from './utils/paymentRowStyle';
 import {
   DEFAULT_DELIVERY_PAYMENT_TYPES,
   getDeliveryPaymentLabel,
@@ -2646,14 +2647,15 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                     const reconciliationBadge = driverCashReconciliationBadge(order);
 
                     const isDriverCancelled = isCancelledByDriver(order);
+                    const paymentStyle = deliveryPaymentRowStyle(order.paymentType);
                     return (
                     <tr
                       key={order.id}
-                      className={`transition hover:bg-slate-50/70 ${
+                      className={`transition ${paymentStyle || 'hover:bg-slate-50/70'} ${
                         isHighlightedOrder
-                          ? 'bg-brand/5 ring-2 ring-inset ring-brand/20'
+                          ? `ring-2 ring-inset ring-brand/20 ${paymentStyle ? '' : 'bg-brand/5'}`
                           : isDriverCancelled
-                            ? 'bg-red-50/10 ring-2 ring-inset ring-red-300/60'
+                            ? `ring-2 ring-inset ring-red-300/60 ${paymentStyle ? '' : 'bg-red-50/10'}`
                             : ''
                       }`}
                     >
@@ -2806,14 +2808,15 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                 const reconciliationBadge = driverCashReconciliationBadge(order);
 
                 const isDriverCancelled = isCancelledByDriver(order);
+                const paymentStyle = deliveryPaymentRowStyle(order.paymentType);
                 return (
                 <div
                   key={order.id}
-                  className={`rounded-lg border p-3 bg-white transition-all ${
+                  className={`rounded-lg border p-3 transition-all ${paymentStyle || (isDriverCancelled && !isHighlightedOrder ? 'bg-red-50/5' : 'bg-white')} ${
                     isHighlightedOrder
                       ? 'border-brand/30 ring-2 ring-brand/20'
                       : isDriverCancelled
-                        ? 'border-red-300 ring-2 ring-red-100 bg-red-50/5'
+                        ? 'border-red-300 ring-2 ring-red-100'
                         : 'border-slate-200'
                   }`}
                 >

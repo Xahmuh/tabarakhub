@@ -12,6 +12,7 @@ import { runAfterNextPaint } from '../../utils/uiPerformance';
 import { PaginationControls } from '../shared';
 import { formatBhdAmount } from '../../utils/money';
 import { deliveryPaymentOrderLabel } from '../../lib/deliveryRecording';
+import { deliveryPaymentRowStyle } from './utils/paymentRowStyle';
 
 type ViewMode = 'all' | 'whatsapp' | 'talabat' | 'online';
 const DELIVERY_DASHBOARD_PAGE_SIZE = 20;
@@ -291,7 +292,7 @@ export const BranchDeliveryDashboard: React.FC<BranchDeliveryDashboardProps> = (
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {paginatedVisibleOrders.map(order => (
-                  <tr key={order.id} className="hover:bg-slate-50/50">
+                  <tr key={order.id} className={deliveryPaymentRowStyle(order.paymentType) || 'hover:bg-slate-50/50'}>
                     <td className="py-2 pr-3 text-xs font-bold text-slate-400">
                       <span className="block font-black text-brand">{deliveryOrderNumber(order)}</span>
                       <span className="block text-slate-600">{order.orderDate}{order.orderTime ? ` ${order.orderTime.slice(0, 5)}` : ''}</span>
