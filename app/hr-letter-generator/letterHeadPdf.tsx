@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { RegisteredCr } from '../lib/crEntities';
 import { companyFooterAddress } from '../lib/companyFooterAddress';
 
@@ -19,6 +20,7 @@ type LetterOptions = {
   stamp: MarkPlacement;
   fitToOnePage: boolean;
   paragraphStyles: ParagraphStyles;
+  extraMarkClearance?: number;
 };
 
 // Work in A4 points and render at roughly 216 DPI for crisp browser-shaped Arabic text.
@@ -246,7 +248,7 @@ export async function loadLetterMarks(company: RegisteredCr, signature: MarkPlac
   return marks;
 }
 
-export async function renderLetterHeadPages({ company, header, showAddressFooter, showDate, text, signature, stamp, fitToOnePage, paragraphStyles }: LetterOptions) {
+export async function renderLetterHeadPages({ company, header, showAddressFooter, showDate, text, signature, stamp, fitToOnePage, paragraphStyles, extraMarkClearance = 0 }: LetterOptions) {
   const showHeader = header === 'company';
   const bodyTop = showHeader ? 132 : margin;
   const [logo, marks] = await Promise.all([
@@ -268,8 +270,9 @@ export async function renderLetterHeadPages({ company, header, showAddressFooter
   const footerAddress = showAddressFooter ? companyFooterAddress(company) : '';
   let end = paragraphs.length;
   while (end > first && !paragraphs[end - 1].trim()) end--;
-  const normalLimit = height - margin - bodyTop - (hasEveryPageMark ? footerHeight : 0);
-  const lastLimit = height - margin - bodyTop - (hasEveryPageMark || hasLastPageMark ? footerHeight : 0);
+  const markAreaHeight = footerHeight + extraMarkClearance;
+  const normalLimit = height - margin - bodyTop - (hasEveryPageMark ? markAreaHeight : 0);
+  const lastLimit = height - margin - bodyTop - (hasEveryPageMark || hasLastPageMark ? markAreaHeight : 0);
   const dateSpace = showDate ? markSizes.date.height + 4 : 0;
   const measure = (scale: number) => {
     let totalHeight = 0;
@@ -350,9 +353,10 @@ export async function createLetterHeadPdf(
   companyName: string,
   { pageImages, marks, dateTop }: Awaited<ReturnType<typeof renderLetterHeadPages>>,
   positions: PageMarkPositions,
-  title = `Letter Head - ${companyName}`
+  { title = `Letter Head - ${companyName}`, signatureCaption, signatureScale = 1 }:
+    { title?: string; signatureCaption?: string; signatureScale?: number } = {}
 ) {
-  const { Document, Page, Image, pdf } = await import('@react-pdf/renderer');
+  const { Document, Page, Image, Text, pdf } = await import('@react-pdf/renderer');
   return pdf(
     <Document title={title}>
       {pageImages.map((src, index) => (
@@ -361,8 +365,24 @@ export async function createLetterHeadPdf(
           {marks.map(mark => {
             if (!mark.src || !markShowsOnPage(mark.placement, index, pageImages.length)) return null;
             const { x, y } = getMarkPosition(positions, index, mark.kind, dateTop);
-            return <Image key={mark.kind} src={mark.src}
-              style={{ position: 'absolute', left: x, top: y, ...markSizes[mark.kind] }} />;
+            const size = markSizes[mark.kind];
+            const scale = mark.kind === 'signature' ? signatureScale : 1;
+            return (
+              <Fragment key={mark.kind}>
+                <Image src={mark.src} style={{
+                  position: 'absolute',
+                  left: x + size.width * (1 - scale) / 2,
+                  top: y + size.height * (1 - scale),
+                  width: size.width * scale,
+                  height: size.height * scale
+                }} />
+                {mark.kind === 'signature' && signatureCaption && (
+                  <Text style={{ position: 'absolute', left: x, top: y + size.height + 4, width: size.width, textAlign: 'center', fontSize: 10, fontWeight: 'bold', color: '#334155' }}>
+                    {signatureCaption}
+                  </Text>
+                )}
+              </Fragment>
+            );
           })}
         </Page>
       ))}

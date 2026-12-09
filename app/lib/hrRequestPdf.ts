@@ -1,7 +1,7 @@
 import type { HRRequest } from '../../types';
 import type { RegisteredCr } from './crEntities';
 import { cleanBilingualString, resolveJobTitle, resolveNationality } from './hrLetterDocxGenerator';
-import { createLetterHeadPdf, renderLetterHeadPages } from '../hr-letter-generator/letterHeadPdf';
+import { createLetterHeadPdf, defaultMarkPositions, renderLetterHeadPages } from '../hr-letter-generator/letterHeadPdf';
 
 const filePart = (value: string) => value.normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 80);
 
@@ -70,6 +70,14 @@ export async function createEnglishHrRequestPdfs(request: HRRequest, company: Re
     const joinDate = formatDate(request.joinDate);
     const date = formatDate(request.timestamp);
     const ref = request.refNum || request.id;
+    const signatureCaption = window.localStorage.getItem('tabarak_hr_letter_signatory_role_en')?.trim() || 'General Manager';
+    const markLift = 54;
+    const markPositions = {
+        0: {
+            signature: { ...defaultMarkPositions.signature, y: defaultMarkPositions.signature.y - markLift },
+            stamp: { ...defaultMarkPositions.stamp, y: defaultMarkPositions.stamp.y - markLift }
+        }
+    };
     const files: { title: string; filename: string; blob: Blob }[] = [];
     const filenames = new Set<string>();
 
@@ -104,13 +112,14 @@ export async function createEnglishHrRequestPdfs(request: HRRequest, company: Re
             signature: 'last',
             stamp: 'last',
             fitToOnePage: true,
+            extraMarkClearance: markLift,
             paragraphStyles: { 0: { size: 10, bold: false, alignment: 'left' }, 2: { size: 16, bold: true, alignment: 'center' } }
         });
         if (rendered.pageImages.length !== 1) throw new Error(`${title} is too long for one A4 page. Shorten the request details and try again.`);
         const base = `${filePart(ref) || 'HR_Request'}_${filePart(title) || 'Document'}_EN`;
         const filename = filenames.has(base) ? `${base}_${index + 1}.pdf` : `${base}.pdf`;
         filenames.add(base);
-        const blob = await createLetterHeadPdf(company.cr_name, rendered, {}, title);
+        const blob = await createLetterHeadPdf(company.cr_name, rendered, markPositions, { title, signatureCaption, signatureScale: 0.8 });
         files.push({ title, filename, blob });
     }
     return files;
