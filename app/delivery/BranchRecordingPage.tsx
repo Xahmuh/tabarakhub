@@ -1162,6 +1162,10 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   };
 
   const handleEdit = (order: DeliveryOrder) => {
+    if (order.benefitPayAutoConfirmedAt && order.orderDate < yesterdayKey() && isBenefitPayOrder(order)) {
+      void handleConfirmBenefitPayReceived(order);
+      return;
+    }
     if (!editingOrder || recordingSelectionsBeforeEdit.current?.storageKey !== lockStorageKey) {
       recordingSelectionsBeforeEdit.current = { storageKey: lockStorageKey, pharmacistId, driverId };
     }
@@ -1667,10 +1671,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   };
 
   const handleConfirmBenefitPayReceived = async (order: DeliveryOrder) => {
-    if (!isBenefitPayPending(order) || reconcilingOrderIds.has(order.id)) return;
+    const correctingAutoConfirmation = isBenefitPayOrder(order) && Boolean(order.benefitPayAutoConfirmedAt);
+    if ((!isBenefitPayPending(order) && !correctingAutoConfirmation) || reconcilingOrderIds.has(order.id)) return;
 
     const confirm = await Swal.fire({
-      title: 'Confirm BP received',
+      title: correctingAutoConfirmation ? 'Edit Benefit Pay received time' : 'Confirm BP received',
       html: `
         <div class="text-left font-sans">
           <p class="mb-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-bold leading-5 text-blue-800">
@@ -1678,7 +1683,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
           </p>
           <label for="bp-received-time" class="block text-[10px] font-black uppercase tracking-widest text-slate-400">BP received time</label>
           <div class="mt-1 flex gap-2">
-            <input id="bp-received-time" type="text" inputmode="numeric" maxlength="5" value="${currentTimeValue()}" placeholder="HH:mm" class="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base font-black text-slate-950 outline-none transition focus:border-blue-300 focus:bg-white" />
+            <input id="bp-received-time" type="text" inputmode="numeric" maxlength="5" value="${correctingAutoConfirmation ? escapeUploadHtml(benefitPayTimeLabel(order) || '') : currentTimeValue()}" placeholder="HH:mm" class="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 text-base font-black text-slate-950 outline-none transition focus:border-blue-300 focus:bg-white" />
             <button id="bp-received-now" type="button" class="h-11 rounded-lg border border-blue-100 bg-white px-3 text-[10px] font-black uppercase tracking-widest text-blue-700 transition hover:border-blue-200 hover:bg-blue-50">Now</button>
           </div>
           <p class="mt-1 text-[10px] font-bold text-slate-400">24-hour format only, example: 17:45</p>
@@ -1687,7 +1692,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       icon: 'question',
       iconColor: '#2563eb',
       showCancelButton: true,
-      confirmButtonText: 'Confirm BP',
+      confirmButtonText: correctingAutoConfirmation ? 'Save time' : 'Confirm BP',
       cancelButtonText: 'Cancel',
       buttonsStyling: false,
       customClass: {
@@ -1730,6 +1735,14 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
 
     setReconcilingOrderIds(prev => new Set(prev).add(order.id));
     try {
+      if (correctingAutoConfirmation) {
+        const savedTime = await deliveryService.orders.editAutoConfirmedBenefitPayTime(order.id, receivedTime);
+        setHistoryOrders(prev => prev.map(item => item.id === order.id
+          ? { ...item, benefitPayReceivedTime: savedTime }
+          : item));
+        Swal.fire('Time saved', `Benefit Pay received at ${savedTime}.`, 'success');
+        return;
+      }
       const updated = await deliveryService.orders.update(order.id, {
         paymentCollectionStatus: 'paid',
         amountReceivedBhd: order.valueBhd,

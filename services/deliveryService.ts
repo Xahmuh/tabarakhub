@@ -683,6 +683,16 @@ export const deliveryService = {
       return toOrder(data);
     },
 
+    editAutoConfirmedBenefitPayTime: async (orderId: string, receivedTime: string): Promise<string> => {
+      const { data, error } = await supabaseClient.rpc('app_delivery_edit_auto_confirmed_bp_time' as any, {
+        p_order_id: orderId,
+        p_received_time: receivedTime
+      });
+      if (error) throw error;
+      if (typeof data !== 'string') throw new Error('Benefit Pay receipt time was not saved.');
+      return data;
+    },
+
     delete: async (id: string) => {
       const { error } = await supabaseClient.rpc('app_delivery_delete_recorded_order' as any, {
         p_order_id: id
