@@ -45,6 +45,8 @@ import {
 } from '../lib/hrLetterDocxGenerator';
 import { workforceService, Employee } from '../../services/workforceService';
 import { SalarySlipGenerator } from './SalarySlipGenerator';
+import { HrAddressFooter } from './HrAddressFooter';
+import { companyFooterAddress } from '../lib/companyFooterAddress';
 
 const getRecordedNhraLicense = (employee?: Employee): string => {
   const license = employee?.salary_matrix?.nhraLicenseNo?.trim() || '';
@@ -569,6 +571,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   // Copy Feedback Toast State
   const [copied, setCopied] = useState<boolean>(false);
   const [isDownloadingWord, setIsDownloadingWord] = useState<boolean>(false);
+  const [printError, setPrintError] = useState('');
 
   // Sync initial employee / request data if updated
   useEffect(() => {
@@ -1068,15 +1071,16 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   const handlePrint = () => {
     const letterElem = document.getElementById('printable-official-hr-sheet');
     if (!letterElem) {
-      window.print();
+      setPrintError(isAr ? 'معاينة الخطاب غير متاحة.' : 'The letter preview is unavailable.');
       return;
     }
 
     const printWin = window.open('', '_blank', 'width=950,height=1100');
     if (!printWin) {
-      window.print();
+      setPrintError(isAr ? 'اسمح بفتح النافذة المنبثقة لطباعة PDF.' : 'Allow pop-ups to print the PDF.');
       return;
     }
+    setPrintError('');
 
     const content = letterElem.innerHTML;
     const docTitle = `Official_HR_Letter_${refNo.replace(/[^a-zA-Z0-9]/g, '_')}_${letterType}${withoutSealAndSignature ? '_NoSealNoSign' : ''}`;
@@ -1112,7 +1116,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
             height: 297mm;
             min-height: 297mm;
             max-height: 297mm;
-            padding: 18mm 18mm 0;
+            padding: 18mm;
             margin: 0 auto;
             box-sizing: border-box;
             background: #fff;
@@ -1123,7 +1127,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           }
           .a4-page > div {
             width: 100% !important;
-            height: calc(100% - 6mm) !important;
+            height: 100%;
             min-height: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
@@ -1131,14 +1135,17 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
             flex-direction: column !important;
             justify-content: space-between !important;
             box-shadow: none !important;
-            ring: none !important;
+            overflow-wrap: anywhere;
           }
           .footer-section, .sig-box, .seal-box {
             break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          .footer-section {
+          .document-footer {
             margin-top: auto !important;
+            flex-shrink: 0;
+            padding-top: 20px;
+            break-inside: avoid;
           }
           .header-table {
             width: 100%;
@@ -1213,12 +1220,6 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
             border: 1px solid #cbd5e1 !important;
           }
           .footer-section {
-            margin-top: 35px !important;
-            padding-top: 20px !important;
-            padding-bottom: 0 !important;
-            margin-bottom: 0 !important;
-            transform: translateY(-12mm) !important;
-            border-top: 1px solid #e2e8f0 !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: flex-end !important;
@@ -1282,10 +1283,11 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           window.onload = function() {
             const page = document.querySelector('.a4-page');
             const content = page && page.firstElementChild;
-            if (page && content && content.scrollHeight > page.clientHeight) {
-              const fit = Math.max(0.72, page.clientHeight / content.scrollHeight);
+            if (page && content && content.scrollHeight > content.clientHeight) {
+              const availableHeight = content.clientHeight;
+              const fit = availableHeight / (content.scrollHeight + 2);
               content.style.zoom = String(fit);
-              content.style.width = (100 / fit) + '%';
+              content.style.height = (availableHeight / fit) + 'px';
             }
             setTimeout(function() {
               window.print();
@@ -1566,6 +1568,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
 
       {/* Main Balanced Workspace */}
       <main className="flex-1 max-w-[1640px] w-full mx-auto px-4 lg:px-8 py-6">
+        {printError && <p role="alert" className="mb-4 text-sm font-semibold text-rose-700">{printError}</p>}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* ================= LEFT COLUMN: ORGANIZED CONFIGURATION PANEL (5 COLS) ================= */}
           <aside className="lg:col-span-5 space-y-5">
@@ -2478,7 +2481,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                 <div
                   id="printable-official-hr-sheet"
                   dir={isAr ? 'rtl' : 'ltr'}
-                  className="w-[780px] min-h-[1080px] bg-white text-slate-900 rounded-sm shadow-xl ring-1 ring-slate-900/5 px-10 pt-10 pb-0 sm:px-12 sm:pt-12 sm:pb-0 relative select-text flex flex-col justify-between font-sans"
+                  className="w-[780px] min-h-[1080px] bg-white text-slate-900 rounded-sm shadow-xl ring-1 ring-slate-900/5 px-10 py-10 sm:px-12 sm:py-12 relative select-text flex flex-col justify-between font-sans"
                   style={{
                     fontFamily: isAr ? "'Cairo', 'Segoe UI', Tahoma, sans-serif" : "'Inter', Arial, sans-serif"
                   }}
@@ -2761,16 +2764,11 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                     </div>
                   </div>
 
-                  {/* 6. OFFICIAL FOOTER: AUTHORIZED SIGNATORY & COMPANY SEAL */}
+                  <footer className="document-footer mt-auto pt-5">
                   <div
-                    className="footer-section pt-8 border-t border-slate-200 flex items-end justify-between mt-10"
+                    className="footer-section flex items-end justify-between"
                     dir="ltr"
                     style={{
-                      marginTop: '40px',
-                      marginBottom: '48px',
-                      paddingTop: '20px',
-                      borderTop: '1px solid #e2e8f0',
-                      paddingBottom: '12px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-end',
@@ -2846,6 +2844,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                       </div>
                     </div>
                   </div>
+                    <HrAddressFooter address={companyFooterAddress(selectedCr)} />
+                  </footer>
                 </div>
               </div>
             </div>
