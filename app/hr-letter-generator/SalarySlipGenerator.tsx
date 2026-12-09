@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CalendarPlus, Download, PenLine, RotateCcw, Stamp, User } from 'lucide-react';
 import type { Employee } from '../../services/workforceService';
-import type { RegisteredCr } from '../lib/crEntities';
+import { DEFAULT_SIGNATURE, generateCrStampSvg, type RegisteredCr } from '../lib/crEntities';
 import { companyFooterAddress } from '../lib/companyFooterAddress';
 import { HrAddressFooter } from './HrAddressFooter';
 
@@ -92,6 +92,8 @@ export const SalarySlipGenerator: React.FC<SalarySlipGeneratorProps> = ({
   const netSalary = totalEarnings - totalDeductions;
   const designation = employee.category || (isAr ? 'موظف' : 'Employee');
   const address = companyFooterAddress(cr);
+  const signatureUrl = cr.signature_url || DEFAULT_SIGNATURE;
+  const sealUrl = cr.stamp_url || generateCrStampSvg(cr.cr_name_ar, cr.cr_name, cr.cr_number);
 
   const resetAmounts = () => {
     setEarnings(makeSalaryLines(employee, 'earning'));
@@ -146,7 +148,14 @@ export const SalarySlipGenerator: React.FC<SalarySlipGeneratorProps> = ({
     }
     printWindow.document.write(`<!doctype html><html lang="${language}" dir="${isAr ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escapeHtml(fileName)}</title><style>
       @page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#111;background:#fff;font-family:Arial,'Noto Sans Arabic',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{width:210mm;height:297mm;padding:15mm 16mm 13mm;overflow:hidden;display:flex;flex-direction:column;page-break-after:always;break-after:page;position:relative}.page:last-child{page-break-after:auto;break-after:auto}.company-header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #333;padding-bottom:8px}.logo{width:24mm;height:18mm;object-fit:contain}.company-copy{flex:1}.company-en{font-weight:700;font-size:14px}.company-ar{font-size:13px;font-weight:700;margin-top:3px}.company-meta{font-family:Arial,sans-serif;font-size:8px;color:#555;margin-top:3px}.period-row{display:flex;justify-content:space-between;align-items:center;margin-top:9mm;padding:7px 0;border-bottom:1px solid #bbb;font-size:10px;font-weight:700}.period-row strong{font-size:11px;color:#111}.page h1{text-align:center;margin:7mm 0 2mm;font-size:17px;font-weight:700;color:#111}.confirmation{text-align:center;color:#333;font-size:10px;line-height:1.5;margin:0 0 6mm}.employee-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #999;border-radius:0;overflow:hidden;margin-bottom:7mm}.employee-grid>div{padding:8px 10px;border-bottom:1px solid #ddd}.employee-grid>div:nth-child(odd){border-inline-end:1px solid #ddd}.employee-grid>div:nth-last-child(-n+2){border-bottom:0}.employee-grid small{display:block;font-size:8px;color:#555;font-weight:600;margin-bottom:3px}.employee-grid strong{font-size:10px}.amount-columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amount-card{border:1px solid #999;border-radius:0;padding:10px}.amount-card h2{font-size:10px;font-weight:700;margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid #555}.row,.total-row{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #e3e3e3;font-size:9px}.row strong,.total-row strong{white-space:nowrap;font-size:9px}.deduction{color:#111}.total-row{font-weight:700;border-bottom:0;border-top:1px solid #777;margin-top:4px;padding-top:8px}.deduction-total{color:#111}.net-row{display:flex;justify-content:space-between;align-items:center;margin-top:7mm;padding:10px 12px;background:#fff;color:#111;border:1px solid #555;border-radius:0}.net-row span{font-size:10px;font-weight:700}.net-row strong{font-size:15px}.iban{font-size:9px;color:#333;margin-top:5mm}.footer{margin-top:auto;padding-top:6mm;padding-bottom:6mm;border-top:1px solid #999;display:flex;justify-content:space-between;align-items:flex-end;break-inside:avoid;page-break-inside:avoid;min-height:40mm}.signatory,.stamp{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:9px}.signatory{width:45%}.signatory img{max-width:50mm;height:16mm;object-fit:contain;margin-bottom:2mm}.signatory strong{font-size:10px}.signatory span{color:#333;margin-top:2px}.stamp{width:58mm;border:1.5px solid #94a3b8;border-radius:10px;padding:10px;background:#f8fafc}.stamp small{font-size:8px;font-weight:700;color:#475569;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:8px;display:block;letter-spacing:.4px}.stamp-image-wrap{height:90px;width:100%;display:flex;align-items:center;justify-content:center}.stamp img{max-height:90px;width:100%;object-fit:contain;display:block;margin:0 auto} @media print{.page{margin:0;box-shadow:none}}
-      </style><style>.document-footer{margin-top:auto;flex-shrink:0;padding-top:6mm}.footer{margin-top:0;padding:0;border:0;min-height:0}.stamp{margin-inline-start:auto}.period-field{display:flex;flex-direction:column;gap:3px}.period-field small{font-size:8px;font-weight:600;color:#555}</style></head><body>${page}<script>window.onload=function(){setTimeout(function(){window.print()},600)};</script></body></html>`);
+      </style><style>
+        .document-footer{margin-top:auto;flex-shrink:0;padding-top:6mm}
+        .footer{margin-top:0;padding:0;border:0;min-height:0}
+        .stamp{margin-inline-start:auto}
+        .period-field{display:flex;flex-direction:column;gap:3px}
+        .period-field small{font-size:8px;font-weight:600;color:#555}
+        @media print{.page{width:100%;height:calc(100vh - 2mm)}}
+      </style></head><body>${page}<script>window.onload=function(){setTimeout(function(){window.print()},600)};</script></body></html>`);
     printWindow.document.close();
   };
 
@@ -242,7 +251,7 @@ export const SalarySlipGenerator: React.FC<SalarySlipGeneratorProps> = ({
                 <div className="footer flex items-end justify-between gap-3 px-2">
                   {includeSignature && (
                     <div className="signatory flex w-[45%] flex-col items-center text-center">
-                      <img src={cr.signature_url} alt={isAr ? 'التوقيع' : 'Signature'} className="mb-2 h-16 max-w-full object-contain" />
+                      <img src={signatureUrl} alt={isAr ? 'التوقيع' : 'Signature'} className="mb-2 h-16 max-w-full object-contain" />
                       <strong className="text-xs">{signatoryName}</strong>
                       <span className="mt-1 text-[10px] text-slate-500">{signatoryRole}</span>
                     </div>
@@ -251,7 +260,7 @@ export const SalarySlipGenerator: React.FC<SalarySlipGeneratorProps> = ({
                     <div className="stamp ms-auto flex w-[220px] flex-col items-center rounded-[10px] border border-slate-400 bg-slate-50 p-2.5 text-center">
                       <small className="mb-2 block w-full border-b border-slate-300 pb-1 text-[9px] font-bold text-slate-600">{isAr ? 'ختم المنشأة الرسمي' : "Company's Seal"}</small>
                       <div className="stamp-image-wrap flex h-[90px] w-full items-center justify-center">
-                        <img src={cr.stamp_url} alt={isAr ? 'الختم' : 'Company seal'} className="block max-h-[90px] w-full object-contain" />
+                        <img src={sealUrl} alt={isAr ? 'الختم' : 'Company seal'} className="block max-h-[90px] w-full object-contain" />
                       </div>
                     </div>
                   )}
