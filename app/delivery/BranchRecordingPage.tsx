@@ -182,6 +182,13 @@ const isBenefitPayPending = (order: DeliveryOrder) =>
   !order.benefitPayAutoConfirmedAt && order.paymentCollectionStatus !== 'paid';
 const isBenefitPayAutoConfirmed = (order: DeliveryOrder) =>
   isBenefitPayOrder(order) && Boolean(order.benefitPayAutoConfirmedAt) && !order.benefitPayReceivedTime;
+const BENEFIT_PAY_TIME_EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
+const isAutoConfirmedBenefitPayTimeLocked = (order: DeliveryOrder | null, now = Date.now()) => {
+  const confirmedAt = order?.benefitPayAutoConfirmedAt;
+  return Boolean(confirmedAt && !(Date.parse(confirmedAt) + BENEFIT_PAY_TIME_EDIT_WINDOW_MS > now));
+};
+const showBenefitPayTimeLocked = () =>
+  Swal.fire('Receipt time locked', 'The receipt time locks 48 hours after automatic confirmation.', 'info');
 const benefitPayActionSize = 'inline-flex h-9 w-28 shrink-0 items-center justify-center gap-1 rounded-md border';
 const BenefitPayAutoConfirmedBadge = () => (
   <span className={`${benefitPayActionSize} border-amber-200 bg-amber-50 px-1.5 text-[9px] font-bold leading-tight text-amber-900`}>
@@ -689,6 +696,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   const hasRequiredDriver = isBlockExemptPayment || keepingCurrentDriver || Boolean(selectedActiveDriver);
   const hasRequiredBlock = !requiresBlock
     || Boolean(selectedBlock && selectedBlock.blockNumber === blockInput.trim());
+  const isBenefitPayTimeLocked = isAutoConfirmedBenefitPayTimeLocked(editingOrder);
   const canKeepUnknownBenefitPayTime = Boolean(editingOrder?.benefitPayAutoConfirmedAt)
     && paymentCollectionStatus === 'paid' && !benefitPayReceivedTime;
   const hasRequiredBenefitPayTime = !shouldCaptureBenefitPayTime || canKeepUnknownBenefitPayTime
@@ -1351,6 +1359,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       Swal.fire('Invalid driver change', 'Driver change must be zero or greater.', 'warning');
       return;
     }
+    if (shouldCaptureBenefitPayTime && isAutoConfirmedBenefitPayTimeLocked(editingOrder)
+      && benefitPayReceivedTime !== (editingOrder?.benefitPayReceivedTime?.slice(0, 5) || '')) {
+      void showBenefitPayTimeLocked();
+      return;
+    }
     if (shouldCaptureBenefitPayTime && !benefitPayReceivedTime && !canKeepUnknownBenefitPayTime) {
       Swal.fire('BP received time required', 'Select the Benefit Pay received time, or switch Payment collection to On delivery if the customer will transfer later.', 'warning');
       return;
@@ -1673,6 +1686,10 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   const handleConfirmBenefitPayReceived = async (order: DeliveryOrder) => {
     const correctingAutoConfirmation = isBenefitPayOrder(order) && Boolean(order.benefitPayAutoConfirmedAt);
     if ((!isBenefitPayPending(order) && !correctingAutoConfirmation) || reconcilingOrderIds.has(order.id)) return;
+    if (correctingAutoConfirmation && isAutoConfirmedBenefitPayTimeLocked(order)) {
+      void showBenefitPayTimeLocked();
+      return;
+    }
 
     const confirm = await Swal.fire({
       title: correctingAutoConfirmation ? 'Edit Benefit Pay received time' : 'Confirm BP received',
@@ -1736,6 +1753,10 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
     setReconcilingOrderIds(prev => new Set(prev).add(order.id));
     try {
       if (correctingAutoConfirmation) {
+        if (isAutoConfirmedBenefitPayTimeLocked(order)) {
+          void showBenefitPayTimeLocked();
+          return;
+        }
         const savedTime = await deliveryService.orders.editAutoConfirmedBenefitPayTime(order.id, receivedTime);
         setHistoryOrders(prev => prev.map(item => item.id === order.id
           ? { ...item, benefitPayReceivedTime: savedTime }
@@ -2162,11 +2183,13 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                         <TimeInput24
                           value={benefitPayReceivedTime}
                           onChange={setBenefitPayReceivedTime}
-                          required
+                          disabled={isBenefitPayTimeLocked}
+                          required={!canKeepUnknownBenefitPayTime}
                           ariaLabel="Benefit Pay received time"
                         />
                         <button
                           type="button"
+                          disabled={isBenefitPayTimeLocked}
                           onClick={() => setBenefitPayReceivedTime(currentTimeValue())}
                           className="h-11 rounded-lg border border-emerald-100 bg-white px-3 text-[10px] font-black uppercase tracking-widest text-emerald-700 transition hover:border-emerald-200 hover:bg-emerald-50"
                         >
@@ -2190,11 +2213,13 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                         <TimeInput24
                           value={benefitPayReceivedTime}
                           onChange={setBenefitPayReceivedTime}
-                          required
+                          disabled={isBenefitPayTimeLocked}
+                          required={!canKeepUnknownBenefitPayTime}
                           ariaLabel="Benefit Pay received time"
                         />
                         <button
                           type="button"
+                          disabled={isBenefitPayTimeLocked}
                           onClick={() => setBenefitPayReceivedTime(currentTimeValue())}
                           className="h-11 rounded-lg border border-red-100 bg-white px-3 text-[10px] font-black uppercase tracking-widest text-red-700 transition hover:border-red-200 hover:bg-red-50"
                         >
@@ -2679,6 +2704,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
 
                     const isDriverCancelled = isCancelledByDriver(order);
                     const paymentStyle = deliveryPaymentRowStyle(order.paymentType);
+                    const receiptEditLocked = order.orderDate < yesterdayKey() && isAutoConfirmedBenefitPayTimeLocked(order);
                     return (
                     <tr
                       key={order.id}
@@ -2814,7 +2840,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                             )}
                             {(
                               <>
-                                <button onClick={() => handleEdit(order)} className={editActionClass} title="Edit" aria-label="Edit order">
+                                <button onClick={() => handleEdit(order)} disabled={receiptEditLocked} className={editActionClass} title={receiptEditLocked ? "Receipt time locked after 48 hours" : "Edit"} aria-label={receiptEditLocked ? "Receipt time locked" : "Edit order"}>
                                   <Pencil className="h-4 w-4" />
                                 </button>
                               <button onClick={() => handleDelete(order)} className={dangerActionClass} title={order.dispatchMode === 'log_only' ? 'Void Recorded only order' : 'Delete recording'} aria-label={order.dispatchMode === 'log_only' ? 'Void Recorded only order' : 'Delete recording'}>
@@ -2841,6 +2867,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
 
                 const isDriverCancelled = isCancelledByDriver(order);
                 const paymentStyle = deliveryPaymentRowStyle(order.paymentType);
+                const receiptEditLocked = order.orderDate < yesterdayKey() && isAutoConfirmedBenefitPayTimeLocked(order);
                 return (
                 <div
                   key={order.id}
@@ -2965,7 +2992,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                       )}
                     {(
                       <>
-                      <button onClick={() => handleEdit(order)} className={editActionClass} title="Edit" aria-label="Edit order">
+                      <button onClick={() => handleEdit(order)} disabled={receiptEditLocked} className={editActionClass} title={receiptEditLocked ? "Receipt time locked after 48 hours" : "Edit"} aria-label={receiptEditLocked ? "Receipt time locked" : "Edit order"}>
                         <Pencil className="h-4 w-4" />
                       </button>
                         <button onClick={() => handleDelete(order)} className={dangerActionClass} title={order.dispatchMode === 'log_only' ? 'Void Recorded only order' : 'Delete recording'} aria-label={order.dispatchMode === 'log_only' ? 'Void Recorded only order' : 'Delete recording'}>
