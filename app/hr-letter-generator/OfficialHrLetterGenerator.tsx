@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   Printer,
   Download,
@@ -44,9 +44,47 @@ import {
   cleanBilingualString
 } from '../lib/hrLetterDocxGenerator';
 import { workforceService, Employee } from '../../services/workforceService';
+import type { EmployeeSalaryMatrix } from '../../services/workforceService';
+import { salaryTotals } from '../../services/employeeSalaryTotals';
 import { SalarySlipGenerator } from './SalarySlipGenerator';
 import { HrAddressFooter } from './HrAddressFooter';
 import { companyFooterAddress } from '../lib/companyFooterAddress';
+
+type IssuingCrSource = Pick<Employee, 'salary_matrix'> & { sponsor?: string; location?: string };
+type IssuingCrRecord = RegisteredCr & { branches?: string[] };
+
+const normalizeCrNumber = (value: string) => value.trim().replace(/\s*[-–]\s*0*(\d+)$/, '-$1').toLowerCase();
+
+function findCrByNumber(records: RegisteredCr[], number: string) {
+  const normalized = normalizeCrNumber(number);
+  return records.find(cr => normalizeCrNumber(cr.cr_number) === normalized);
+}
+
+function findEmployeeCr(records: IssuingCrRecord[], source?: IssuingCrSource) {
+  const storedCr = source?.salary_matrix?.cr?.trim();
+  if (storedCr) {
+    return records.find(cr => cr.id === storedCr) || findCrByNumber(records, storedCr);
+  }
+
+  const company = source?.salary_matrix?.company?.trim().toLowerCase();
+  if (company) {
+    const match = records.find(cr => [cr.cr_name, cr.cr_name_ar].some(name => name?.trim().toLowerCase() === company));
+    if (match) return match;
+  }
+
+  const requestIssuer = (source?.sponsor || source?.location)?.trim().toLowerCase();
+  if (requestIssuer) {
+    return findCrByNumber(records, requestIssuer) || records.find(cr =>
+      [cr.cr_name, cr.cr_name_ar, cr.linked_branch_name, ...(cr.branches ?? [])]
+        .some(name => name?.toLowerCase().includes(requestIssuer))
+    );
+  }
+}
+
+const readSalaryAmount = (value?: number) => {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount : 0;
+};
 
 const getRecordedNhraLicense = (employee?: Employee): string => {
   const license = employee?.salary_matrix?.nhraLicenseNo?.trim() || '';
@@ -355,10 +393,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
 }) => {
   // CR Entities - Real-time state connected to Supabase and Project Settings
   const [registeredCrs, setRegisteredCrs] = useState<RegisteredCr[]>(() => getAdminRegisteredCrs());
-  const [selectedCrId, setSelectedCrId] = useState<string>(() => {
-    const list = getAdminRegisteredCrs();
-    return list[0]?.id || 'cr-1';
-  });
+  const [issuingCrSource, setIssuingCrSource] = useState<IssuingCrSource | undefined>(initialEmployee);
+  const [manualCr, setManualCr] = useState<Pick<RegisteredCr, 'id' | 'cr_number'> | null>(null);
 
   useEffect(() => {
     // 1. Initial async sync from Supabase
@@ -385,9 +421,10 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
     };
   }, []);
 
-  const selectedCr = useMemo(() => {
-    return registeredCrs.find(c => c.id === selectedCrId) || registeredCrs[0] || getAdminRegisteredCrs()[0];
-  }, [registeredCrs, selectedCrId]);
+  const employeeCr = findEmployeeCr(registeredCrs, issuingCrSource);
+  const manualCrMatch = manualCr && (registeredCrs.find(cr => cr.id === manualCr.id) || findCrByNumber(registeredCrs, manualCr.cr_number));
+  const selectedCr = manualCrMatch || employeeCr || registeredCrs[0];
+  const recordedCr = issuingCrSource?.salary_matrix?.cr?.trim();
 
   // Letter Language State (Controls generated A4 document letter ONLY; module itself is in English)
   const [letterLang, setLetterLang] = useState<'ar' | 'en'>(() => {
@@ -514,6 +551,22 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   // Contextual Destination & Bank Fields
   const [bankName, setBankName] = useState<string>(initialEmployee?.salary_matrix?.bankName || '');
   const [iban, setIban] = useState<string>(initialEmployee?.salary_matrix?.iban || '');
+  const fillSalaryFromProfile = useCallback((matrix?: EmployeeSalaryMatrix) => {
+    const totals = salaryTotals(matrix || {});
+    const recordedTotal = matrix?.totalSalary;
+    setBasicSalary(readSalaryAmount(matrix?.basicSalary));
+    setHousingAllowance(readSalaryAmount(matrix?.housing));
+    setTransportationAllowance(readSalaryAmount(matrix?.transportation));
+    setIncentiveBonus(totals.totalVariable);
+    setGosiDeduction(readSalaryAmount(matrix?.gosi1Pct));
+    setEwaDeduction(readSalaryAmount(matrix?.ewaFees));
+    setOtherDeduction(readSalaryAmount(matrix?.othersDeduction));
+    setLoanDeduction(readSalaryAmount(matrix?.payrollDedLoan));
+    setIsManualTotal(recordedTotal != null);
+    setManualTotalSalary(recordedTotal != null ? readSalaryAmount(recordedTotal) : totals.totalSalary);
+    setBankName(matrix?.bankName || '');
+    setIban(matrix?.iban || '');
+  }, []);
   const [destinationName, setDestinationName] = useState<string>('Embassy of France in Bahrain / سفارة فرنسا');
   const [newCompanyName, setNewCompanyName] = useState<string>('Gulf Health Solutions W.L.L / شركة حلول الخليج الصحية');
   const [customNotes, setCustomNotes] = useState<string>('');
@@ -576,6 +629,9 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   // Sync initial employee / request data if updated
   useEffect(() => {
     if (initialEmployee) {
+      setIssuingCrSource(initialEmployee);
+      setManualCr(null);
+      setSelectedEmployeeId(initialEmployee.id ?? null);
       // 1. Employee Full Name
       const name = initialEmployee.passportName || initialEmployee.employeeName || initialEmployee.full_name;
       if (name) setEmployeeName(name);
@@ -603,20 +659,6 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         setRefNo(generateRefNo(initialEmployee.code));
       }
 
-      // 7. Sponsor / CR Entity matching
-      if (initialEmployee.sponsor || initialEmployee.location) {
-        const querySponsor = (initialEmployee.sponsor || initialEmployee.location || '').toLowerCase();
-        const matched = registeredCrs.find(c =>
-          c.cr_name?.toLowerCase().includes(querySponsor) ||
-          c.cr_name_ar?.includes(initialEmployee.sponsor || '') ||
-          c.linked_branch_name?.toLowerCase().includes(querySponsor) ||
-          c.branches?.some((b: string) => b.toLowerCase().includes(querySponsor))
-        );
-        if (matched) {
-          setSelectedCrId(matched.id);
-        }
-      }
-
       // 8. Document Type matching (docTypes array or letterType)
       if (initialEmployee.letterType) {
         setLetterType(initialEmployee.letterType);
@@ -637,6 +679,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       }
 
       // 10. Financial Salary Matrix
+      fillSalaryFromProfile(initialEmployee.salary_matrix);
       if (initialEmployee.salary) {
         const salNum = parseFloat(initialEmployee.salary);
         if (!isNaN(salNum) && salNum > 0) {
@@ -649,18 +692,6 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           setIncentiveBonus(bonus);
           setIsManualTotal(true);
           setManualTotalSalary(salNum);
-        }
-      } else if (initialEmployee.salary_matrix) {
-        const sm = initialEmployee.salary_matrix;
-        if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
-        if (sm.housing !== undefined) setHousingAllowance(sm.housing);
-        if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-        if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
-          setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
-        }
-        if (sm.totalSalary !== undefined) {
-          setIsManualTotal(true);
-          setManualTotalSalary(sm.totalSalary);
         }
       }
 
@@ -680,7 +711,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       setJobTitle(resolveJobTitle(derivedTitle, currentOrInitLang, prefix));
       if (initialEmployee.docReason) setDestinationName(cleanBilingualString(initialEmployee.docReason, currentOrInitLang));
     }
-  }, [initialEmployee, registeredCrs]);
+  }, [initialEmployee, fillSalaryFromProfile]);
 
   // Check if salary breakdown is mandatory for current type
   const isSalaryRequired = useMemo(() => {
@@ -809,6 +840,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   // Handle employee selection & autofill all cells (which remain 100% editable)
   const handleSelectEmployee = (emp: Employee) => {
     setSelectedEmployeeId(emp.id);
+    setIssuingCrSource(emp);
+    setManualCr(null);
     setEmployeeName(emp.full_name);
 
     if (emp.cpr_number) {
@@ -878,27 +911,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       }
     }
 
-    // Salary matrix autofill
-    setBankName(emp.salary_matrix?.bankName || '');
-    setIban(emp.salary_matrix?.iban || '');
-    if (emp.salary_matrix) {
-      const sm = emp.salary_matrix;
-      if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
-      if (sm.housing !== undefined) setHousingAllowance(sm.housing);
-      if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-      if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
-        setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
-      }
-      setGosiDeduction(Number(sm.gosi1Pct || 0));
-      setEwaDeduction(Number(sm.ewaFees || 0));
-      setOtherDeduction(Number(sm.othersDeduction || 0));
-      setLoanDeduction(Number(sm.payrollDedLoan || 0));
-    } else {
-      setGosiDeduction(0);
-      setEwaDeduction(0);
-      setOtherDeduction(0);
-      setLoanDeduction(0);
-    }
+    fillSalaryFromProfile(emp.salary_matrix);
 
     // Reference number
     if (emp.code) {
@@ -1591,7 +1604,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
               {/* Emitting Corporate Entity Selector */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label htmlFor="issuing-cr" className="text-xs font-semibold text-slate-700">
                     Issuing Commercial Registration (CR)
                   </label>
                   {selectedCr.is_master && (
@@ -1601,8 +1614,9 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                   )}
                 </div>
                 <select
-                  value={selectedCrId}
-                  onChange={(e) => setSelectedCrId(e.target.value)}
+                  id="issuing-cr"
+                  value={selectedCr.id}
+                  onChange={(e) => setManualCr(registeredCrs.find(cr => cr.id === e.target.value) ?? null)}
                   className="w-full px-3.5 py-2.5 bg-slate-50/70 hover:bg-slate-50 focus:bg-white text-slate-900 border border-slate-200/90 rounded-xl text-xs font-semibold outline-none focus:border-slate-400 transition-all cursor-pointer"
                 >
                   {registeredCrs.map(c => {
@@ -1615,6 +1629,11 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                     );
                   })}
                 </select>
+                {recordedCr && !employeeCr && !manualCrMatch && (
+                  <p role="status" className="text-xs text-amber-800">
+                    The employee’s recorded CR ({recordedCr}) is unavailable. Select the issuing CR for this letter.
+                  </p>
+                )}
 
                 {/* Clean Entity Identity Summary Pill */}
                 <div className="px-3.5 py-2.5 bg-slate-50/60 border border-slate-200/60 rounded-xl flex items-center justify-between gap-3 text-xs">
@@ -1957,6 +1976,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                       type="button"
                       onClick={() => {
                         setSelectedEmployeeId(null);
+                        setIssuingCrSource(undefined);
+                        setManualCr(null);
                         setEmployeeSearchQuery('');
                         setEmployeeName('');
                         setCpr('');
@@ -1966,12 +1987,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                         setNhraLicense('');
                         setJoinDate('');
                         setEndDate('');
-                        setBasicSalary(0);
-                        setHousingAllowance(0);
-                        setTransportationAllowance(0);
-                        setIncentiveBonus(0);
-                        setIsManualTotal(false);
-                        setManualTotalSalary(0);
+                        fillSalaryFromProfile();
                       }}
                       className="text-slate-500 hover:text-slate-900 underline cursor-pointer font-medium"
                     >
