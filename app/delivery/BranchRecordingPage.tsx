@@ -178,7 +178,17 @@ const benefitPayTimeLabel = (order: DeliveryOrder) =>
     ? order.benefitPayReceivedTime.slice(0, 5)
     : null;
 const isBenefitPayPending = (order: DeliveryOrder) =>
-  isBenefitPayOrder(order) && !benefitPayTimeLabel(order) && order.paymentCollectionStatus !== 'paid';
+  isBenefitPayOrder(order) && !benefitPayTimeLabel(order) &&
+  !order.benefitPayAutoConfirmedAt && order.paymentCollectionStatus !== 'paid';
+const isBenefitPayAutoConfirmed = (order: DeliveryOrder) =>
+  isBenefitPayOrder(order) && Boolean(order.benefitPayAutoConfirmedAt) && !order.benefitPayReceivedTime;
+const benefitPayActionSize = 'inline-flex h-9 w-28 shrink-0 items-center justify-center gap-1 rounded-md border';
+const BenefitPayAutoConfirmedBadge = () => (
+  <span className={`${benefitPayActionSize} border-amber-200 bg-amber-50 px-1.5 text-[9px] font-bold leading-tight text-amber-900`}>
+    <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+    <span className="text-center">Auto Confirmed<br />Time Unknown</span>
+  </span>
+);
 const collectionDueLabel = (order: DeliveryOrder) =>
   `${isBenefitPayOrder(order) ? 'BP Due' : 'Cash due'} ${formatBhd(order.amountToCollectBhd)}`;
 const showBenefitPayRecordedPopup = (order: DeliveryOrder) => Swal.fire({
@@ -241,7 +251,7 @@ const canDeleteRecordedOrder = (order: DeliveryOrder) => {
 const editActionClass = 'inline-flex h-9 w-9 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100';
 const dangerActionClass = 'inline-flex h-9 w-9 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-700 shadow-sm transition hover:border-red-300 hover:bg-red-100';
 const reconcileActionClass = 'inline-flex h-9 w-28 shrink-0 items-center justify-center gap-1 rounded-xl border border-red-700 bg-red-700 px-2.5 text-[9px] font-black uppercase tracking-widest text-white shadow-sm transition hover:border-red-800 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50';
-const confirmBpActionClass = 'inline-flex h-9 w-28 shrink-0 items-center justify-center gap-1 rounded-md border border-red-700 bg-red-700 px-2.5 text-[9px] font-black uppercase tracking-widest text-white shadow-sm transition hover:border-red-800 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50';
+const confirmBpActionClass = `${benefitPayActionSize} border-red-700 bg-red-700 px-2.5 text-[9px] font-black uppercase tracking-widest text-white shadow-sm transition hover:border-red-800 hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50`;
 const reconciliationStatusClass = 'inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[9px] font-black uppercase tracking-widest shadow-sm';
 const benefitPayTraceIconClass = 'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100';
 const collectionPanelBaseClass = 'rounded-lg border p-2';
@@ -399,6 +409,11 @@ const PaymentSummary: React.FC<{
       {benefitPayTime && (
         <p className="mt-0.5 text-left text-[10px] font-normal leading-4 text-slate-500">
           Received <span className="font-bold tabular-nums text-slate-700">{benefitPayTime}</span>
+        </p>
+      )}
+      {isBenefitPayAutoConfirmed(order) && (
+        <p className="mt-0.5 text-left text-[10px] leading-4 text-slate-500">
+          Received <mark className="rounded-sm bg-lime-200 px-1 font-bold text-slate-900">Time Unknown</mark>
         </p>
       )}
       {secondaryDetailItems.length > 0 && (
@@ -674,7 +689,10 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
   const hasRequiredDriver = isBlockExemptPayment || keepingCurrentDriver || Boolean(selectedActiveDriver);
   const hasRequiredBlock = !requiresBlock
     || Boolean(selectedBlock && selectedBlock.blockNumber === blockInput.trim());
-  const hasRequiredBenefitPayTime = !shouldCaptureBenefitPayTime || TIME_24H_PATTERN.test(benefitPayReceivedTime);
+  const canKeepUnknownBenefitPayTime = Boolean(editingOrder?.benefitPayAutoConfirmedAt)
+    && paymentCollectionStatus === 'paid' && !benefitPayReceivedTime;
+  const hasRequiredBenefitPayTime = !shouldCaptureBenefitPayTime || canKeepUnknownBenefitPayTime
+    || TIME_24H_PATTERN.test(benefitPayReceivedTime);
   const hasValidPartialCollection = paymentCollectionStatus !== 'partial'
     || (Number.isFinite(amountReceivedNumber) && amountReceivedNumber > 0 && amountReceivedNumber < orderValueNumber);
   const hasValidDriverChange = paymentCollectionStatus !== 'collect_on_delivery'
@@ -1329,11 +1347,11 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       Swal.fire('Invalid driver change', 'Driver change must be zero or greater.', 'warning');
       return;
     }
-    if (shouldCaptureBenefitPayTime && !benefitPayReceivedTime) {
+    if (shouldCaptureBenefitPayTime && !benefitPayReceivedTime && !canKeepUnknownBenefitPayTime) {
       Swal.fire('BP received time required', 'Select the Benefit Pay received time, or switch Payment collection to On delivery if the customer will transfer later.', 'warning');
       return;
     }
-    if (shouldCaptureBenefitPayTime && !TIME_24H_PATTERN.test(benefitPayReceivedTime)) {
+    if (shouldCaptureBenefitPayTime && !hasRequiredBenefitPayTime) {
       Swal.fire('Invalid BP received time', 'Enter the Benefit Pay received time in 24-hour format, for example 09:30 or 17:45.', 'warning');
       return;
     }
@@ -1383,7 +1401,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
       paymentCollectionStatus: normalizedPaymentCollectionStatus,
       amountReceivedBhd: normalizedAmountReceivedInput,
       cashHandedToDriverBhd: normalizedCashHandedToDriverInput,
-      benefitPayReceivedTime: shouldCaptureBenefitPayTime ? benefitPayReceivedTime : null,
+      benefitPayReceivedTime: shouldCaptureBenefitPayTime ? benefitPayReceivedTime || null : null,
       driverPaymentNote: isBlockExemptPayment ? null : driverPaymentNote.trim() || null,
       pharmacistId,
       pharmacistName: pharmacists.find(p => p.id === pharmacistId)?.name || null,
@@ -2751,6 +2769,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                                 {reconcilingOrderIds.has(order.id) ? 'Saving' : 'Confirm BP'}
                               </button>
                             )}
+                            {isBenefitPayAutoConfirmed(order) && <BenefitPayAutoConfirmedBadge />}
                             {isFinalReconciliationPending(order) && !isBenefitPayPending(order) && (
                               <button
                                 onClick={() => handleReconcilePayment(order)}
@@ -2901,6 +2920,7 @@ export const BranchRecordingPage: React.FC<BranchRecordingPageProps> = ({
                           {reconcilingOrderIds.has(order.id) ? 'Saving' : 'Confirm BP'}
                         </button>
                       )}
+                      {isBenefitPayAutoConfirmed(order) && <BenefitPayAutoConfirmedBadge />}
                       {isFinalReconciliationPending(order) && !isBenefitPayPending(order) && (
                         <button
                           onClick={() => handleReconcilePayment(order)}

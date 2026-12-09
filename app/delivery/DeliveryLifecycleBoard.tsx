@@ -668,7 +668,7 @@ export const DeliveryLifecycleBoard: React.FC<DeliveryLifecycleBoardProps> = ({
 
   const handleOpenBenefitPayTrace = async (order: DeliveryOrder) => {
     if (!isBenefitPayOrder(order)) return;
-    if (!order.benefitPayReceivedTime) {
+    if (!order.benefitPayReceivedTime && !order.benefitPayAutoConfirmedAt) {
       await Swal.fire({
         title: 'Benefit Pay trace pending',
         text: 'Add or confirm the Benefit Pay received time first. The order will then appear automatically in Benefit Pay Recording & Traceability.',

@@ -210,6 +210,7 @@ export interface DeliveryOrder {
   amountToCollectBhd: number;
   cashHandedToDriverBhd: number;
   benefitPayReceivedTime?: string | null;
+  benefitPayAutoConfirmedAt?: string | null;
   driverPaymentNote?: string | null;
   driverPaymentCollectedAt?: string | null;
   driverPaymentCollectedAmountBhd: number;

@@ -52,6 +52,8 @@ const formatBhd = (value: number) => formatBhdAmount(value);
 const sourceLabel = (row: BenefitPayTransfer) =>
   row.source === 'delivery' ? `Delivery ${row.deliveryOrderNumber || ''}`.trim() : 'In-store';
 
+export const isBenefitPayTimeUnknown = (row: BenefitPayTransfer) => row.source === 'delivery' && !row.transferTime;
+
 const branchLabel = (row: BenefitPayTransfer) =>
   [row.branchCode, row.branchName].filter(Boolean).join(' - ') || 'Unknown branch';
 
@@ -219,23 +221,29 @@ const addLedgerSheet = (
       row.serialNumber,
       displayDate(row.transferDate),
       ...visibleTransferTypes.map(type => row.transferType === type ? truncateBhd(row.valueBhd) : ''),
-      row.transferTime,
+      isBenefitPayTimeUnknown(row) ? 'Unknown' : row.transferTime,
       row.pharmacistName || '',
       sourceLabel(row)
     ]);
-    sheetRow.eachCell(cell => {
+    const timeUnknown = isBenefitPayTimeUnknown(row);
+    sheetRow.eachCell({ includeEmpty: true }, cell => {
       cell.border = {
         bottom: { style: 'thin', color: { argb: 'FF111827' } },
         left: { style: 'thin', color: { argb: 'FF111827' } },
         right: { style: 'thin', color: { argb: 'FF111827' } }
       };
       cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      if (timeUnknown) {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF3E8FF' } };
+      }
     });
-    sheetRow.getCell(options.includeBranch ? 4 : 3).fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' }
-    };
+    if (!timeUnknown) {
+      sheetRow.getCell(options.includeBranch ? 4 : 3).fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFFFFF00' }
+      };
+    }
   });
 
   sheet.addRow([]);
@@ -439,12 +447,12 @@ export const printBenefitPayReport = (
   const columnCount = 6 + visibleTransferTypes.length;
   const bodyRows = sorted
     .map((row, index) => `
-      <tr>
+      <tr${isBenefitPayTimeUnknown(row) ? ' class="bp-auto-confirmed"' : ''}>
         <td>${index + 1}</td>
         <td>${escapeHtml(row.serialNumber)}</td>
         <td>${escapeHtml(displayDate(row.transferDate))}</td>
         ${visibleTransferTypes.map(type => `<td>${row.transferType === type ? escapeHtml(formatBhd(row.valueBhd)) : ''}</td>`).join('')}
-        <td>${escapeHtml(row.transferTime)}</td>
+        <td>${escapeHtml(isBenefitPayTimeUnknown(row) ? 'Unknown' : row.transferTime)}</td>
         <td>${escapeHtml(row.pharmacistName || '')}</td>
         <td>${escapeHtml(sourceLabel(row))}</td>
       </tr>
@@ -467,6 +475,7 @@ export const printBenefitPayReport = (
           th { background: #0f172a; color: #fff; font-size: 8px; letter-spacing: 0.08em; }
           th, td { border: 1px solid #111827; padding: 7px; text-align: center; vertical-align: top; }
           td:nth-child(3) { background: #ffff00; }
+          tr.bp-auto-confirmed td { background: #f3e8ff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
           tfoot td { background: #e2e8f0; font-weight: 900; }
           @page { size: landscape; margin: 12mm; }
         </style>

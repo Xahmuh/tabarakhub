@@ -315,6 +315,7 @@ const toOrder = (row: any): DeliveryOrder => ({
   amountToCollectBhd: Number(row.amount_to_collect_bhd || 0),
   cashHandedToDriverBhd: Number(row.cash_handed_to_driver_bhd || 0),
   benefitPayReceivedTime: row.benefit_pay_received_time || null,
+  benefitPayAutoConfirmedAt: row.benefit_pay_auto_confirmed_at || null,
   driverPaymentNote: row.driver_payment_note || null,
   driverPaymentCollectedAt: row.driver_payment_collected_at || null,
   driverPaymentCollectedAmountBhd: Number(row.driver_payment_collected_amount_bhd || 0),

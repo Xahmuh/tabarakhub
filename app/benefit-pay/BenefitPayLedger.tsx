@@ -38,6 +38,7 @@ import {
   benefitPayConsolidatedExportFileName,
   BenefitPayExportSortMode,
   exportBenefitPayToExcel,
+  isBenefitPayTimeUnknown,
   printBenefitPayReport
 } from './exports';
 
@@ -1063,7 +1064,7 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                     const canOpenDeliveryOrder = row.source === 'delivery' && row.deliveryOrderId && onOpenDeliveryOrder;
 
                     return (
-                    <tr key={row.id} className={`hover:bg-slate-50/50 ${isHighlightedTransfer ? 'bg-brand/5 ring-2 ring-inset ring-brand/20' : ''}`}>
+                    <tr key={row.id} className={`${isBenefitPayTimeUnknown(row) ? 'bg-violet-50 hover:bg-violet-100/60' : isHighlightedTransfer ? 'bg-brand/5 hover:bg-slate-50/50' : 'hover:bg-slate-50/50'} ${isHighlightedTransfer ? 'ring-2 ring-inset ring-brand/20' : ''}`}>
                       <td className="py-2 pr-3 text-xs font-bold text-slate-500">
                         <span className="block break-words font-black text-brand">{row.serialNumber}</span>
                         <span className="block">{formatTransferDate(row.transferDate)}</span>
@@ -1077,7 +1078,7 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                       <td className="py-2 pr-3 text-right font-black text-slate-950 tabular-nums">{formatBhdAmount(row.valueBhd)}</td>
                       <td className="py-2 pr-3 text-xs font-bold text-slate-500">
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5 text-slate-300" /> {row.transferTime}
+                          <Clock className="h-3.5 w-3.5 text-slate-300" /> {isBenefitPayTimeUnknown(row) ? 'Unknown' : row.transferTime}
                         </span>
                       </td>
                       <td className="py-2 pr-3 text-xs font-bold text-slate-500">{row.pharmacistName || '-'}</td>
@@ -1141,11 +1142,11 @@ export const BenefitPayLedger: React.FC<BenefitPayLedgerProps> = ({
                 const canOpenDeliveryOrder = row.source === 'delivery' && row.deliveryOrderId && onOpenDeliveryOrder;
 
                 return (
-                <div key={row.id} className={`rounded-lg border bg-white p-3 ${isHighlightedTransfer ? 'border-brand/30 ring-2 ring-brand/20' : 'border-slate-200'}`}>
+                <div key={row.id} className={`rounded-lg border p-3 ${isBenefitPayTimeUnknown(row) ? 'bg-violet-50' : 'bg-white'} ${isHighlightedTransfer ? 'border-brand/30 ring-2 ring-brand/20' : 'border-slate-200'}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-black text-brand">{row.serialNumber}</p>
-                      <p className="mt-0.5 text-[11px] font-bold text-slate-400">{formatTransferDate(row.transferDate)} / {row.transferTime}</p>
+                      <p className="mt-0.5 text-[11px] font-bold text-slate-400">{formatTransferDate(row.transferDate)} / {isBenefitPayTimeUnknown(row) ? 'Time – Unknown' : row.transferTime}</p>
                     </div>
                     <span className={`rounded-md border px-2 py-0.5 text-[10px] font-black ${transferTypeClass(row.transferType)}`}>
                       {row.transferType}
