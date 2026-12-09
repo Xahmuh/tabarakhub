@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { HRRequest } from '../../types';
 import {
@@ -137,12 +137,18 @@ export const HRRequestsSection: React.FC<HRRequestsSectionProps> = ({ onOpenInLe
     const [expandedRow, setExpandedRow] = useState<string | null>(null);
     const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
     const [isReconcilingLeaves, setIsReconcilingLeaves] = useState<boolean>(false);
+    const pdfExportInProgress = useRef(false);
+    const [pdfDownloads, setPdfDownloads] = useState<{ title: string; filename: string; url: string }[]>([]);
 
     const registeredCrs = useMemo(() => getAdminRegisteredCrs(), []);
 
     useEffect(() => {
         loadRequests();
     }, []);
+
+    useEffect(() => () => {
+        pdfDownloads.forEach(file => URL.revokeObjectURL(file.url));
+    }, [pdfDownloads]);
 
     const loadRequests = async () => {
         setIsLoading(true);
@@ -210,7 +216,43 @@ export const HRRequestsSection: React.FC<HRRequestsSectionProps> = ({ onOpenInLe
         await handleDownloadOfficialLetterDocx(request, 'ar');
     };
 
+    const downloadEnglishPdfs = async (request: HRRequest) => {
+        if (pdfExportInProgress.current) return;
+        pdfExportInProgress.current = true;
+        setPdfDownloads([]);
+        setNotice(null);
+        try {
+            const { createEnglishHrRequestPdfs } = await import('../lib/hrRequestPdf');
+            const { cr } = mapRequestToHrLetterData(request, registeredCrs, 'en');
+            const files = await createEnglishHrRequestPdfs(request, cr);
+            const downloads = files.map(({ title, filename, blob }) => ({
+                title, filename, url: URL.createObjectURL(blob)
+            }));
+            setPdfDownloads(downloads);
+            for (const file of downloads) {
+                const anchor = document.createElement('a');
+                anchor.href = file.url;
+                anchor.download = file.filename;
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+            }
+        } catch (error) {
+            setNotice({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'Could not generate the requested PDF files.'
+            });
+        } finally {
+            pdfExportInProgress.current = false;
+        }
+    };
+
     const generatePdfDocument = (request: HRRequest, lang: 'ar' | 'en' = 'ar') => {
+        if (lang === 'en' && getNormalizedType(request) === 'Document') {
+            void downloadEnglishPdfs(request);
+            return;
+        }
+
         const isAr = lang === 'ar';
         let cr: any = null;
         if (typeof window !== 'undefined') {
@@ -347,60 +389,6 @@ export const HRRequestsSection: React.FC<HRRequestsSectionProps> = ({ onOpenInLe
                     </p>
                     <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 28px;">
                         This document serves as an official confirmation of the approved vacation schedule.
-                    </p>
-                    <p style="font-size: 14px; color: #1e293b;">Sincerely,</p>
-                `;
-            } else if (isExperienceCert) {
-                certTitle = 'OFFICIAL EXPERIENCE CERTIFICATE';
-                bodyHtml = `
-                    <p style="font-size: 14px; margin-bottom: 22px;"><strong>To Whom It May Concern,</strong></p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        This is to certify that ${b(employeeName)}, a ${b(resolvedNationality)} national with CPR No ( ${b(request.cpr)} ) and Passport No ( ${b(passportNo)} ), employed as ${b(resolvedJobTitle)}${request.license ? ` (NHRA License No.: ${b(licenseNo)})` : ''}, has been employed at ${b(crEn)}${pharmacyLicense ? `, Licensed Pharmacy (License No: ${b(pharmacyLicense)})` : ''}, with CR No ( ${b(crNumber)} ), since ${b(joinDate)} and is currently still in active service.
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 28px;">
-                        This certificate is issued upon the employee request for official submission to the National Health Regulatory Authority (NHRA), wishing them continued professional success.
-                    </p>
-                    <p style="font-size: 14px; color: #1e293b;">Sincerely,</p>
-                `;
-            } else if (isEmploymentCert) {
-                certTitle = 'CERTIFICATE OF ACTIVE EMPLOYMENT';
-                bodyHtml = `
-                    <p style="font-size: 14px; margin-bottom: 22px;"><strong>To Whom It May Concern,</strong></p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        This is to certify that ${b(employeeName)}, a ${b(resolvedNationality)} national with CPR No ( ${b(request.cpr)} ) and Passport No ( ${b(passportNo)} ), employed as ${b(resolvedJobTitle)}${request.license ? ` (NHRA License No.: ${b(licenseNo)})` : ''}, has been employed at ${b(crEn)}, with CR No ( ${b(crNumber)} ), since ${b(joinDate)} and continues to be in active service under a valid employment contract.
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 28px;">
-                        This certificate is issued upon the employee's request and without liability on the company.
-                    </p>
-                    <p style="font-size: 14px; color: #1e293b;">Sincerely,</p>
-                `;
-            } else if (isSalaryCert) {
-                certTitle = 'SALARY DETAILS CERTIFICATE';
-                bodyHtml = `
-                    <p style="font-size: 14px; margin-bottom: 22px;"><strong>To Whom It May Concern,</strong></p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        This is to certify that ${b(employeeName)}, a ${b(resolvedNationality)} national with CPR No ( ${b(request.cpr)} ) and Passport No ( ${b(passportNo)} ), is currently employed as ${b(resolvedJobTitle)} at ${b(crEn + ' - CR No. ' + crNumber)}.
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        The employee has been with us since ${b(joinDate)} and receives a total monthly salary of ${b((request.salary || '270.000') + ' BHD')}, inclusive of all allowances.
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 28px;">
-                        This certificate is issued upon the employee's request for official purposes without liability on the employer.
-                    </p>
-                    <p style="font-size: 14px; color: #1e293b;">Sincerely,</p>
-                `;
-            } else {
-                certTitle = 'TO WHOM IT MAY CONCERN';
-                bodyHtml = `
-                    <p style="font-size: 14px; margin-bottom: 22px;"><strong>To Whom It May Concern,</strong></p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        This is to certify that ${b(employeeName)}, a ${b(resolvedNationality)} national holding CPR Number ${b(request.cpr)}, is an active employee at ${b(crEn)} serving as ${b(resolvedJobTitle)}.
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 18px;">
-                        This letter is issued upon the request of the employee for: <em>${cleanBilingualString(request.docReason, 'en') || 'General administrative purposes.'}</em>
-                    </p>
-                    <p style="line-height: 2.0; font-size: 14px; text-align: justify; color: #1e293b; margin-bottom: 28px;">
-                        <strong>Requested Document Type:</strong> ${b((request.docTypes || []).join(', ') || 'Official Document')}
                     </p>
                     <p style="font-size: 14px; color: #1e293b;">Sincerely,</p>
                 `;
@@ -619,6 +607,20 @@ export const HRRequestsSection: React.FC<HRRequestsSectionProps> = ({ onOpenInLe
 
     return (
         <div className="space-y-5 animate-in fade-in duration-500">
+            {pdfDownloads.length > 0 && (
+                <section className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800" aria-label="Prepared English PDF files">
+                    <p role="status" className="font-bold">{pdfDownloads.length} {pdfDownloads.length === 1 ? 'PDF' : 'PDFs'} ready</p>
+                    {pdfDownloads.map(file => (
+                        <a key={file.filename} href={file.url} download={file.filename} className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-1 font-semibold hover:bg-emerald-100">
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            {file.title}
+                        </a>
+                    ))}
+                    <button type="button" onClick={() => setPdfDownloads([])} className="ml-auto rounded p-1 hover:bg-emerald-100" aria-label="Dismiss PDF downloads">
+                        <XCircle className="h-4 w-4" />
+                    </button>
+                </section>
+            )}
             {notice && (
                 <div className={`flex items-start justify-between gap-4 rounded-lg border p-4 text-sm font-bold ${notice.type === 'success' ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-red-100 bg-red-50 text-red-700'}`}>
                     <span>{notice.message}</span>

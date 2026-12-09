@@ -349,11 +349,12 @@ export async function renderLetterHeadPages({ company, header, showAddressFooter
 export async function createLetterHeadPdf(
   companyName: string,
   { pageImages, marks, dateTop }: Awaited<ReturnType<typeof renderLetterHeadPages>>,
-  positions: PageMarkPositions
+  positions: PageMarkPositions,
+  title = `Letter Head - ${companyName}`
 ) {
   const { Document, Page, Image, pdf } = await import('@react-pdf/renderer');
   return pdf(
-    <Document title={`Letter Head - ${companyName}`}>
+    <Document title={title}>
       {pageImages.map((src, index) => (
         <Page key={index} size={[width, height]} wrap={false}>
           <Image src={src} style={{ width, height }} />
