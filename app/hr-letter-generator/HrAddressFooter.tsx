@@ -1,12 +1,10 @@
 import { MapPin } from 'lucide-react';
-import type { Ref } from 'react';
 
-export function HrAddressFooter({ address, elementRef }: { address: string; elementRef?: Ref<HTMLParagraphElement> }) {
+export function HrAddressFooter({ address }: { address: string }) {
   if (!address) return null;
 
   return (
     <p
-      ref={elementRef}
       dir="ltr"
       style={{
         display: 'flex',

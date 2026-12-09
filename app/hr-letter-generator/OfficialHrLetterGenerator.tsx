@@ -1416,6 +1416,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         gender={letterGender}
         signatoryName={signatoryName}
         signatoryRole={isAr ? signatoryRoleAr : signatoryRoleEn}
+        includeDigitalMarks={!withoutSealAndSignature}
         onBack={() => setLetterType('experience_certificate')}
         onSelectEmployee={handleSelectEmployee}
         onLanguageChange={handleLetterLanguageSwitch}
