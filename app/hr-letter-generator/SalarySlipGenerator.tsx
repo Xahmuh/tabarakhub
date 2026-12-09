@@ -154,7 +154,10 @@ export const SalarySlipGenerator: React.FC<SalarySlipGeneratorProps> = ({
         .stamp{margin-inline-start:auto}
         .period-field{display:flex;flex-direction:column;gap:3px}
         .period-field small{font-size:8px;font-weight:600;color:#555}
-        @media print{.page{width:100%;height:calc(100vh - 2mm)}}
+        @media print{
+          body > :not(.page){display:none!important}
+          .page{width:100%;height:calc(100vh - 2mm)}
+        }
       </style></head><body>${page}<script>window.onload=function(){setTimeout(function(){window.print()},600)};</script></body></html>`);
     printWindow.document.close();
   };
