@@ -1,4 +1,3 @@
-import { salaryTotals, variableSalaryKeys } from '../../services/employeeSalaryTotals';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Printer,
@@ -39,11 +38,20 @@ import {
   HrLetterType,
   HrLetterData,
   generateHrLetterDocxBlob,
+  formatServiceEnd,
   resolveNationality,
   resolveJobTitle,
   cleanBilingualString
 } from '../lib/hrLetterDocxGenerator';
 import { workforceService, Employee } from '../../services/workforceService';
+import { SalarySlipGenerator } from './SalarySlipGenerator';
+
+const getRecordedNhraLicense = (employee?: Employee): string => {
+  const license = employee?.salary_matrix?.nhraLicenseNo?.trim() || '';
+  if (!license) return '';
+  const generatedFallback = employee?.code ? `NHRA-PH-${employee.code}`.toUpperCase() : '';
+  return generatedFallback && license.toUpperCase() === generatedFallback ? '' : license;
+};
 
 const FALLBACK_EMPLOYEES: Employee[] = [
   {
@@ -67,7 +75,6 @@ const FALLBACK_EMPLOYEES: Employee[] = [
       expatPp: 'A29381726',
       expatCpr: '910284712',
       nationality: 'Egyptian / مصري',
-      nhraLicenseNo: 'NHRA/PH/2021/3941',
       gender: 'Male'
     }
   },
@@ -92,7 +99,6 @@ const FALLBACK_EMPLOYEES: Employee[] = [
       expatPp: 'A98213456',
       expatCpr: '890412354',
       nationality: 'Egyptian / مصري',
-      nhraLicenseNo: '32000185',
       gender: 'Male'
     }
   },
@@ -117,7 +123,6 @@ const FALLBACK_EMPLOYEES: Employee[] = [
       expatPp: 'B10293847',
       expatCpr: '950819283',
       nationality: 'Bahraini / بحريني',
-      nhraLicenseNo: 'NHRA/AP/2023/1029',
       gender: 'Female'
     }
   },
@@ -142,7 +147,6 @@ const FALLBACK_EMPLOYEES: Employee[] = [
       expatPp: 'A38472910',
       expatCpr: '920318491',
       nationality: 'Egyptian / مصري',
-      nhraLicenseNo: 'NHRA/PH/2022/4102',
       gender: 'Male'
     }
   },
@@ -283,6 +287,18 @@ export const DOCUMENT_TYPE_OPTIONS: DocumentTypeOption[] = [
     subEn: 'Salary Details & Bank Confirmation',
     subAr: 'بيان مفردات الراتب الشهري المعتمد ورقم الآيبان',
     icon: Banknote,
+    tone: 'red',
+    tagColor: 'bg-red-50 text-red-600 border border-red-200'
+  },
+  {
+    id: 'salary_slip',
+    labelEn: 'Salary Slip',
+    labelAr: 'قسيمة راتب',
+    hintEn: 'Payroll',
+    hintAr: 'الرواتب',
+    subEn: 'Monthly Salary Slip',
+    subAr: 'قسيمة راتب شهرية بمفردات الراتب والاستقطاعات',
+    icon: CreditCard,
     tone: 'red',
     tagColor: 'bg-red-50 text-red-600 border border-red-200'
   },
@@ -436,7 +452,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
     const initGen = (initialEmployee?.gender || initialEmployee?.salary_matrix?.gender) && String(initialEmployee?.gender || initialEmployee?.salary_matrix?.gender).toLowerCase().includes('female') ? 'female' : 'male';
     return resolveJobTitle(derivedTitle, initL, prefix, initGen);
   });
-  const [nhraLicense, setNhraLicense] = useState<string>(initialEmployee?.salary_matrix?.nhraLicenseNo || '');
+  const [nhraLicense, setNhraLicense] = useState<string>(getRecordedNhraLicense(initialEmployee));
 
   // Letter Document Output Language Switcher (Affects generated A4 letter only)
   const handleLetterLanguageSwitch = (newLang: 'ar' | 'en') => {
@@ -460,14 +476,22 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   // Dates
   const [joinDate, setJoinDate] = useState<string>(initialEmployee?.created_at?.split('T')[0] || '');
   const [endDate, setEndDate] = useState<string>('');
+  const [experienceToDate, setExperienceToDate] = useState(false);
+  const [employmentToDate, setEmploymentToDate] = useState(true);
 
   // Financial Matrix Breakdown (BHD - 3 Decimal Places)
   const [basicSalary, setBasicSalary] = useState<number>(initialEmployee?.salary_matrix?.basicSalary ?? 0);
   const [housingAllowance, setHousingAllowance] = useState<number>(initialEmployee?.salary_matrix?.housing ?? 0);
   const [transportationAllowance, setTransportationAllowance] = useState<number>(initialEmployee?.salary_matrix?.transportation ?? 0);
   const [incentiveBonus, setIncentiveBonus] = useState<number>(
-    salaryTotals(initialEmployee?.salary_matrix ?? {}).totalVariable
+    initialEmployee?.salary_matrix?.jobResponsibilityBonus ??
+    initialEmployee?.salary_matrix?.longShiftIncentive ??
+    0
   );
+  const [gosiDeduction, setGosiDeduction] = useState<number>(initialEmployee?.salary_matrix?.gosi1Pct ?? 0);
+  const [ewaDeduction, setEwaDeduction] = useState<number>(initialEmployee?.salary_matrix?.ewaFees ?? 0);
+  const [otherDeduction, setOtherDeduction] = useState<number>(initialEmployee?.salary_matrix?.othersDeduction ?? 0);
+  const [loanDeduction, setLoanDeduction] = useState<number>(initialEmployee?.salary_matrix?.payrollDedLoan ?? 0);
   const [isManualTotal, setIsManualTotal] = useState<boolean>(false);
   const [manualTotalSalary, setManualTotalSalary] = useState<number>(0);
 
@@ -476,10 +500,18 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
   }, [basicSalary, housingAllowance, transportationAllowance, incentiveBonus]);
 
   const effectiveTotalSalary = isManualTotal ? manualTotalSalary : calculatedTotalSalary;
+  const totalSalaryDeductions = Number((gosiDeduction + ewaDeduction + otherDeduction + loanDeduction).toFixed(3));
+  const netSalaryAfterDeductions = Number((effectiveTotalSalary - totalSalaryDeductions).toFixed(3));
+  const activeSalaryDeductions = [
+    { label: isAr ? 'التأمينات الاجتماعية' : 'GOSI / SIO', amount: gosiDeduction },
+    { label: isAr ? 'رسوم الكهرباء والماء' : 'EWA Fees', amount: ewaDeduction },
+    { label: isAr ? 'استقطاعات أخرى' : 'Other Deductions', amount: otherDeduction },
+    { label: isAr ? 'خصم القرض' : 'Loan Deduction', amount: loanDeduction }
+  ].filter(item => item.amount > 0);
 
   // Contextual Destination & Bank Fields
-  const [bankName, setBankName] = useState<string>('National Bank of Bahrain (NBB) / بنك البحرين الوطني');
-  const [iban, setIban] = useState<string>('BH29NBOB00000012345678');
+  const [bankName, setBankName] = useState<string>(initialEmployee?.salary_matrix?.bankName || '');
+  const [iban, setIban] = useState<string>(initialEmployee?.salary_matrix?.iban || '');
   const [destinationName, setDestinationName] = useState<string>('Embassy of France in Bahrain / سفارة فرنسا');
   const [newCompanyName, setNewCompanyName] = useState<string>('Gulf Health Solutions W.L.L / شركة حلول الخليج الصحية');
   const [customNotes, setCustomNotes] = useState<string>('');
@@ -589,6 +621,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         const dt = initialEmployee.docTypes.join(' ').toLowerCase();
         if (dt.includes('experience')) setLetterType('experience_certificate');
         else if (dt.includes('employment')) setLetterType('active_employment');
+        else if (dt.includes('salary slip')) setLetterType('salary_slip');
         else if (dt.includes('salary')) setLetterType('bank_salary_iban');
         else if (dt.includes('noc')) setLetterType('noc_transfer');
         else if (dt.includes('bank')) setLetterType('bank_salary_undertaking');
@@ -619,8 +652,8 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
         if (sm.housing !== undefined) setHousingAllowance(sm.housing);
         if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-        if (variableSalaryKeys.some(key => sm[key] !== undefined)) {
-          setIncentiveBonus(salaryTotals(sm).totalVariable);
+        if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
+          setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
         }
         if (sm.totalSalary !== undefined) {
           setIsManualTotal(true);
@@ -648,7 +681,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
 
   // Check if salary breakdown is mandatory for current type
   const isSalaryRequired = useMemo(() => {
-    return ['embassy_salary', 'bank_salary_iban', 'bank_salary_undertaking'].includes(letterType);
+    return ['embassy_salary', 'bank_salary_iban', 'bank_salary_undertaking', 'salary_slip'].includes(letterType);
   }, [letterType]);
 
   // Workforce Database State & Quick Employee Selection
@@ -806,11 +839,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         setJobTitle(isAr ? (detectedGen === 'female' ? 'صيدلانية' : 'صيدلي') : 'Licensed Pharmacist');
       }
 
-      if (emp.salary_matrix?.nhraLicenseNo) {
-        setNhraLicense(emp.salary_matrix.nhraLicenseNo);
-      } else {
-        setNhraLicense('');
-      }
+      setNhraLicense(getRecordedNhraLicense(emp));
     } else if (isDriver) {
       setJobTitle(isAr ? (detectedGen === 'female' ? 'سائقة خدمات وتوصيل أدوية' : 'سائق خدمات وتوصيل أدوية') : 'Logistics & Pharmacy Delivery Driver');
       setNhraLicense('');
@@ -847,14 +876,25 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
     }
 
     // Salary matrix autofill
+    setBankName(emp.salary_matrix?.bankName || '');
+    setIban(emp.salary_matrix?.iban || '');
     if (emp.salary_matrix) {
       const sm = emp.salary_matrix;
       if (sm.basicSalary !== undefined) setBasicSalary(sm.basicSalary);
       if (sm.housing !== undefined) setHousingAllowance(sm.housing);
       if (sm.transportation !== undefined) setTransportationAllowance(sm.transportation);
-      if (variableSalaryKeys.some(key => sm[key] !== undefined)) {
-        setIncentiveBonus(salaryTotals(sm).totalVariable);
+      if (sm.jobResponsibilityBonus !== undefined || sm.longShiftIncentive !== undefined) {
+        setIncentiveBonus((sm.jobResponsibilityBonus || 0) + (sm.longShiftIncentive || 0));
       }
+      setGosiDeduction(Number(sm.gosi1Pct || 0));
+      setEwaDeduction(Number(sm.ewaFees || 0));
+      setOtherDeduction(Number(sm.othersDeduction || 0));
+      setLoanDeduction(Number(sm.payrollDedLoan || 0));
+    } else {
+      setGosiDeduction(0);
+      setEwaDeduction(0);
+      setOtherDeduction(0);
+      setLoanDeduction(0);
     }
 
     // Reference number
@@ -870,41 +910,47 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
 
   // Letter Titles & Subjects Mapping
   const letterTitles = {
+    salary_slip: {
+      ar: 'قسيمة راتب',
+      en: 'SALARY SLIP',
+      subAr: '',
+      subEn: ''
+    },
     noc_transfer: {
-      ar: 'شهادة عدم ممانعة لنقل الكفالة والخدمات (NOC)',
-      en: 'NO OBJECTION CERTIFICATE FOR SPONSORSHIP TRANSFER (NOC)',
-      subAr: 'خطاب رسمي لعدم ممانعة الانتقال والالتحاق بشركة أخرى',
-      subEn: 'Official Transfer & Sponsorship Clearance Certificate'
+      ar: 'شهادة عدم ممانعة (NOC)',
+      en: 'NO OBJECTION CERTIFICATE (NOC)',
+      subAr: '',
+      subEn: ''
     },
     experience_certificate: {
-      ar: 'شهادة خبرة وخدمة وظيفية رسمية',
-      en: 'OFFICIAL CERTIFICATE OF SERVICE & EXPERIENCE',
-      subAr: 'بيان الخبرة والكفاءة والسيرة المهنية للموظف',
-      subEn: 'Professional Service Record & Performance Certificate'
+      ar: 'شهادة خبرة',
+      en: 'EXPERIENCE CERTIFICATE',
+      subAr: '',
+      subEn: ''
     },
     active_employment: {
       ar: 'شهادة إثبات عمل',
-      en: 'CERTIFICATE OF ACTIVE EMPLOYMENT',
-      subAr: 'إفادة رسمية بالاستمرار على رأس العمل لمن يهمه الأمر',
-      subEn: 'Official Confirmation of Current Active Employment'
+      en: 'EMPLOYMENT CERTIFICATE',
+      subAr: '',
+      subEn: ''
     },
     embassy_salary: {
-      ar: 'شهادة تعريف عمل وراتب موجهة للسفارات',
-      en: 'EMPLOYMENT & SALARY CERTIFICATE FOR EMBASSY',
-      subAr: 'مستند رسمي لطلبات التأشيرات والشنغن والسفارات',
-      subEn: 'Official Verification Letter for Visa & Embassy Purposes'
+      ar: 'خطاب السفارة',
+      en: 'EMBASSY LETTER',
+      subAr: '',
+      subEn: ''
     },
     bank_salary_iban: {
-      ar: 'شهادة تفاصيل الراتب واعتماد الحساب البنكي',
-      en: 'SALARY DETAILS & BANK ACCOUNT CONFIRMATION',
-      subAr: 'بيان مفردات الراتب الشهري المعتمد ورقم الآيبان',
-      subEn: 'Monthly Salary Breakdown & IBAN Verification Letter'
+      ar: 'شهادة راتب',
+      en: 'SALARY CERTIFICATE',
+      subAr: '',
+      subEn: ''
     },
     bank_salary_undertaking: {
-      ar: 'خطاب تعهد وتثبيت تحويل راتب لقرض بنكي',
-      en: 'IRREVOCABLE SALARY TRANSFER UNDERTAKING TO BANK',
-      subAr: 'تعهد والتزام مصرفي غير قابل للإلغاء لمنح التمويل والقروض',
-      subEn: 'Official Irrevocable Undertaking for Bank Loan & Facilities'
+      ar: 'خطاب بنكي',
+      en: 'BANK LETTER',
+      subAr: '',
+      subEn: ''
     }
   };
 
@@ -939,17 +985,26 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
     return customAddressee.trim() ? customAddressee.trim() : defaultAddresseeHeader;
   }, [customAddressee, defaultAddresseeHeader]);
 
+  const hasServiceEnd = letterType === 'experience_certificate' || letterType === 'active_employment';
+  const serviceToDate = letterType === 'active_employment' ? employmentToDate : experienceToDate;
+  const endedEmployment = letterType === 'active_employment' && !employmentToDate;
+  const serviceEnd = formatServiceEnd(lang, endDate, serviceToDate);
+
   // Preamble logic
   const holderWordAr = isFemale ? 'حاملة' : 'حامل';
-  const workWordAr = isFemale ? 'تعمل لدينا' : 'يعمل لدينا';
+  const workWordAr = endedEmployment
+    ? (isFemale ? 'عملت لدينا' : 'عمل لدينا')
+    : (isFemale ? 'تعمل لدينا' : 'يعمل لدينا');
 
-  const arPreamble = `تشهد شركة ${selectedCr.cr_name_ar} (سجل تجاري رقم: ${selectedCr.cr_number}) بأن ${employeeName}، ${resolvedNationality} الجنسية، ${holderWordAr} بطاقة هوية رقم (${cpr}) وجواز سفر رقم (${passport})، ${workWordAr} بوظيفة (${resolvedJobTitle})${nhraLicense ? `، وترخيص مزاولة المهنة من الهيئة الوطنية لتنظيم المهن والخدمات الصحية (NHRA) رقم: (${nhraLicense})` : ''} اعتباراً من تاريخ ${joinDate}`;
+  const arPreamble = `تشهد شركة ${selectedCr.cr_name_ar} (سجل تجاري رقم: ${selectedCr.cr_number}) بأن ${employeeName}، ${resolvedNationality} الجنسية، ${holderWordAr} بطاقة هوية رقم (${cpr}) وجواز سفر رقم (${passport})، ${workWordAr} بوظيفة (${resolvedJobTitle})${nhraLicense ? `، وترخيص مزاولة المهنة من الهيئة الوطنية لتنظيم المهن والخدمات الصحية (NHRA) رقم: (${nhraLicense})` : ''} ${endedEmployment ? "من تاريخ" : "اعتباراً من تاريخ"} ${joinDate}`;
 
-  const enPreamble = `This is to certify that ${employeeName},  ${resolvedNationality} national holding CPR No. ${cpr} and Passport No. ${passport}, is employed with ${selectedCr.cr_name} (CR No: ${selectedCr.cr_number}) as ${resolvedJobTitle}${nhraLicense ? `, licensed by NHRA under License No: (${nhraLicense})` : ''} since ${joinDate}`;
+  const enPreamble = `This is to certify that ${employeeName},  ${resolvedNationality} national holding CPR No. ${cpr} and Passport No. ${passport}, ${endedEmployment ? "was" : "is"} employed with ${selectedCr.cr_name} (CR No: ${selectedCr.cr_number}) as ${resolvedJobTitle}${nhraLicense ? `, licensed by NHRA under License No: (${nhraLicense})` : ''} ${endedEmployment ? "from" : "since"} ${joinDate}`;
 
   // Generated Body Clauses
   const letterBodyContent = useMemo(() => {
     switch (letterType) {
+      case 'salary_slip':
+        return '';
       case 'noc_transfer':
         return isAr
           ? `${arPreamble}... وتفيد الشركة بأنه لا مانع لدينا من نقل ${isFemale ? 'كفالتها/إقامتها والتحاقها' : 'كفالته/إقامته والتحاقه'} بالعمل لدى شركة ${resolvedNewCompany || '[اسم الشركة الجديدة]'}، دون أي التزام أو مسؤولية قانونية أو مالية تترتب على شركتنا تجاه الغير، وتم إصدار هذه الشهادة بناءً على ${isFemale ? 'طلبها' : 'طلبه'}.`
@@ -957,10 +1012,15 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
 
       case 'experience_certificate':
         return isAr
-          ? `تشهد إدارة شركة ${selectedCr.cr_name_ar} (سجل تجاري رقم: ${selectedCr.cr_number}) بأن ${employeeName}، ${resolvedNationality} الجنسية، ${isFemale ? 'حاملة' : 'حامل'} بطاقة هوية رقم (${cpr}) وجواز سفر رقم (${passport})${nhraLicense ? `، ترخيص نهرا رقم (${nhraLicense})` : ''}، قد اكتسب${isFemale ? 'ت' : ''} خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${joinDate} حتى ${endDate || '[تاريخ انتهاء الخدمة]'}. وخلال فترة عمل${isFemale ? 'ها أظهرت' : 'ه أظهر'} كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إلي${isFemale ? 'ها، وكانت حسنة' : 'ه، وكان حسن'} السيرة والسلوك. قُدمت له${isFemale ? 'ا' : ''} هذه الشهادة بناءً على طلب${isFemale ? 'ها' : 'ه'} مع تمنياتنا له${isFemale ? 'ا' : ''} بمزيد من التوفيق والنجاح المهني.`
-          : `This is to certify that ${employeeName},  ${resolvedNationality} national holding CPR No. ${cpr} and Passport No. ${passport}${nhraLicense ? `, NHRA License No: ${nhraLicense}` : ''}, has acquired professional work experience with ${selectedCr.cr_name} (CR No: ${selectedCr.cr_number}) serving as ${resolvedJobTitle} from ${joinDate} to ${endDate || '[End Date]'}. Throughout ${isFemale ? 'her' : 'his'} tenure, ${isFemale ? 'she' : 'he'} demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon ${isFemale ? 'her' : 'his'} request, wishing ${isFemale ? 'her' : 'him'} continued career success.`;
+          ? `تشهد إدارة شركة ${selectedCr.cr_name_ar} (سجل تجاري رقم: ${selectedCr.cr_number}) بأن ${employeeName}، ${resolvedNationality} الجنسية، ${isFemale ? 'حاملة' : 'حامل'} بطاقة هوية رقم (${cpr}) وجواز سفر رقم (${passport})${nhraLicense ? `، ترخيص نهرا رقم (${nhraLicense})` : ''}، قد اكتسب${isFemale ? 'ت' : ''} خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${joinDate} ${serviceEnd}. وخلال فترة عمل${isFemale ? 'ها أظهرت' : 'ه أظهر'} كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إلي${isFemale ? 'ها، وكانت حسنة' : 'ه، وكان حسن'} السيرة والسلوك. قُدمت له${isFemale ? 'ا' : ''} هذه الشهادة بناءً على طلب${isFemale ? 'ها' : 'ه'} مع تمنياتنا له${isFemale ? 'ا' : ''} بمزيد من التوفيق والنجاح المهني.`
+          : `This is to certify that ${employeeName},  ${resolvedNationality} national holding CPR No. ${cpr} and Passport No. ${passport}${nhraLicense ? `, NHRA License No: ${nhraLicense}` : ''}, has acquired professional work experience with ${selectedCr.cr_name} (CR No: ${selectedCr.cr_number}) serving as ${resolvedJobTitle} from ${joinDate} ${serviceEnd}. Throughout ${isFemale ? 'her' : 'his'} tenure, ${isFemale ? 'she' : 'he'} demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon ${isFemale ? 'her' : 'his'} request${isFemale ? ', wishing her continued career success' : ''}.`;
 
       case 'active_employment':
+        if (endedEmployment) {
+          return isAr
+            ? `${arPreamble} ${serviceEnd}. صدرت هذه الشهادة بناءً على طلب${isFemale ? 'ها' : 'ه'}.`
+            : `${enPreamble} ${serviceEnd}. This certificate is issued upon ${isFemale ? 'her' : 'his'} request.`;
+        }
         return isAr
           ? `${arPreamble} بموجب عقد عمل ساري المفعول وحتى تاريخه، وما زال${isFemale ? 'ت على رأس عملها' : ' على رأس عمله'}. أعطيت له${isFemale ? 'ا' : ''} هذه الشهادة بناءً على طلب${isFemale ? 'ها' : 'ه'} لتقديمها للجهات المعنية دون أدنى مسؤولية على الشركة.`
           : `${enPreamble} under an active, valid employment contract and continues to be in active service to date. This letter is issued upon ${isFemale ? 'her' : 'his'} request for official purposes without liability on the company.`;
@@ -980,7 +1040,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           ? `بناءً على طلب الموظف${isFemale ? 'ة' : ''}، ${arPreamble}.\nنوضح أدناه مفردات راتبه${isFemale ? 'ا' : ''} الشهري:`
           : `Upon the request of the employee, ${enPreamble}.\nPlease find below the monthly salary matrix breakdown:`;
     }
-  }, [letterType, isAr, isFemale, arPreamble, enPreamble, selectedCr, employeeName, resolvedNationality, cpr, passport, resolvedJobTitle, nhraLicense, joinDate, endDate, resolvedNewCompany]);
+  }, [letterType, isAr, isFemale, arPreamble, enPreamble, selectedCr, employeeName, resolvedNationality, cpr, passport, resolvedJobTitle, nhraLicense, joinDate, endedEmployment, serviceEnd, resolvedNewCompany]);
 
   // Post-table paragraph text
   const postTableClause = useMemo(() => {
@@ -990,17 +1050,19 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         : (isFemale ? 'We confirm that approved leave has been granted for her travel, and she will resume her official employment upon return.' : 'We confirm that approved leave has been granted for his travel, and he will resume his official employment upon return.');
     }
     if (letterType === 'bank_salary_iban') {
+      const bankReference = resolvedBank.trim();
       return isAr
-        ? (isFemale ? `ويتم تحويل صافي راتبها الشهري بانتظام إلى حسابها المصرفي لديكم رقم الآيبان: ${iban || '[رقم الآيبان]'}.` : `ويتم تحويل صافي راتبه الشهري بانتظام إلى حسابه المصرفي لديكم رقم الآيبان: ${iban || '[رقم الآيبان]'}.`)
-        : (isFemale ? `Her net monthly salary is regularly transferred directly to her account with your bank under IBAN: ${iban || '[IBAN Number]'}.` : `His net monthly salary is regularly transferred directly to his account with your bank under IBAN: ${iban || '[IBAN Number]'}.`);
+        ? (isFemale ? `ويتم تحويل صافي راتبها الشهري بانتظام إلى حسابها${bankReference ? ` لدى ${bankReference}` : ''} برقم الآيبان: ${iban || '[رقم الآيبان]'}.` : `ويتم تحويل صافي راتبه الشهري بانتظام إلى حسابه${bankReference ? ` لدى ${bankReference}` : ''} برقم الآيبان: ${iban || '[رقم الآيبان]'}.`)
+        : (isFemale ? `Her net monthly salary is regularly transferred directly to her account${bankReference ? ` at ${bankReference}` : ''} under IBAN: ${iban || '[IBAN Number]'}.` : `His net monthly salary is regularly transferred directly to his account${bankReference ? ` at ${bankReference}` : ''} under IBAN: ${iban || '[IBAN Number]'}.`);
     }
     if (letterType === 'bank_salary_undertaking') {
+      const bankReference = resolvedBank.trim();
       return isAr
-        ? (isFemale ? `ونتعهد نحن شركة ${selectedCr.cr_name_ar} بتحويل راتبها الشهري إلى حسابها لديكم رقم الآيبان (${iban || '[رقم الآيبان]'}). كما نتعهد بعدم إيقاف أو تحويل الراتب لبنك آخر، أو صرف مستحقات مكافأة نهاية الخدمة إلا بعد استلام خطاب براءة ذمة رسمي ونهائي من مصرفكم الموقر.` : `ونتعهد نحن شركة ${selectedCr.cr_name_ar} بتحويل راتبه الشهري إلى حسابه لديكم رقم الآيبان (${iban || '[رقم الآيبان]'}). كما نتعهد بعدم إيقاف أو تحويل الراتب لبنك آخر، أو صرف مستحقات مكافأة نهاية الخدمة إلا بعد استلام خطاب براءة ذمة رسمي ونهائي من مصرفكم الموقر.`)
-        : (isFemale ? `${selectedCr.cr_name} irrevocably undertakes to transfer her monthly salary directly to her account with your bank (IBAN: ${iban || '[IBAN Number]'}). We further undertake not to divert or cease her salary transfer, nor release end-of-service gratuity, without receiving an official written clearance letter from your bank.` : `${selectedCr.cr_name} irrevocably undertakes to transfer his monthly salary directly to his account with your bank (IBAN: ${iban || '[IBAN Number]'}). We further undertake not to divert or cease his salary transfer, nor release end-of-service gratuity, without receiving an official written clearance letter from your bank.`);
+        ? (isFemale ? `ونتعهد نحن شركة ${selectedCr.cr_name_ar} بتحويل راتبها الشهري إلى حسابها${bankReference ? ` لدى ${bankReference}` : ''} رقم الآيبان (${iban || '[رقم الآيبان]'}).` : `ونتعهد نحن شركة ${selectedCr.cr_name_ar} بتحويل راتبه الشهري إلى حسابه${bankReference ? ` لدى ${bankReference}` : ''} رقم الآيبان (${iban || '[رقم الآيبان]'}).`)
+        : (isFemale ? `${selectedCr.cr_name} irrevocably undertakes to transfer her monthly salary directly to her account${bankReference ? ` with ${bankReference}` : ''} (IBAN: ${iban || '[IBAN Number]'}).` : `${selectedCr.cr_name} irrevocably undertakes to transfer his monthly salary directly to his account${bankReference ? ` with ${bankReference}` : ''} (IBAN: ${iban || '[IBAN Number]'}).`);
     }
     return '';
-  }, [letterType, isAr, isFemale, selectedCr, iban]);
+  }, [letterType, isAr, isFemale, selectedCr, iban, resolvedBank]);
 
   // Print Document Trigger
   const handlePrint = () => {
@@ -1047,14 +1109,36 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           }
           .a4-page {
             width: 210mm;
+            height: 297mm;
             min-height: 297mm;
-            padding: 18mm 18mm;
+            max-height: 297mm;
+            padding: 18mm 18mm 0;
             margin: 0 auto;
             box-sizing: border-box;
             background: #fff;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            overflow: hidden;
+          }
+          .a4-page > div {
+            width: 100% !important;
+            height: calc(100% - 6mm) !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            box-shadow: none !important;
+            ring: none !important;
+          }
+          .footer-section, .sig-box, .seal-box {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+          }
+          .footer-section {
+            margin-top: auto !important;
           }
           .header-table {
             width: 100%;
@@ -1122,15 +1206,18 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
           .doc-ref {
             font-family: monospace !important;
             font-weight: bold !important;
-            color: #0284c7 !important;
-            background: #f0f9ff !important;
+            color: #334155 !important;
+            background: #f8fafc !important;
             padding: 2px 8px !important;
-            border-radius: 4px !important;
-            border: 1px solid #bae6fd !important;
+            border-radius: 2px !important;
+            border: 1px solid #cbd5e1 !important;
           }
           .footer-section {
             margin-top: 35px !important;
             padding-top: 20px !important;
+            padding-bottom: 0 !important;
+            margin-bottom: 0 !important;
+            transform: translateY(-12mm) !important;
             border-top: 1px solid #e2e8f0 !important;
             display: flex !important;
             justify-content: space-between !important;
@@ -1189,13 +1276,20 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       </head>
       <body>
         <div class="a4-page">
-          ${content}
+          <div class="letter-content">${content}</div>
         </div>
         <script>
           window.onload = function() {
+            const page = document.querySelector('.a4-page');
+            const content = page && page.firstElementChild;
+            if (page && content && content.scrollHeight > page.clientHeight) {
+              const fit = Math.max(0.72, page.clientHeight / content.scrollHeight);
+              content.style.zoom = String(fit);
+              content.style.width = (100 / fit) + '%';
+            }
             setTimeout(function() {
               window.print();
-            }, 350);
+            }, 500);
           };
         </script>
       </body>
@@ -1223,12 +1317,17 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
         jobTitle: resolvedJobTitle,
         nhraLicense: nhraLicense.trim() ? nhraLicense.trim() : undefined,
         joinDate,
-        endDate: letterType === 'experience_certificate' ? endDate : undefined,
+        endDate: hasServiceEnd && !serviceToDate ? endDate : undefined,
+        serviceToDate: hasServiceEnd ? serviceToDate : undefined,
         basicSalary,
         housingAllowance,
         transportationAllowance,
         incentiveBonus,
         totalSalary: effectiveTotalSalary,
+        gosiDeduction,
+        ewaDeduction,
+        otherDeduction,
+        loanDeduction,
         bankName: resolvedBank,
         iban,
         destinationName: resolvedDestination,
@@ -1272,7 +1371,13 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
       lines.push(`Housing: ${housingAllowance.toFixed(3)} BHD`);
       lines.push(`Transportation: ${transportationAllowance.toFixed(3)} BHD`);
       lines.push(`Incentive Bonus: ${incentiveBonus.toFixed(3)} BHD`);
-      lines.push(`TOTAL MONTHLY: ${effectiveTotalSalary.toFixed(3)} BHD\n`);
+      lines.push(`GOSI / SIO: ${gosiDeduction.toFixed(3)} BHD`);
+      lines.push(`EWA Fees: ${ewaDeduction.toFixed(3)} BHD`);
+      lines.push(`Other Deductions: ${otherDeduction.toFixed(3)} BHD`);
+      lines.push(`Loan Deduction: ${loanDeduction.toFixed(3)} BHD`);
+      lines.push(`Total Deductions: ${totalSalaryDeductions.toFixed(3)} BHD`);
+      lines.push(`Gross Monthly Salary: ${effectiveTotalSalary.toFixed(3)} BHD`);
+      lines.push(`Net Monthly Salary: ${netSalaryAfterDeductions.toFixed(3)} BHD\n`);
       if (postTableClause) lines.push(postTableClause);
     }
     if (customNotes.trim()) {
@@ -1284,6 +1389,25 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
+
+  if (letterType === 'salary_slip') {
+    const salarySlipEmployee = selectedEmployee || initialEmployee || employeesList[0];
+    if (salarySlipEmployee) {
+      return <SalarySlipGenerator
+        employee={salarySlipEmployee}
+        employees={employeesList}
+        cr={selectedCr}
+        language={letterLang}
+        gender={letterGender}
+        signatoryName={signatoryName}
+        signatoryRole={isAr ? signatoryRoleAr : signatoryRoleEn}
+        onBack={() => setLetterType('experience_certificate')}
+        onSelectEmployee={handleSelectEmployee}
+        onLanguageChange={handleLetterLanguageSwitch}
+        onGenderChange={handleGenderSwitch}
+      />;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-brand/10 direction-ltr">
@@ -1945,17 +2069,32 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                 </div>
               </div>
 
-              {letterType === 'experience_certificate' && (
+              {hasServiceEnd && (
                 <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-semibold text-amber-800 block">
-                    Service End Date (For Experience Certificate)
+                  <label htmlFor="hr-letter-service-end" className="text-xs font-semibold text-amber-800 block">
+                    {isAr ? 'تاريخ انتهاء الخدمة' : 'Service End Date'}
                   </label>
-                  <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3.5 py-2 bg-amber-50/40 hover:bg-amber-50/70 focus:bg-white text-slate-900 border border-amber-300/80 rounded-xl text-xs font-semibold outline-none focus:border-amber-500 transition-all"
-                  />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <input
+                      id="hr-letter-service-end"
+                      type="date"
+                      value={serviceToDate ? '' : endDate}
+                      disabled={serviceToDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="min-w-36 flex-1 px-3.5 py-2 bg-amber-50/40 hover:bg-amber-50/70 focus:bg-white text-slate-900 border border-amber-300/80 rounded-xl text-xs font-semibold outline-none focus:border-amber-500 transition-all disabled:opacity-50"
+                    />
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
+                      <input
+                        type="checkbox"
+                        checked={serviceToDate}
+                        onChange={event => {
+                          if (letterType === 'active_employment') setEmploymentToDate(event.target.checked);
+                          else setExperienceToDate(event.target.checked);
+                        }}
+                      />
+                      {isAr ? 'حتى تاريخه' : 'To date'}
+                    </label>
+                  </div>
                 </div>
               )}
             </div>
@@ -2013,7 +2152,6 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                         type="text"
                         value={bankName}
                         onChange={(e) => setBankName(e.target.value)}
-                        placeholder="e.g. National Bank of Bahrain (NBB)"
                         className="w-full px-3.5 py-2 bg-slate-50/70 hover:bg-slate-50 focus:bg-white text-slate-900 border border-slate-200/90 rounded-xl text-xs font-semibold outline-none focus:border-slate-400 transition-all"
                       />
                     </div>
@@ -2024,7 +2162,6 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                         type="text"
                         value={iban}
                         onChange={(e) => setIban(e.target.value.toUpperCase())}
-                        placeholder="BH29NBOB00000012345678"
                         className="w-full px-3.5 py-2 bg-slate-50/70 hover:bg-slate-50 focus:bg-white text-slate-900 border border-slate-200/90 rounded-xl text-xs font-mono font-semibold outline-none focus:border-slate-400 tracking-wide transition-all"
                       />
                     </div>
@@ -2117,10 +2254,33 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                 </div>
               </div>
 
-              {/* Net Monthly Total Bar */}
+              <div className="rounded-xl border border-slate-200 p-3 space-y-2.5">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">Deductions · BHD</p>
+                  <p className="text-[10px] text-slate-500">Loaded from the employee profile. You can adjust these amounts for this letter.</p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {([
+                    ['GOSI / SIO', gosiDeduction, setGosiDeduction],
+                    ['EWA Fees', ewaDeduction, setEwaDeduction],
+                    ['Other Deductions', otherDeduction, setOtherDeduction],
+                    ['Loan Deduction', loanDeduction, setLoanDeduction]
+                  ] as const).map(([label, value, setter]) => (
+                    <label key={label} className="space-y-1.5 text-[11px] font-semibold text-slate-600">
+                      <span className="block">{label}</span>
+                      <div className="relative">
+                        <input type="number" min="0" step="0.001" value={value} onChange={event => setter(parseFloat(event.target.value) || 0)} className="w-full pl-9 pr-2.5 py-2 bg-white text-slate-900 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-right outline-none focus:border-slate-400" />
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[9px] text-slate-400 font-mono">BHD</span>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Monthly totals */}
               <div className="px-4 py-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-slate-900">Total Monthly Net Salary</p>
+                  <p className="text-xs font-bold text-slate-900">Gross Monthly Salary</p>
                   <label className="text-[11px] text-slate-500 flex items-center gap-1.5 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -2153,6 +2313,10 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                     </div>
                   )}
                 </div>
+              </div>
+              <div className="flex items-center justify-between px-4 text-xs">
+                <span className="text-slate-600">Total deductions: <strong className="font-mono">{totalSalaryDeductions.toFixed(3)} BHD</strong></span>
+                <span className="font-bold text-slate-900">Net monthly salary: <strong className="font-mono">{netSalaryAfterDeductions.toFixed(3)} BHD</strong></span>
               </div>
             </div>
 
@@ -2314,7 +2478,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                 <div
                   id="printable-official-hr-sheet"
                   dir={isAr ? 'rtl' : 'ltr'}
-                  className="w-[780px] min-h-[1080px] bg-white text-slate-900 rounded-sm shadow-xl ring-1 ring-slate-900/5 p-10 sm:p-12 relative select-text flex flex-col justify-between font-sans"
+                  className="w-[780px] min-h-[1080px] bg-white text-slate-900 rounded-sm shadow-xl ring-1 ring-slate-900/5 px-10 pt-10 pb-0 sm:px-12 sm:pt-12 sm:pb-0 relative select-text flex flex-col justify-between font-sans"
                   style={{
                     fontFamily: isAr ? "'Cairo', 'Segoe UI', Tahoma, sans-serif" : "'Inter', Arial, sans-serif"
                   }}
@@ -2441,7 +2605,7 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                       <div style={{ fontSize: '12.5px', color: '#334155' }}>
                         {isAr ? 'المرجع:' : 'Ref:'}{' '}
                         <span
-                          className="doc-ref font-mono font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded border border-sky-200"
+                          className="doc-ref font-mono font-bold text-slate-700 bg-slate-50 px-2.5 py-0.5 border border-slate-300"
                           style={{
                             fontFamily: 'monospace',
                             fontWeight: 'bold',
@@ -2462,9 +2626,11 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                       <h1 className="text-base sm:text-lg font-black uppercase text-slate-950 tracking-wider">
                         {letterTitles[letterType][lang]}
                       </h1>
-                      <p className="text-xs font-bold text-brand">
-                        {isAr ? letterTitles[letterType].subAr : letterTitles[letterType].subEn}
-                      </p>
+                      {(isAr ? letterTitles[letterType].subAr : letterTitles[letterType].subEn) && (
+                        <p className="text-xs font-bold text-slate-700">
+                          {isAr ? letterTitles[letterType].subAr : letterTitles[letterType].subEn}
+                        </p>
+                      )}
                     </div>
 
                     {/* 3. ADDRESSEE / DESTINATION */}
@@ -2551,12 +2717,20 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                               </tr>
                             </tbody>
                             <tfoot>
-                              <tr className="border-t-2 border-slate-900 bg-emerald-50/70 font-black text-emerald-900 text-[13px]">
+                              <tr className="border-t border-slate-300 bg-slate-50 font-bold text-slate-800 text-xs">
+                                <td className="py-2 px-3">{isAr ? 'إجمالي الراتب قبل الاستقطاعات:' : 'GROSS MONTHLY SALARY:'}</td>
+                                <td className={`py-2 px-3 font-mono ${isAr ? 'text-left' : 'text-right'}`}>{effectiveTotalSalary.toFixed(3)} BHD</td>
+                              </tr>
+                              {activeSalaryDeductions.length > 0 && <tr className="border-t border-slate-300 bg-slate-50 font-bold text-slate-800 text-xs">
+                                <td className="py-2 px-3">{isAr ? 'إجمالي الاستقطاعات' : 'TOTAL DEDUCTIONS'} <span className="ms-1 text-[9px] font-normal text-slate-600">({activeSalaryDeductions.map(item => item.label).join(isAr ? '، ' : ', ')})</span></td>
+                                <td className={`py-2 px-3 font-mono ${isAr ? 'text-left' : 'text-right'}`}>− {totalSalaryDeductions.toFixed(3)} BHD</td>
+                              </tr>}
+                              <tr className="border-t border-slate-500 bg-slate-100/70 font-bold text-slate-900 text-[13px]">
                                 <td className="py-2.5 px-3">
-                                  {isAr ? 'إجمالي صافي الراتب الشهري:' : 'TOTAL MONTHLY SALARY:'}
+                                  {isAr ? 'صافي الراتب الشهري:' : 'NET MONTHLY SALARY:'}
                                 </td>
                                 <td className={`py-2.5 px-3 font-mono text-sm ${isAr ? 'text-left' : 'text-right'}`}>
-                                  {effectiveTotalSalary.toFixed(3)} BHD
+                                  {netSalaryAfterDeductions.toFixed(3)} BHD
                                 </td>
                               </tr>
                             </tfoot>
@@ -2593,8 +2767,10 @@ export const OfficialHrLetterGenerator: React.FC<OfficialHrLetterGeneratorProps>
                     dir="ltr"
                     style={{
                       marginTop: '40px',
+                      marginBottom: '48px',
                       paddingTop: '20px',
                       borderTop: '1px solid #e2e8f0',
+                      paddingBottom: '12px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-end',

@@ -320,9 +320,9 @@ export const SuitePage: React.FC<SuitePageProps> = ({
     },
     {
       key: 'letterhead-footer',
-      visible: canUseHr && (isManager || checkPermission('hr_requests')),
+      visible: canUseHr && (role === 'admin' || isOwner),
       title: MODULE_DISPLAY_LABELS['letterhead-footer'],
-      description: 'Create and print an A4 letterhead with your company details and footer.',
+      description: 'Create letterheads, preview documents, and add signatures and seals to PDFs.',
       icon: <FileText className="h-5 w-5" />,
       onClick: () => handleTabChange('letterhead-footer'),
       isPending,

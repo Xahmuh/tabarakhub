@@ -35,6 +35,7 @@ export interface EmployeeSalaryMatrix {
   nhraExpiryDate?: string;
 
   // FINANCIAL DATA
+  bankName?: string;
   iban?: string;
   totalSalary?: number;
 

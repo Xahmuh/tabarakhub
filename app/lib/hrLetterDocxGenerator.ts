@@ -7,7 +7,8 @@ export type HrLetterType =
   | 'active_employment'
   | 'embassy_salary'
   | 'bank_salary_iban'
-  | 'bank_salary_undertaking';
+  | 'bank_salary_undertaking'
+  | 'salary_slip';
 
 export interface HrLetterData {
   letterType: HrLetterType;
@@ -25,11 +26,16 @@ export interface HrLetterData {
   nhraLicense?: string;
   joinDate: string;
   endDate?: string;
+  serviceToDate?: boolean;
   basicSalary: number;
   housingAllowance: number;
   transportationAllowance: number;
   incentiveBonus: number;
   totalSalary: number;
+  gosiDeduction?: number;
+  ewaDeduction?: number;
+  otherDeduction?: number;
+  loanDeduction?: number;
   bankName?: string;
   iban?: string;
   destinationName?: string;
@@ -165,12 +171,25 @@ export const cleanBilingualString = (text?: string, lang: 'ar' | 'en' = 'ar'): s
   }
 };
 
+export function formatServiceEnd(lang: 'ar' | 'en', endDate?: string, serviceToDate = false) {
+  if (lang === 'ar') return serviceToDate ? 'حتى تاريخه' : `حتى ${endDate || '[تاريخ انتهاء الخدمة]'}`;
+  return serviceToDate ? 'to date' : `to ${endDate || '[End Date]'}`;
+}
+
 export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob> => {
   const isAr = data.lang === 'ar';
   const gender = data.gender || 'male';
   const isFemale = gender === 'female';
   const crName = isAr ? data.cr.cr_name_ar : data.cr.cr_name;
   const isSalaryMatrixRequired = ['embassy_salary', 'bank_salary_iban', 'bank_salary_undertaking'].includes(data.letterType);
+  const totalDeductions = Number(((data.gosiDeduction || 0) + (data.ewaDeduction || 0) + (data.otherDeduction || 0) + (data.loanDeduction || 0)).toFixed(3));
+  const netSalary = Number((data.totalSalary - totalDeductions).toFixed(3));
+  const activeDeductions = [
+    [isAr ? 'التأمينات الاجتماعية' : 'GOSI / SIO', data.gosiDeduction || 0],
+    [isAr ? 'رسوم الكهرباء والماء' : 'EWA Fees', data.ewaDeduction || 0],
+    [isAr ? 'استقطاعات أخرى' : 'Other Deductions', data.otherDeduction || 0],
+    [isAr ? 'خصم القرض' : 'Loan Deduction', data.loanDeduction || 0]
+  ].filter(([, amount]) => Number(amount) > 0);
 
   const resolvedNationality = resolveNationality(data.nationality, data.lang, gender);
   const resolvedJobTitle = resolveJobTitle(data.jobTitle, data.lang, undefined, gender);
@@ -220,22 +239,22 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
   let titleText = '';
   switch (data.letterType) {
     case 'noc_transfer':
-      titleText = isAr ? 'شهادة عدم ممانعة لنقل الكفالة والتحاق بالعمل' : 'NO OBJECTION CERTIFICATE FOR TRANSFER (NOC)';
+      titleText = isAr ? 'شهادة عدم ممانعة (NOC)' : 'NO OBJECTION CERTIFICATE (NOC)';
       break;
     case 'experience_certificate':
-      titleText = isAr ? 'شهادة خبرة وظيفية رسمية' : 'OFFICIAL EXPERIENCE CERTIFICATE';
+      titleText = isAr ? 'شهادة خبرة' : 'EXPERIENCE CERTIFICATE';
       break;
     case 'active_employment':
-      titleText = isAr ? 'شهادة إثبات عمل' : 'CERTIFICATE OF ACTIVE EMPLOYMENT';
+      titleText = isAr ? 'شهادة إثبات عمل' : 'EMPLOYMENT CERTIFICATE';
       break;
     case 'embassy_salary':
-      titleText = isAr ? 'شهادة عمل وبيان راتب موجهة للسفارة' : 'EMPLOYMENT & SALARY CERTIFICATE (VISA PURPOSE)';
+      titleText = isAr ? 'خطاب السفارة' : 'EMBASSY LETTER';
       break;
     case 'bank_salary_iban':
-      titleText = isAr ? 'شهادة تفاصيل الراتب واعتماد الآيبان البنكي' : 'SALARY DETAILS & IBAN CONFIRMATION LETTER';
+      titleText = isAr ? 'شهادة راتب' : 'SALARY CERTIFICATE';
       break;
     case 'bank_salary_undertaking':
-      titleText = isAr ? 'خطاب تعهد وتثبيت تحويل راتب لقرض بنكي' : 'IRREVOCABLE SALARY TRANSFER UNDERTAKING';
+      titleText = isAr ? 'خطاب بنكي' : 'BANK LETTER';
       break;
   }
 
@@ -280,13 +299,20 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
     new Paragraph({ text: '' })
   );
 
+  const serviceToDate = data.serviceToDate ?? (data.letterType === 'active_employment' && !data.endDate);
+  const endedEmployment = data.letterType === 'active_employment' && !serviceToDate;
+  const arServiceEnd = formatServiceEnd('ar', data.endDate, serviceToDate);
+  const enServiceEnd = formatServiceEnd('en', data.endDate, serviceToDate);
+
   // Preamble logic
   const holderWordAr = isFemale ? 'حاملة' : 'حامل';
-  const workWordAr = isFemale ? 'تعمل لدينا' : 'يعمل لدينا';
+  const workWordAr = endedEmployment
+    ? (isFemale ? 'عملت لدينا' : 'عمل لدينا')
+    : (isFemale ? 'تعمل لدينا' : 'يعمل لدينا');
 
-  const arPreamble = `تشهد شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، ${holderWordAr} بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})، ${workWordAr} بوظيفة (${resolvedJobTitle})${data.nhraLicense ? `، وترخيص مزاولة المهنة من الهيئة الوطنية لتنظيم المهن والخدمات الصحية (NHRA) رقم: (${data.nhraLicense})` : ''} اعتباراً من تاريخ ${data.joinDate}`;
+  const arPreamble = `تشهد شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، ${holderWordAr} بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})، ${workWordAr} بوظيفة (${resolvedJobTitle})${data.nhraLicense ? `، وترخيص مزاولة المهنة من الهيئة الوطنية لتنظيم المهن والخدمات الصحية (NHRA) رقم: (${data.nhraLicense})` : ''} ${endedEmployment ? "من تاريخ" : "اعتباراً من تاريخ"} ${data.joinDate}`;
 
-  const enPreamble = `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}, is employed with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) as ${resolvedJobTitle}${data.nhraLicense ? `, licensed by NHRA under License No: (${data.nhraLicense})` : ''} since ${data.joinDate}`;
+  const enPreamble = `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}, ${endedEmployment ? "was" : "is"} employed with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) as ${resolvedJobTitle}${data.nhraLicense ? `, licensed by NHRA under License No: (${data.nhraLicense})` : ''} ${endedEmployment ? "from" : "since"} ${data.joinDate}`;
 
   // Body content
   let bodyText = '';
@@ -300,11 +326,11 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
     bodyText = isAr ? nocAr : nocEn;
   } else if (data.letterType === 'experience_certificate') {
     const expAr = isFemale
-      ? `تشهد إدارة شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، حاملة بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})${data.nhraLicense ? `، ترخيص نهرا رقم (${data.nhraLicense})` : ''}، قد اكتسبت خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${data.joinDate} حتى ${data.endDate || '[تاريخ انتهاء الخدمة]'}. وخلال فترة عملها أظهرت كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إليها، وكانَت حسنة السيرة والسلوك. قُدمت لها هذه الشهادة بناءً على طلبها مع تمنياتنا لها بمزيد من التوفيق والنجاح المهني.`
-      : `تشهد إدارة شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، حامل بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})${data.nhraLicense ? `، ترخيص نهرا رقم (${data.nhraLicense})` : ''}، قد اكتسب خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${data.joinDate} حتى ${data.endDate || '[تاريخ انتهاء الخدمة]'}. وخلال فترة عمله أظهر كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إليه، وكان حسن السيرة والسلوك. قُدمت له هذه الشهادة بناءً على طلبه مع تمنياتنا له بمزيد من التوفيق والنجاح المهني.`;
+      ? `تشهد إدارة شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، حاملة بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})${data.nhraLicense ? `، ترخيص نهرا رقم (${data.nhraLicense})` : ''}، قد اكتسبت خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${data.joinDate} ${arServiceEnd}. وخلال فترة عملها أظهرت كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إليها، وكانَت حسنة السيرة والسلوك. قُدمت لها هذه الشهادة بناءً على طلبها مع تمنياتنا لها بمزيد من التوفيق والنجاح المهني.`
+      : `تشهد إدارة شركة ${data.cr.cr_name_ar} (سجل تجاري رقم: ${data.cr.cr_number}) بأن ${data.employeeName}، ${resolvedNationality} الجنسية، حامل بطاقة هوية رقم (${data.cpr}) وجواز سفر رقم (${data.passport})${data.nhraLicense ? `، ترخيص نهرا رقم (${data.nhraLicense})` : ''}، قد اكتسب خبرة وظيفية لدينا بالعمل بمسمى (${resolvedJobTitle}) وذلك خلال الفترة من ${data.joinDate} ${arServiceEnd}. وخلال فترة عمله أظهر كفاءة مهنية عالية والتزاماً تاماً بالمسؤوليات والمهام الموكلة إليه، وكان حسن السيرة والسلوك. قُدمت له هذه الشهادة بناءً على طلبه مع تمنياتنا له بمزيد من التوفيق والنجاح المهني.`;
     const expEn = isFemale
-      ? `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}${data.nhraLicense ? `, NHRA License No: ${data.nhraLicense}` : ''}, has acquired professional work experience with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) serving as ${resolvedJobTitle} from ${data.joinDate} to ${data.endDate || '[End Date]'}. Throughout her tenure, she demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon her request, wishing her continued career success.`
-      : `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}${data.nhraLicense ? `, NHRA License No: ${data.nhraLicense}` : ''}, has acquired professional work experience with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) serving as ${resolvedJobTitle} from ${data.joinDate} to ${data.endDate || '[End Date]'}. Throughout his tenure, he demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon his request, wishing him continued career success.`;
+      ? `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}${data.nhraLicense ? `, NHRA License No: ${data.nhraLicense}` : ''}, has acquired professional work experience with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) serving as ${resolvedJobTitle} from ${data.joinDate} ${enServiceEnd}. Throughout her tenure, she demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon her request, wishing her continued career success.`
+      : `This is to certify that ${data.employeeName},  ${resolvedNationality} national holding CPR No. ${data.cpr} and Passport No. ${data.passport}${data.nhraLicense ? `, NHRA License No: ${data.nhraLicense}` : ''}, has acquired professional work experience with ${data.cr.cr_name} (CR No: ${data.cr.cr_number}) serving as ${resolvedJobTitle} from ${data.joinDate} ${enServiceEnd}. Throughout his tenure, he demonstrated high professional competence, integrity, and dedication to all assigned responsibilities. This certificate is issued upon his request.`;
     bodyText = isAr ? expAr : expEn;
   } else if (data.letterType === 'active_employment') {
     const actAr = isFemale
@@ -313,7 +339,11 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
     const actEn = isFemale
       ? `${enPreamble} under an active, valid employment contract and continues to be in active service to date. This letter is issued upon her request for official purposes without liability on the company.`
       : `${enPreamble} under an active, valid employment contract and continues to be in active service to date. This letter is issued upon his request for official purposes without liability on the company.`;
-    bodyText = isAr ? actAr : actEn;
+    bodyText = endedEmployment
+      ? (isAr
+        ? `${arPreamble} ${arServiceEnd}. صدرت هذه الشهادة بناءً على طلب${isFemale ? 'ها' : 'ه'}.`
+        : `${enPreamble} ${enServiceEnd}. This certificate is issued upon ${isFemale ? 'her' : 'his'} request.`)
+      : (isAr ? actAr : actEn);
   } else if (data.letterType === 'embassy_salary') {
     const embAr = isFemale
       ? `${arPreamble} بدوام كامل ومستمرة بالعمل.\nنوضح أدناه جدول مفردات الراتب الشهري المعتمد للموظفة:`
@@ -388,8 +418,23 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
       }),
       new TableRow({
         children: [
-          new TableCell({ children: [new Paragraph({ text: isAr ? 'إجمالي الراتب الشهري الصافي' : 'TOTAL MONTHLY SALARY', run: { bold: true } })] }),
+          new TableCell({ children: [new Paragraph({ text: isAr ? 'إجمالي الراتب قبل الاستقطاعات' : 'GROSS MONTHLY SALARY', run: { bold: true } })] }),
           new TableCell({ children: [new Paragraph({ text: `${data.totalSalary.toFixed(3)} BHD`, run: { bold: true }, alignment: AlignmentType.RIGHT })] })
+        ]
+      }),
+      ...(activeDeductions.length ? [new TableRow({
+        children: [
+          new TableCell({ children: [new Paragraph({ children: [
+            new TextRun({ text: isAr ? 'إجمالي الاستقطاعات' : 'TOTAL DEDUCTIONS', bold: true }),
+            new TextRun({ text: ` (${activeDeductions.map(([label]) => String(label)).join(isAr ? '، ' : ', ')})`, size: 18 })
+          ] })] }),
+          new TableCell({ children: [new Paragraph({ text: `− ${totalDeductions.toFixed(3)} BHD`, run: { bold: true }, alignment: AlignmentType.RIGHT })] })
+        ]
+      })] : []),
+      new TableRow({
+        children: [
+          new TableCell({ children: [new Paragraph({ text: isAr ? 'صافي الراتب الشهري' : 'NET MONTHLY SALARY', run: { bold: true } })] }),
+          new TableCell({ children: [new Paragraph({ text: `${netSalary.toFixed(3)} BHD`, run: { bold: true }, alignment: AlignmentType.RIGHT })] })
         ]
       })
     ];
@@ -409,13 +454,15 @@ export const generateHrLetterDocxBlob = async (data: HrLetterData): Promise<Blob
         ? (isFemale ? 'كما نؤكد أن الشركة وافقت على منحها إجازة رسمية للسفر، وستعود لمباشرة عملها فور انتهاء الإجازة.' : 'كما نؤكد أن الشركة وافقت على منحه إجازة رسمية للسفر، وسيعود لمباشرة عمله فور انتهاء الإجازة.')
         : (isFemale ? 'We confirm that approved leave has been granted for her travel, and she will resume her official employment upon return.' : 'We confirm that approved leave has been granted for his travel, and he will resume his official employment upon return.');
     } else if (data.letterType === 'bank_salary_iban') {
+      const bankReference = data.bankName?.trim();
       postTableText = isAr
-        ? (isFemale ? `ويتم تحويل صافي راتبها الشهري بانتظام إلى حسابها المصرفي لديكم رقم الآيبان: ${data.iban || '[رقم الآيبان]'}.` : `ويتم تحويل صافي راتبه الشهري بانتظام إلى حسابه المصرفي لديكم رقم الآيبان: ${data.iban || '[رقم الآيبان]'}.`)
-        : (isFemale ? `Her net monthly salary is regularly transferred directly to her account with your bank under IBAN: ${data.iban || '[IBAN Number]'}.` : `His net monthly salary is regularly transferred directly to his account with your bank under IBAN: ${data.iban || '[IBAN Number]'}.`);
+        ? (isFemale ? `ويتم تحويل صافي راتبها الشهري بانتظام إلى حسابها${bankReference ? ` لدى ${bankReference}` : ''} برقم الآيبان: ${data.iban || '[رقم الآيبان]'}.` : `ويتم تحويل صافي راتبه الشهري بانتظام إلى حسابه${bankReference ? ` لدى ${bankReference}` : ''} برقم الآيبان: ${data.iban || '[رقم الآيبان]'}.`)
+        : (isFemale ? `Her net monthly salary is regularly transferred directly to her account${bankReference ? ` at ${bankReference}` : ''} under IBAN: ${data.iban || '[IBAN Number]'}.` : `His net monthly salary is regularly transferred directly to his account${bankReference ? ` at ${bankReference}` : ''} under IBAN: ${data.iban || '[IBAN Number]'}.`);
     } else if (data.letterType === 'bank_salary_undertaking') {
+      const bankReference = resolvedBank.trim();
       postTableText = isAr
-        ? (isFemale ? `ونتعهد نحن شركة ${data.cr.cr_name_ar} بتحويل راتبها الشهري إلى حسابها لديكم رقم الآيبان (${data.iban || '[رقم الآيبان]'}). كما نتعهد بعدم إيقاف أو تحويل الراتب لبنك آخر، أو صرف مستحقات مكافأة نهاية الخدمة إلا بعد استلام خطاب براءة ذمة رسمي ونهائي من مصرفكم الموقر.` : `ونتعهد نحن شركة ${data.cr.cr_name_ar} بتحويل راتبه الشهري إلى حسابه لديكم رقم الآيبان (${data.iban || '[رقم الآيبان]'}). كما نتعهد بعدم إيقاف أو تحويل الراتب لبنك آخر، أو صرف مستحقات مكافأة نهاية الخدمة إلا بعد استلام خطاب براءة ذمة رسمي ونهائي من مصرفكم الموقر.`)
-        : (isFemale ? `${data.cr.cr_name} irrevocably undertakes to transfer her monthly salary directly to her account with your bank (IBAN: ${data.iban || '[IBAN Number]'}). We further undertake not to divert or cease her salary transfer, nor release end-of-service gratuity, without receiving an official written clearance letter from your bank.` : `${data.cr.cr_name} irrevocably undertakes to transfer his monthly salary directly to his account with your bank (IBAN: ${data.iban || '[IBAN Number]'}). We further undertake not to divert or cease his salary transfer, nor release end-of-service gratuity, without receiving an official written clearance letter from your bank.`);
+        ? (isFemale ? `ونتعهد نحن شركة ${data.cr.cr_name_ar} بتحويل راتبها الشهري إلى حسابها${bankReference ? ` لدى ${bankReference}` : ''} رقم الآيبان (${data.iban || '[رقم الآيبان]'}).` : `ونتعهد نحن شركة ${data.cr.cr_name_ar} بتحويل راتبه الشهري إلى حسابه${bankReference ? ` لدى ${bankReference}` : ''} رقم الآيبان (${data.iban || '[رقم الآيبان]'}).`)
+        : (isFemale ? `${data.cr.cr_name} irrevocably undertakes to transfer her monthly salary directly to her account${bankReference ? ` with ${bankReference}` : ''} (IBAN: ${data.iban || '[IBAN Number]'}).` : `${data.cr.cr_name} irrevocably undertakes to transfer his monthly salary directly to his account${bankReference ? ` with ${bankReference}` : ''} (IBAN: ${data.iban || '[IBAN Number]'}).`);
     }
 
     if (postTableText) {

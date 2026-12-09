@@ -24,7 +24,7 @@ const HRPortalPage = lazy(() => import('./app/hr').then(m => ({ default: m.HRPor
 const WorkforceDirectory = lazy(() => import('./app/hr').then(m => ({ default: m.WorkforceDirectory })));
 const WorkforcePage = lazy(() => import('./app/workforce').then(m => ({ default: m.WorkforcePage })));
 const OfficialHrLetterGenerator = lazy(() => import('./app/hr-letter-generator/OfficialHrLetterGenerator').then(m => ({ default: m.OfficialHrLetterGenerator })));
-const LetterheadFooterGenerator = lazy(() => import('./app/hr-letter-generator/LetterheadFooterGenerator').then(m => ({ default: m.LetterheadFooterGenerator })));
+const LetterHeadGenerator = lazy(() => import('./app/hr-letter-generator/LetterHeadGenerator').then(m => ({ default: m.LetterHeadGenerator })));
 const CashFlowPlanner = lazy(() => import('./app/cash-flow').then(m => ({ default: m.CashFlowPlanner })));
 const BranchCashTrackerPage = lazy(() => import('./app/cash-flow').then(m => ({ default: m.BranchCashTrackerPage })));
 const CorporateCodex = lazy(() => import('./app/corporate-codex').then(m => ({ default: m.CorporateCodex })));
@@ -179,7 +179,7 @@ export const AppRouter: React.FC<AppRouterProps> = ({
           standalone={true}
         />
       ) : activeTab === 'letterhead-footer' ? (
-        <LetterheadFooterGenerator logoUrl={pharmacyLogoUrl} onBack={() => onTabChange('selector')} />
+        <LetterHeadGenerator onBack={() => onTabChange('selector')} />
       ) : activeTab === 'workforce' ? (
         <WorkforcePage onBack={() => onTabChange('selector')} />
       ) : activeTab === 'cash-flow' ? (

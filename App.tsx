@@ -267,8 +267,9 @@ const App: React.FC = () => {
         return isModuleEnabled('hr') && canUseFeature('hr_requests', 'read', role, permissionState);
       case 'hr-directory':
       case 'hr-letter':
-      case 'letterhead-footer':
         return isModuleEnabled('hr') && (isManagerRole(role) || canUseFeature('hr_requests', 'read', role, permissionState));
+      case 'letterhead-footer':
+        return isModuleEnabled('hr') && (role === 'admin' || role === 'owner');
       case 'workforce':
         return isModuleEnabled('hr') && isModuleEnabled('workforce') && canUseFeature('workforce', 'read', role, permissionState);
       case 'cash-flow':
